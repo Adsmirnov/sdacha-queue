@@ -1,7 +1,7 @@
 {
   "name": "sdacha-queue-frontend",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "scripts": {
     "gen": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts",
