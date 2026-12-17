@@ -1,44 +1,44 @@
 openapi: 3.1.0
 info:
-  title: Очередь на сдачу API
+  title: Sdacha Queue API
   version: 0.2.1
-  summary: Запись студентов на сдачу заданий курса
+  summary: Students booking slots to submit course assignments
   description: |
-    Единый контракт для backend и frontend. Правила записи, отмены и явки задаёт
-    действующий регламент курса REG-QUEUE-2 (docs/reglament/REG-QUEUE-2.md); ссылки на его
-    пункты стоят в описаниях операций. Время — UTC (RFC 3339), сравнение без округления,
-    момент проверки — время сервера. Ответы с признаками доступности (`Slot.bookable`,
-    `Booking.cancellable`) несут заголовок `X-Server-Time` — момент, на который признаки
-    вычислены (изменение add-availability-flags).
+    The single contract for backend and frontend. Booking, cancellation and attendance
+    rules come from the reglament in force REG-QUEUE-2 (docs/reglament/REG-QUEUE-2.md);
+    references to its clauses stand in the operation descriptions. Time is UTC (RFC 3339),
+    compared without rounding; the moment of the check is the server time. Responses with
+    availability flags (`Slot.bookable`, `Booking.cancellable`) carry the `X-Server-Time`
+    header — the moment the flags were computed for (change add-availability-flags).
 
-    Учебный вход: текущий пользователь передаётся заголовком `X-User-Id` (без пароля).
-    Все ошибки имеют тело `Error` с машинным полем `code`.
+    Course sign-in: the current user comes in the `X-User-Id` header (no password).
+    Every error has an `Error` body with a machine-readable `code`.
   license:
     name: MIT
     identifier: MIT
 servers:
   - url: http://127.0.0.1:8000
-    description: Локальный запуск
+    description: Local run
 security:
   - userId: []
 tags:
   - name: users
-    description: Учебный вход и справочники
+    description: Course sign-in and reference data
   - name: windows
-    description: Окна приёма и слоты
+    description: Windows and slots
   - name: bookings
-    description: Запись, отмена и явка
+    description: Booking, cancellation and attendance
   - name: schedule
-    description: Список на день для принимающего
+    description: Day schedule for the host
 paths:
   /api/me:
     get:
       tags: [users]
       operationId: getMe
-      summary: Текущий пользователь
+      summary: Current user
       responses:
         '200':
-          description: Пользователь, его роль и счётчик неявок
+          description: The user, their role and the no-show counter
           content:
             application/json:
               schema:
@@ -54,11 +54,11 @@ paths:
     get:
       tags: [users]
       operationId: listUsers
-      summary: Пользователи для учебного входа
+      summary: Users for the course sign-in
       security: []
       responses:
         '200':
-          description: Все пользователи курса
+          description: All users of the course
           content:
             application/json:
               schema:
@@ -71,10 +71,10 @@ paths:
     get:
       tags: [users]
       operationId: listAssignments
-      summary: Задания курса
+      summary: Course assignments
       responses:
         '200':
-          description: Задания, на которые можно записаться (REG-QUEUE-2 §3.1)
+          description: Assignments one can book for (REG-QUEUE-2 §3.1)
           content:
             application/json:
               schema:
@@ -92,10 +92,10 @@ paths:
     get:
       tags: [windows]
       operationId: listWindows
-      summary: Окна приёма за период
+      summary: Windows for a period
       description: |
-        Окна со слотами и занятостью. Студент видит только «свободен / занят» и свои записи,
-        но не имена других студентов (REG-QUEUE-2 §6.1).
+        Windows with slots and occupancy. A student sees only «свободен / занят» and their
+        own bookings, not other students' names (REG-QUEUE-2 §6.1).
       parameters:
         - name: from
           in: query
@@ -113,7 +113,7 @@ paths:
           example: '2026-12-10'
       responses:
         '200':
-          description: Окна, пересекающие период
+          description: Windows overlapping the period
           headers:
             X-Server-Time:
               $ref: '#/components/headers/ServerTime'
@@ -130,10 +130,10 @@ paths:
     post:
       tags: [windows]
       operationId: createWindow
-      summary: Открыть окно приёма
+      summary: Open a window
       description: |
-        Только преподаватель (REG-QUEUE-2 §2.1). Окно делится на слоты без перерывов; длина
-        окна кратна длине слота (§2.2). Запись открыта сразу (§2.4).
+        Teacher only (REG-QUEUE-2 §2.1). The window is split into slots with no gaps; the
+        window length is a multiple of the slot length (§2.2). Booking is open at once (§2.4).
       requestBody:
         required: true
         content:
@@ -147,7 +147,7 @@ paths:
               hostId: u-as-1
       responses:
         '201':
-          description: Окно создано; 12 свободных слотов в примере
+          description: Window created; the example has 12 free slots
           content:
             application/json:
               schema:
@@ -162,10 +162,10 @@ paths:
     post:
       tags: [windows]
       operationId: cancelWindow
-      summary: Отменить окно
+      summary: Cancel a window
       description: |
-        Только преподаватель. Активные записи окна отменяются с причиной «окно отменено»
-        и не считаются неявками (REG-QUEUE-2 §2.5).
+        Teacher only. The window's active bookings are cancelled with the reason «окно
+        отменено» and do not count as no-shows (REG-QUEUE-2 §2.5).
       parameters:
         - $ref: '#/components/parameters/WindowId'
       requestBody:
@@ -178,7 +178,7 @@ paths:
               reason: Преподаватель болен
       responses:
         '200':
-          description: Окно отменено
+          description: Window cancelled
           content:
             application/json:
               schema:
@@ -195,14 +195,14 @@ paths:
     post:
       tags: [bookings]
       operationId: createBooking
-      summary: Записаться на слот
+      summary: Book a slot
       description: |
-        Студент записывает себя; преподаватель может записать студента (`studentId`, §3.5).
-        Любая запись: окно не отменено (§2.5), слот свободен (§3.3), у студента нет другой
-        активной записи на это задание на неначавшийся слот (§3.2, D-19), слот ещё не начался
-        (D-21). Только самостоятельная запись: до начала слота не менее 7200 секунд, граница
-        включена (§3.4), счётчик неявок меньше 2 (§3.5). При одновременных запросах на один слот
-        успешен ровно один.
+        A student books for themselves; a teacher can book a student (`studentId`, §3.5).
+        Any booking: the window is not cancelled (§2.5), the slot is free (§3.3), the student
+        has no other active booking for this assignment on a slot that has not started (§3.2,
+        D-19), the slot has not started (D-21). Self-booking only: at least 7200 seconds
+        before the slot starts, boundary inclusive (§3.4), no-show counter below 2 (§3.5).
+        With simultaneous requests for one slot exactly one succeeds.
       requestBody:
         required: true
         content:
@@ -214,7 +214,7 @@ paths:
               assignmentId: hw-3
       responses:
         '201':
-          description: Запись создана
+          description: Booking created
           content:
             application/json:
               schema:
@@ -235,8 +235,8 @@ paths:
           $ref: '#/components/responses/UnknownUser'
         '403':
           description: |
-            `FORBIDDEN` — роль не может записывать; `NO_SHOW_LIMIT` — у студента две или более
-            неявки, самостоятельная запись закрыта (§3.5).
+            `FORBIDDEN` — the role cannot book; `NO_SHOW_LIMIT` — the student has two or more
+            no-shows, self-booking is closed (§3.5).
           content:
             application/json:
               schema:
@@ -248,9 +248,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            `SLOT_TAKEN` — слот занят (§3.3); `ASSIGNMENT_ALREADY_BOOKED` — уже есть активная запись
-            на это задание (§3.2); `TOO_LATE` — до начала меньше 2 часов (§3.4) или слот уже начался (D-21);
-            `WINDOW_CANCELLED` — окно отменено, свободных слотов в нём нет (§2.5, §3.1).
+            `SLOT_TAKEN` — the slot is taken (§3.3); `ASSIGNMENT_ALREADY_BOOKED` — an active
+            booking for this assignment already exists (§3.2); `TOO_LATE` — less than 2 hours
+            before the start (§3.4) or the slot has already started (D-21); `WINDOW_CANCELLED` —
+            the window is cancelled, it has no free slots (§2.5, §3.1).
           content:
             application/json:
               schema:
@@ -264,10 +265,10 @@ paths:
     get:
       tags: [bookings]
       operationId: listMyBookings
-      summary: Мои записи
+      summary: My bookings
       responses:
         '200':
-          description: Записи текущего студента, включая отменённые
+          description: The current student's bookings, cancelled ones included
           headers:
             X-Server-Time:
               $ref: '#/components/headers/ServerTime'
@@ -283,12 +284,13 @@ paths:
     post:
       tags: [bookings]
       operationId: cancelBooking
-      summary: Отменить запись
+      summary: Cancel a booking
       description: |
-        Студент — свою активную запись, если до начала слота не менее 7200 секунд, граница
-        включена (§4.1); иначе `TOO_LATE` (§4.2). Принимающий окна и преподаватель — любую
-        активную запись в любой момент, `reason` обязателен (§4.3). Такая отмена не неявка.
-        Запись с отмеченной явкой не отменяет никто: `ATTENDANCE_ALREADY_SET` (§5.2, D-20).
+        A student cancels their own active booking if at least 7200 seconds remain before the
+        slot starts, boundary inclusive (§4.1); otherwise `TOO_LATE` (§4.2). The window host and
+        a teacher cancel any active booking at any time, `reason` is mandatory (§4.3). Such a
+        cancellation is not a no-show. Nobody cancels a booking whose attendance is marked:
+        `ATTENDANCE_ALREADY_SET` (§5.2, D-20).
       parameters:
         - $ref: '#/components/parameters/BookingId'
       requestBody:
@@ -299,7 +301,7 @@ paths:
               $ref: '#/components/schemas/CancelRequest'
       responses:
         '200':
-          description: Запись отменена
+          description: Booking cancelled
           content:
             application/json:
               schema:
@@ -312,8 +314,9 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            `TOO_LATE` — до начала меньше 2 часов (§4.2); `BOOKING_NOT_ACTIVE` — запись уже отменена;
-            `ATTENDANCE_ALREADY_SET` — явка уже отмечена, исправляет её преподаватель (§5.2, D-20).
+            `TOO_LATE` — less than 2 hours before the start (§4.2); `BOOKING_NOT_ACTIVE` — the
+            booking is already cancelled; `ATTENDANCE_ALREADY_SET` — attendance is already
+            marked, a teacher corrects it (§5.2, D-20).
           content:
             application/json:
               schema:
@@ -327,10 +330,10 @@ paths:
     put:
       tags: [bookings]
       operationId: setAttendance
-      summary: Отметить явку
+      summary: Mark attendance
       description: |
-        Принимающий окна — после начала слота (§5.1); преподаватель — также исправляет отметку
-        (§5.2). `no_show` увеличивает счётчик неявок студента (§5.3).
+        The window host — after the slot starts (§5.1); a teacher also corrects the mark
+        (§5.2). `no_show` increases the student's no-show counter (§5.3).
       parameters:
         - $ref: '#/components/parameters/BookingId'
       requestBody:
@@ -343,7 +346,7 @@ paths:
               attendance: no_show
       responses:
         '200':
-          description: Отметка сохранена
+          description: Attendance saved
           content:
             application/json:
               schema:
@@ -356,8 +359,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            `SLOT_NOT_STARTED` — слот ещё не начался; `BOOKING_NOT_ACTIVE` — запись отменена;
-            `ATTENDANCE_ALREADY_SET` — исправлять отметку может только преподаватель.
+            `SLOT_NOT_STARTED` — the slot has not started yet; `BOOKING_NOT_ACTIVE` — the
+            booking is cancelled; `ATTENDANCE_ALREADY_SET` — only a teacher can correct the mark.
           content:
             application/json:
               schema:
@@ -371,10 +374,10 @@ paths:
     get:
       tags: [schedule]
       operationId: getDaySchedule
-      summary: Список на день
+      summary: Day schedule
       description: |
-        Ассистент — по окнам, где он принимающий (§6.2); преподаватель — по всем окнам (§6.3).
-        День — календарный день по Europe/Moscow.
+        An assistant — for the windows where they are the host (§6.2); a teacher — for all
+        windows (§6.3). The day is a calendar day in Europe/Moscow.
       parameters:
         - name: date
           in: query
@@ -385,7 +388,7 @@ paths:
           example: '2026-12-03'
       responses:
         '200':
-          description: Слоты дня с записями
+          description: The day's slots with bookings
           headers:
             X-Server-Time:
               $ref: '#/components/headers/ServerTime'
@@ -403,8 +406,8 @@ paths:
     post:
       tags: [users]
       operationId: resetNoShows
-      summary: Снять ограничение по неявкам
-      description: Только преподаватель; счётчик неявок обнуляется (REG-QUEUE-2 §5.4).
+      summary: Lift the no-show restriction
+      description: Teacher only; the no-show counter is reset (REG-QUEUE-2 §5.4).
       parameters:
         - name: userId
           in: path
@@ -413,7 +416,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Счётчик обнулён
+          description: Counter reset
           content:
             application/json:
               schema:
@@ -428,9 +431,9 @@ components:
   headers:
     ServerTime:
       description: |
-        Серверное время (UTC, RFC 3339), на которое вычислены `Slot.bookable` и
-        `Booking.cancellable` (REG-QUEUE-2 §1.2). Клиент показывает его, но не сравнивает
-        с ним сроки сам.
+        Server time (UTC, RFC 3339) the `Slot.bookable` and `Booking.cancellable` flags were
+        computed for (REG-QUEUE-2 §1.2). The client displays it but does not compare deadlines
+        against it itself.
       required: true
       schema:
         type: string
@@ -441,7 +444,7 @@ components:
       type: apiKey
       in: header
       name: X-User-Id
-      description: Учебный вход без пароля (решение владельца D-12)
+      description: Course sign-in without a password (owner decision D-12)
   parameters:
     WindowId:
       name: windowId
@@ -457,7 +460,7 @@ components:
         type: string
   responses:
     UnknownUser:
-      description: '`UNKNOWN_USER` — заголовок X-User-Id отсутствует или пользователь не найден'
+      description: '`UNKNOWN_USER` — the X-User-Id header is missing or the user is not found'
       content:
         application/json:
           schema:
@@ -466,7 +469,7 @@ components:
             code: UNKNOWN_USER
             message: Выберите пользователя.
     Forbidden:
-      description: '`FORBIDDEN` — роль не допускает операцию'
+      description: '`FORBIDDEN` — the role does not allow the operation'
       content:
         application/json:
           schema:
@@ -475,7 +478,7 @@ components:
             code: FORBIDDEN
             message: Недостаточно прав.
     NotFound:
-      description: '`NOT_FOUND` — окно, слот, запись, задание или пользователь не найдены'
+      description: '`NOT_FOUND` — window, slot, booking, assignment or user is not found'
       content:
         application/json:
           schema:
@@ -485,8 +488,8 @@ components:
             message: Не найдено.
     ValidationError:
       description: |
-        `VALIDATION_ERROR` — некорректные поля; `WINDOW_NOT_DIVISIBLE` — длина окна не кратна
-        длине слота (§2.2); `REASON_REQUIRED` — причина обязательна (§4.3).
+        `VALIDATION_ERROR` — invalid fields; `WINDOW_NOT_DIVISIBLE` — the window length is not
+        a multiple of the slot length (§2.2); `REASON_REQUIRED` — a reason is mandatory (§4.3).
       content:
         application/json:
           schema:
@@ -495,7 +498,7 @@ components:
             code: WINDOW_NOT_DIVISIBLE
             message: Длина окна должна быть кратна длине слота.
     InternalError:
-      description: '`INTERNAL` — внутренняя ошибка'
+      description: '`INTERNAL` — internal error'
       content:
         application/json:
           schema:
@@ -517,7 +520,7 @@ components:
         noShowCount:
           type: integer
           minimum: 0
-          description: Число неявок в курсе (§5.3); для преподавателя и ассистента 0
+          description: No-shows in the course (§5.3); 0 for a teacher and an assistant
     Assignment:
       type: object
       required: [id, title]
@@ -543,7 +546,7 @@ components:
           default: 15
         hostId:
           type: string
-          description: Преподаватель или ассистент (§2.3)
+          description: A teacher or an assistant (§2.3)
     Window:
       type: object
       required: [id, startsAt, endsAt, slotMinutes, hostId, status, slots]
@@ -581,28 +584,28 @@ components:
           format: date-time
         taken:
           type: boolean
-          description: На слоте есть активная запись
+          description: The slot has an active booking
         mine:
           type: boolean
-          description: Активная запись принадлежит текущему пользователю
+          description: The active booking belongs to the current user
         bookingId:
           type: [string, 'null']
-          description: Только для принимающего этого окна и преподавателя
+          description: Only for this window's host and a teacher
         bookable:
           type: boolean
           description: |
-            Может ли текущий пользователь записаться на слот в момент `X-Server-Time`.
-            Вычисляется тем же правилом, что и `createBooking` (§2.5, §3.3–3.5). Правило одного
-            задания (§3.2) зависит от выбранного задания и здесь не учитывается. Это подсказка
-            для интерфейса: решение принимает `createBooking`.
+            Whether the current user can book the slot at `X-Server-Time`. Computed by the same
+            rule as `createBooking` (§2.5, §3.3–3.5). The one-assignment rule (§3.2) depends on
+            the chosen assignment and is not taken into account here. This is a hint for the
+            interface: `createBooking` makes the decision.
         blockReason:
           oneOf:
             - $ref: '#/components/schemas/ErrorCode'
             - type: 'null'
           description: |
-            Код, которым ответил бы `createBooking`, если `bookable = false`: `NO_SHOW_LIMIT`
-            (§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4, D-21) или
-            `FORBIDDEN` (роль не записывает). При `bookable = true` — `null`.
+            The code `createBooking` would answer with if `bookable = false`: `NO_SHOW_LIMIT`
+            (§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4, D-21) or
+            `FORBIDDEN` (the role does not book). `null` when `bookable = true`.
     BookingCreate:
       type: object
       required: [slotId, assignmentId]
@@ -613,7 +616,7 @@ components:
           type: string
         studentId:
           type: string
-          description: Только для преподавателя — записать студента (§3.5)
+          description: Teacher only — book a student (§3.5)
     BookingStatus:
       type: string
       enum: [active, cancelled]
@@ -646,18 +649,18 @@ components:
         cancellable:
           type: boolean
           description: |
-            Может ли текущий пользователь отменить запись в момент `X-Server-Time`. Тем же
-            правилом, что и `cancelBooking`: студент — не позже чем за 7200 секунд, граница
-            включена (§4.1–4.2); принимающий окна и преподаватель — в любой момент (§4.3).
-            Запись с отмеченной явкой — никто (§5.2, D-20).
+            Whether the current user can cancel the booking at `X-Server-Time`. By the same rule
+            as `cancelBooking`: a student — no later than 7200 seconds before the start, boundary
+            inclusive (§4.1–4.2); the window host and a teacher — at any time (§4.3). A booking
+            with attendance marked — nobody (§5.2, D-20).
         cancelBlockReason:
           oneOf:
             - $ref: '#/components/schemas/ErrorCode'
             - type: 'null'
           description: |
-            Код, которым ответил бы `cancelBooking`, если `cancellable = false`: `TOO_LATE`
-            (§4.2), `BOOKING_NOT_ACTIVE` (§4.1), `ATTENDANCE_ALREADY_SET` (§5.2, D-20) или
-            `FORBIDDEN`. При `cancellable = true` — `null`.
+            The code `cancelBooking` would answer with if `cancellable = false`: `TOO_LATE`
+            (§4.2), `BOOKING_NOT_ACTIVE` (§4.1), `ATTENDANCE_ALREADY_SET` (§5.2, D-20) or
+            `FORBIDDEN`. `null` when `cancellable = true`.
     CancelRequest:
       type: object
       properties:
@@ -709,16 +712,16 @@ components:
     ErrorCode:
       type: string
       description: |
-        Машинный код ошибки. Каждый код опирается на пункт действующего регламента REG-QUEUE-2
-        или на решение владельца (D-NN); технические коды не выражают норму курса.
-        Таблицу сверяет `tools/check_refs.py`.
+        Machine-readable error code. Every code rests on a clause of the reglament in force
+        REG-QUEUE-2 or on an owner decision (D-NN); technical codes express no course norm.
+        The table is checked by `tools/check_refs.py`.
 
-        | Код | Основание |
+        | Code | Basis |
         |---|---|
-        | `UNKNOWN_USER` | техническая |
-        | `FORBIDDEN` | роль не допускает операцию: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3 |
-        | `NOT_FOUND` | техническая |
-        | `VALIDATION_ERROR` | техническая |
+        | `UNKNOWN_USER` | technical |
+        | `FORBIDDEN` | the role does not allow the operation: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3 |
+        | `NOT_FOUND` | technical |
+        | `VALIDATION_ERROR` | technical |
         | `WINDOW_NOT_DIVISIBLE` | §2.2 |
         | `REASON_REQUIRED` | §4.3 |
         | `SLOT_TAKEN` | §3.3 |
@@ -729,7 +732,7 @@ components:
         | `BOOKING_NOT_ACTIVE` | §4.1, §5.3 |
         | `SLOT_NOT_STARTED` | §5.1 |
         | `ATTENDANCE_ALREADY_SET` | §5.2, D-20 |
-        | `INTERNAL` | техническая |
+        | `INTERNAL` | technical |
       enum:
         - UNKNOWN_USER
         - FORBIDDEN
@@ -754,4 +757,4 @@ components:
           $ref: '#/components/schemas/ErrorCode'
         message:
           type: string
-          description: Текст для пользователя, по-русски
+          description: User-facing text, in Russian

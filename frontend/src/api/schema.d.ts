@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Текущий пользователь */
+        /** Current user */
         get: operations["getMe"];
         put?: never;
         post?: never;
@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Пользователи для учебного входа */
+        /** Users for the course sign-in */
         get: operations["listUsers"];
         put?: never;
         post?: never;
@@ -45,7 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Задания курса */
+        /** Course assignments */
         get: operations["listAssignments"];
         put?: never;
         post?: never;
@@ -63,16 +63,16 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Окна приёма за период
-         * @description Окна со слотами и занятостью. Студент видит только «свободен / занят» и свои записи,
-         *     но не имена других студентов (REG-QUEUE-2 §6.1).
+         * Windows for a period
+         * @description Windows with slots and occupancy. A student sees only «свободен / занят» and their
+         *     own bookings, not other students' names (REG-QUEUE-2 §6.1).
          */
         get: operations["listWindows"];
         put?: never;
         /**
-         * Открыть окно приёма
-         * @description Только преподаватель (REG-QUEUE-2 §2.1). Окно делится на слоты без перерывов; длина
-         *     окна кратна длине слота (§2.2). Запись открыта сразу (§2.4).
+         * Open a window
+         * @description Teacher only (REG-QUEUE-2 §2.1). The window is split into slots with no gaps; the
+         *     window length is a multiple of the slot length (§2.2). Booking is open at once (§2.4).
          */
         post: operations["createWindow"];
         delete?: never;
@@ -91,9 +91,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Отменить окно
-         * @description Только преподаватель. Активные записи окна отменяются с причиной «окно отменено»
-         *     и не считаются неявками (REG-QUEUE-2 §2.5).
+         * Cancel a window
+         * @description Teacher only. The window's active bookings are cancelled with the reason «окно
+         *     отменено» and do not count as no-shows (REG-QUEUE-2 §2.5).
          */
         post: operations["cancelWindow"];
         delete?: never;
@@ -112,13 +112,13 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Записаться на слот
-         * @description Студент записывает себя; преподаватель может записать студента (`studentId`, §3.5).
-         *     Любая запись: окно не отменено (§2.5), слот свободен (§3.3), у студента нет другой
-         *     активной записи на это задание на неначавшийся слот (§3.2, D-19), слот ещё не начался
-         *     (D-21). Только самостоятельная запись: до начала слота не менее 7200 секунд, граница
-         *     включена (§3.4), счётчик неявок меньше 2 (§3.5). При одновременных запросах на один слот
-         *     успешен ровно один.
+         * Book a slot
+         * @description A student books for themselves; a teacher can book a student (`studentId`, §3.5).
+         *     Any booking: the window is not cancelled (§2.5), the slot is free (§3.3), the student
+         *     has no other active booking for this assignment on a slot that has not started (§3.2,
+         *     D-19), the slot has not started (D-21). Self-booking only: at least 7200 seconds
+         *     before the slot starts, boundary inclusive (§3.4), no-show counter below 2 (§3.5).
+         *     With simultaneous requests for one slot exactly one succeeds.
          */
         post: operations["createBooking"];
         delete?: never;
@@ -134,7 +134,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Мои записи */
+        /** My bookings */
         get: operations["listMyBookings"];
         put?: never;
         post?: never;
@@ -154,11 +154,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Отменить запись
-         * @description Студент — свою активную запись, если до начала слота не менее 7200 секунд, граница
-         *     включена (§4.1); иначе `TOO_LATE` (§4.2). Принимающий окна и преподаватель — любую
-         *     активную запись в любой момент, `reason` обязателен (§4.3). Такая отмена не неявка.
-         *     Запись с отмеченной явкой не отменяет никто: `ATTENDANCE_ALREADY_SET` (§5.2, D-20).
+         * Cancel a booking
+         * @description A student cancels their own active booking if at least 7200 seconds remain before the
+         *     slot starts, boundary inclusive (§4.1); otherwise `TOO_LATE` (§4.2). The window host and
+         *     a teacher cancel any active booking at any time, `reason` is mandatory (§4.3). Such a
+         *     cancellation is not a no-show. Nobody cancels a booking whose attendance is marked:
+         *     `ATTENDANCE_ALREADY_SET` (§5.2, D-20).
          */
         post: operations["cancelBooking"];
         delete?: never;
@@ -176,9 +177,9 @@ export interface paths {
         };
         get?: never;
         /**
-         * Отметить явку
-         * @description Принимающий окна — после начала слота (§5.1); преподаватель — также исправляет отметку
-         *     (§5.2). `no_show` увеличивает счётчик неявок студента (§5.3).
+         * Mark attendance
+         * @description The window host — after the slot starts (§5.1); a teacher also corrects the mark
+         *     (§5.2). `no_show` increases the student's no-show counter (§5.3).
          */
         put: operations["setAttendance"];
         post?: never;
@@ -196,9 +197,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Список на день
-         * @description Ассистент — по окнам, где он принимающий (§6.2); преподаватель — по всем окнам (§6.3).
-         *     День — календарный день по Europe/Moscow.
+         * Day schedule
+         * @description An assistant — for the windows where they are the host (§6.2); a teacher — for all
+         *     windows (§6.3). The day is a calendar day in Europe/Moscow.
          */
         get: operations["getDaySchedule"];
         put?: never;
@@ -219,8 +220,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Снять ограничение по неявкам
-         * @description Только преподаватель; счётчик неявок обнуляется (REG-QUEUE-2 §5.4).
+         * Lift the no-show restriction
+         * @description Teacher only; the no-show counter is reset (REG-QUEUE-2 §5.4).
          */
         post: operations["resetNoShows"];
         delete?: never;
@@ -239,7 +240,7 @@ export interface components {
             id: string;
             name: string;
             role: components["schemas"]["Role"];
-            /** @description Число неявок в курсе (§5.3); для преподавателя и ассистента 0 */
+            /** @description No-shows in the course (§5.3); 0 for a teacher and an assistant */
             noShowCount: number;
         };
         Assignment: {
@@ -253,7 +254,7 @@ export interface components {
             endsAt: string;
             /** @default 15 */
             slotMinutes: number;
-            /** @description Преподаватель или ассистент (§2.3) */
+            /** @description A teacher or an assistant (§2.3) */
             hostId: string;
         };
         Window: {
@@ -274,30 +275,30 @@ export interface components {
             startsAt: string;
             /** Format: date-time */
             endsAt: string;
-            /** @description На слоте есть активная запись */
+            /** @description The slot has an active booking */
             taken: boolean;
-            /** @description Активная запись принадлежит текущему пользователю */
+            /** @description The active booking belongs to the current user */
             mine: boolean;
-            /** @description Только для принимающего этого окна и преподавателя */
+            /** @description Only for this window's host and a teacher */
             bookingId?: string | null;
             /**
-             * @description Может ли текущий пользователь записаться на слот в момент `X-Server-Time`.
-             *     Вычисляется тем же правилом, что и `createBooking` (§2.5, §3.3–3.5). Правило одного
-             *     задания (§3.2) зависит от выбранного задания и здесь не учитывается. Это подсказка
-             *     для интерфейса: решение принимает `createBooking`.
+             * @description Whether the current user can book the slot at `X-Server-Time`. Computed by the same
+             *     rule as `createBooking` (§2.5, §3.3–3.5). The one-assignment rule (§3.2) depends on
+             *     the chosen assignment and is not taken into account here. This is a hint for the
+             *     interface: `createBooking` makes the decision.
              */
             bookable: boolean;
             /**
-             * @description Код, которым ответил бы `createBooking`, если `bookable = false`: `NO_SHOW_LIMIT`
-             *     (§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4, D-21) или
-             *     `FORBIDDEN` (роль не записывает). При `bookable = true` — `null`.
+             * @description The code `createBooking` would answer with if `bookable = false`: `NO_SHOW_LIMIT`
+             *     (§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4, D-21) or
+             *     `FORBIDDEN` (the role does not book). `null` when `bookable = true`.
              */
             blockReason: components["schemas"]["ErrorCode"] | null;
         };
         BookingCreate: {
             slotId: string;
             assignmentId: string;
-            /** @description Только для преподавателя — записать студента (§3.5) */
+            /** @description Teacher only — book a student (§3.5) */
             studentId?: string;
         };
         /** @enum {string} */
@@ -316,16 +317,16 @@ export interface components {
             cancelReason: string | null;
             attendance: components["schemas"]["Attendance"];
             /**
-             * @description Может ли текущий пользователь отменить запись в момент `X-Server-Time`. Тем же
-             *     правилом, что и `cancelBooking`: студент — не позже чем за 7200 секунд, граница
-             *     включена (§4.1–4.2); принимающий окна и преподаватель — в любой момент (§4.3).
-             *     Запись с отмеченной явкой — никто (§5.2, D-20).
+             * @description Whether the current user can cancel the booking at `X-Server-Time`. By the same rule
+             *     as `cancelBooking`: a student — no later than 7200 seconds before the start, boundary
+             *     inclusive (§4.1–4.2); the window host and a teacher — at any time (§4.3). A booking
+             *     with attendance marked — nobody (§5.2, D-20).
              */
             cancellable: boolean;
             /**
-             * @description Код, которым ответил бы `cancelBooking`, если `cancellable = false`: `TOO_LATE`
-             *     (§4.2), `BOOKING_NOT_ACTIVE` (§4.1), `ATTENDANCE_ALREADY_SET` (§5.2, D-20) или
-             *     `FORBIDDEN`. При `cancellable = true` — `null`.
+             * @description The code `cancelBooking` would answer with if `cancellable = false`: `TOO_LATE`
+             *     (§4.2), `BOOKING_NOT_ACTIVE` (§4.1), `ATTENDANCE_ALREADY_SET` (§5.2, D-20) or
+             *     `FORBIDDEN`. `null` when `cancellable = true`.
              */
             cancelBlockReason: components["schemas"]["ErrorCode"] | null;
         };
@@ -354,16 +355,16 @@ export interface components {
             entries: components["schemas"]["DayEntry"][];
         };
         /**
-         * @description Машинный код ошибки. Каждый код опирается на пункт действующего регламента REG-QUEUE-2
-         *     или на решение владельца (D-NN); технические коды не выражают норму курса.
-         *     Таблицу сверяет `tools/check_refs.py`.
+         * @description Machine-readable error code. Every code rests on a clause of the reglament in force
+         *     REG-QUEUE-2 or on an owner decision (D-NN); technical codes express no course norm.
+         *     The table is checked by `tools/check_refs.py`.
          *
-         *     | Код | Основание |
+         *     | Code | Basis |
          *     |---|---|
-         *     | `UNKNOWN_USER` | техническая |
-         *     | `FORBIDDEN` | роль не допускает операцию: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3 |
-         *     | `NOT_FOUND` | техническая |
-         *     | `VALIDATION_ERROR` | техническая |
+         *     | `UNKNOWN_USER` | technical |
+         *     | `FORBIDDEN` | the role does not allow the operation: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3 |
+         *     | `NOT_FOUND` | technical |
+         *     | `VALIDATION_ERROR` | technical |
          *     | `WINDOW_NOT_DIVISIBLE` | §2.2 |
          *     | `REASON_REQUIRED` | §4.3 |
          *     | `SLOT_TAKEN` | §3.3 |
@@ -374,18 +375,18 @@ export interface components {
          *     | `BOOKING_NOT_ACTIVE` | §4.1, §5.3 |
          *     | `SLOT_NOT_STARTED` | §5.1 |
          *     | `ATTENDANCE_ALREADY_SET` | §5.2, D-20 |
-         *     | `INTERNAL` | техническая |
+         *     | `INTERNAL` | technical |
          * @enum {string}
          */
         ErrorCode: "UNKNOWN_USER" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION_ERROR" | "WINDOW_NOT_DIVISIBLE" | "REASON_REQUIRED" | "SLOT_TAKEN" | "ASSIGNMENT_ALREADY_BOOKED" | "TOO_LATE" | "NO_SHOW_LIMIT" | "WINDOW_CANCELLED" | "BOOKING_NOT_ACTIVE" | "SLOT_NOT_STARTED" | "ATTENDANCE_ALREADY_SET" | "INTERNAL";
         Error: {
             code: components["schemas"]["ErrorCode"];
-            /** @description Текст для пользователя, по-русски */
+            /** @description User-facing text, in Russian */
             message: string;
         };
     };
     responses: {
-        /** @description `UNKNOWN_USER` — заголовок X-User-Id отсутствует или пользователь не найден */
+        /** @description `UNKNOWN_USER` — the X-User-Id header is missing or the user is not found */
         UnknownUser: {
             headers: {
                 [name: string]: unknown;
@@ -400,7 +401,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description `FORBIDDEN` — роль не допускает операцию */
+        /** @description `FORBIDDEN` — the role does not allow the operation */
         Forbidden: {
             headers: {
                 [name: string]: unknown;
@@ -415,7 +416,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description `NOT_FOUND` — окно, слот, запись, задание или пользователь не найдены */
+        /** @description `NOT_FOUND` — window, slot, booking, assignment or user is not found */
         NotFound: {
             headers: {
                 [name: string]: unknown;
@@ -431,8 +432,8 @@ export interface components {
             };
         };
         /**
-         * @description `VALIDATION_ERROR` — некорректные поля; `WINDOW_NOT_DIVISIBLE` — длина окна не кратна
-         *     длине слота (§2.2); `REASON_REQUIRED` — причина обязательна (§4.3).
+         * @description `VALIDATION_ERROR` — invalid fields; `WINDOW_NOT_DIVISIBLE` — the window length is not
+         *     a multiple of the slot length (§2.2); `REASON_REQUIRED` — a reason is mandatory (§4.3).
          */
         ValidationError: {
             headers: {
@@ -448,7 +449,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description `INTERNAL` — внутренняя ошибка */
+        /** @description `INTERNAL` — internal error */
         InternalError: {
             headers: {
                 [name: string]: unknown;
@@ -465,9 +466,9 @@ export interface components {
     requestBodies: never;
     headers: {
         /**
-         * @description Серверное время (UTC, RFC 3339), на которое вычислены `Slot.bookable` и
-         *     `Booking.cancellable` (REG-QUEUE-2 §1.2). Клиент показывает его, но не сравнивает
-         *     с ним сроки сам.
+         * @description Server time (UTC, RFC 3339) the `Slot.bookable` and `Booking.cancellable` flags were
+         *     computed for (REG-QUEUE-2 §1.2). The client displays it but does not compare deadlines
+         *     against it itself.
          * @example 2026-12-03T12:00:00Z
          */
         ServerTime: string;
@@ -485,7 +486,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Пользователь, его роль и счётчик неявок */
+            /** @description The user, their role and the no-show counter */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -514,7 +515,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Все пользователи курса */
+            /** @description All users of the course */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -535,7 +536,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Задания, на которые можно записаться (REG-QUEUE-2 §3.1) */
+            /** @description Assignments one can book for (REG-QUEUE-2 §3.1) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -573,7 +574,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Окна, пересекающие период */
+            /** @description Windows overlapping the period */
             200: {
                 headers: {
                     "X-Server-Time": components["headers"]["ServerTime"];
@@ -608,7 +609,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Окно создано; 12 свободных слотов в примере */
+            /** @description Window created; the example has 12 free slots */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -642,7 +643,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Окно отменено */
+            /** @description Window cancelled */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -676,7 +677,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Запись создана */
+            /** @description Booking created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -702,8 +703,8 @@ export interface operations {
             };
             401: components["responses"]["UnknownUser"];
             /**
-             * @description `FORBIDDEN` — роль не может записывать; `NO_SHOW_LIMIT` — у студента две или более
-             *     неявки, самостоятельная запись закрыта (§3.5).
+             * @description `FORBIDDEN` — the role cannot book; `NO_SHOW_LIMIT` — the student has two or more
+             *     no-shows, self-booking is closed (§3.5).
              */
             403: {
                 headers: {
@@ -721,9 +722,10 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             /**
-             * @description `SLOT_TAKEN` — слот занят (§3.3); `ASSIGNMENT_ALREADY_BOOKED` — уже есть активная запись
-             *     на это задание (§3.2); `TOO_LATE` — до начала меньше 2 часов (§3.4) или слот уже начался (D-21);
-             *     `WINDOW_CANCELLED` — окно отменено, свободных слотов в нём нет (§2.5, §3.1).
+             * @description `SLOT_TAKEN` — the slot is taken (§3.3); `ASSIGNMENT_ALREADY_BOOKED` — an active
+             *     booking for this assignment already exists (§3.2); `TOO_LATE` — less than 2 hours
+             *     before the start (§3.4) or the slot has already started (D-21); `WINDOW_CANCELLED` —
+             *     the window is cancelled, it has no free slots (§2.5, §3.1).
              */
             409: {
                 headers: {
@@ -751,7 +753,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Записи текущего студента, включая отменённые */
+            /** @description The current student's bookings, cancelled ones included */
             200: {
                 headers: {
                     "X-Server-Time": components["headers"]["ServerTime"];
@@ -779,7 +781,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Запись отменена */
+            /** @description Booking cancelled */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -792,8 +794,9 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             /**
-             * @description `TOO_LATE` — до начала меньше 2 часов (§4.2); `BOOKING_NOT_ACTIVE` — запись уже отменена;
-             *     `ATTENDANCE_ALREADY_SET` — явка уже отмечена, исправляет её преподаватель (§5.2, D-20).
+             * @description `TOO_LATE` — less than 2 hours before the start (§4.2); `BOOKING_NOT_ACTIVE` — the
+             *     booking is already cancelled; `ATTENDANCE_ALREADY_SET` — attendance is already
+             *     marked, a teacher corrects it (§5.2, D-20).
              */
             409: {
                 headers: {
@@ -832,7 +835,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Отметка сохранена */
+            /** @description Attendance saved */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -845,8 +848,8 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             /**
-             * @description `SLOT_NOT_STARTED` — слот ещё не начался; `BOOKING_NOT_ACTIVE` — запись отменена;
-             *     `ATTENDANCE_ALREADY_SET` — исправлять отметку может только преподаватель.
+             * @description `SLOT_NOT_STARTED` — the slot has not started yet; `BOOKING_NOT_ACTIVE` — the
+             *     booking is cancelled; `ATTENDANCE_ALREADY_SET` — only a teacher can correct the mark.
              */
             409: {
                 headers: {
@@ -877,7 +880,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Слоты дня с записями */
+            /** @description The day's slots with bookings */
             200: {
                 headers: {
                     "X-Server-Time": components["headers"]["ServerTime"];
@@ -903,7 +906,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Счётчик обнулён */
+            /** @description Counter reset */
             200: {
                 headers: {
                     [name: string]: unknown;

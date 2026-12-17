@@ -19,7 +19,7 @@ class User(BaseModel):
     role: Role
     noShowCount: int = Field(
         ...,
-        description="Число неявок в курсе (§5.3); для преподавателя и ассистента 0",
+        description="No-shows in the course (§5.3); 0 for a teacher and an assistant",
         ge=0,
     )
 
@@ -33,14 +33,14 @@ class WindowCreate(BaseModel):
     startsAt: AwareDatetime
     endsAt: AwareDatetime
     slotMinutes: int = Field(15, ge=5, le=120)
-    hostId: str = Field(..., description="Преподаватель или ассистент (§2.3)")
+    hostId: str = Field(..., description="A teacher or an assistant (§2.3)")
 
 
 class BookingCreate(BaseModel):
     slotId: str
     assignmentId: str
     studentId: str | None = Field(
-        None, description="Только для преподавателя — записать студента (§3.5)"
+        None, description="Teacher only — book a student (§3.5)"
     )
 
 
@@ -99,33 +99,33 @@ class ErrorCode(
         "INTERNAL",
     ] = Field(
         ...,
-        description="Машинный код ошибки. Каждый код опирается на пункт действующего регламента REG-QUEUE-2\nили на решение владельца (D-NN); технические коды не выражают норму курса.\nТаблицу сверяет `tools/check_refs.py`.\n\n| Код | Основание |\n|---|---|\n| `UNKNOWN_USER` | техническая |\n| `FORBIDDEN` | роль не допускает операцию: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3 |\n| `NOT_FOUND` | техническая |\n| `VALIDATION_ERROR` | техническая |\n| `WINDOW_NOT_DIVISIBLE` | §2.2 |\n| `REASON_REQUIRED` | §4.3 |\n| `SLOT_TAKEN` | §3.3 |\n| `ASSIGNMENT_ALREADY_BOOKED` | §3.2, D-19 |\n| `TOO_LATE` | §3.4, §4.1–4.2, D-21 |\n| `NO_SHOW_LIMIT` | §3.5 |\n| `WINDOW_CANCELLED` | §2.5, §3.1 |\n| `BOOKING_NOT_ACTIVE` | §4.1, §5.3 |\n| `SLOT_NOT_STARTED` | §5.1 |\n| `ATTENDANCE_ALREADY_SET` | §5.2, D-20 |\n| `INTERNAL` | техническая |\n",
+        description="Machine-readable error code. Every code rests on a clause of the reglament in force\nREG-QUEUE-2 or on an owner decision (D-NN); technical codes express no course norm.\nThe table is checked by `tools/check_refs.py`.\n\n| Code | Basis |\n|---|---|\n| `UNKNOWN_USER` | technical |\n| `FORBIDDEN` | the role does not allow the operation: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3 |\n| `NOT_FOUND` | technical |\n| `VALIDATION_ERROR` | technical |\n| `WINDOW_NOT_DIVISIBLE` | §2.2 |\n| `REASON_REQUIRED` | §4.3 |\n| `SLOT_TAKEN` | §3.3 |\n| `ASSIGNMENT_ALREADY_BOOKED` | §3.2, D-19 |\n| `TOO_LATE` | §3.4, §4.1–4.2, D-21 |\n| `NO_SHOW_LIMIT` | §3.5 |\n| `WINDOW_CANCELLED` | §2.5, §3.1 |\n| `BOOKING_NOT_ACTIVE` | §4.1, §5.3 |\n| `SLOT_NOT_STARTED` | §5.1 |\n| `ATTENDANCE_ALREADY_SET` | §5.2, D-20 |\n| `INTERNAL` | technical |\n",
     )
 
 
 class Error(BaseModel):
     code: ErrorCode
-    message: str = Field(..., description="Текст для пользователя, по-русски")
+    message: str = Field(..., description="User-facing text, in Russian")
 
 
 class Slot(BaseModel):
     id: str
     startsAt: AwareDatetime
     endsAt: AwareDatetime
-    taken: bool = Field(..., description="На слоте есть активная запись")
+    taken: bool = Field(..., description="The slot has an active booking")
     mine: bool = Field(
-        ..., description="Активная запись принадлежит текущему пользователю"
+        ..., description="The active booking belongs to the current user"
     )
     bookingId: str | None = Field(
-        None, description="Только для принимающего этого окна и преподавателя"
+        None, description="Only for this window's host and a teacher"
     )
     bookable: bool = Field(
         ...,
-        description="Может ли текущий пользователь записаться на слот в момент `X-Server-Time`.\nВычисляется тем же правилом, что и `createBooking` (§2.5, §3.3–3.5). Правило одного\nзадания (§3.2) зависит от выбранного задания и здесь не учитывается. Это подсказка\nдля интерфейса: решение принимает `createBooking`.\n",
+        description="Whether the current user can book the slot at `X-Server-Time`. Computed by the same\nrule as `createBooking` (§2.5, §3.3–3.5). The one-assignment rule (§3.2) depends on\nthe chosen assignment and is not taken into account here. This is a hint for the\ninterface: `createBooking` makes the decision.\n",
     )
     blockReason: ErrorCode | None = Field(
         ...,
-        description="Код, которым ответил бы `createBooking`, если `bookable = false`: `NO_SHOW_LIMIT`\n(§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4, D-21) или\n`FORBIDDEN` (роль не записывает). При `bookable = true` — `null`.\n",
+        description="The code `createBooking` would answer with if `bookable = false`: `NO_SHOW_LIMIT`\n(§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4, D-21) or\n`FORBIDDEN` (the role does not book). `null` when `bookable = true`.\n",
     )
 
 
@@ -141,11 +141,11 @@ class Booking(BaseModel):
     attendance: Attendance | None
     cancellable: bool = Field(
         ...,
-        description="Может ли текущий пользователь отменить запись в момент `X-Server-Time`. Тем же\nправилом, что и `cancelBooking`: студент — не позже чем за 7200 секунд, граница\nвключена (§4.1–4.2); принимающий окна и преподаватель — в любой момент (§4.3).\nЗапись с отмеченной явкой — никто (§5.2, D-20).\n",
+        description="Whether the current user can cancel the booking at `X-Server-Time`. By the same rule\nas `cancelBooking`: a student — no later than 7200 seconds before the start, boundary\ninclusive (§4.1–4.2); the window host and a teacher — at any time (§4.3). A booking\nwith attendance marked — nobody (§5.2, D-20).\n",
     )
     cancelBlockReason: ErrorCode | None = Field(
         ...,
-        description="Код, которым ответил бы `cancelBooking`, если `cancellable = false`: `TOO_LATE`\n(§4.2), `BOOKING_NOT_ACTIVE` (§4.1), `ATTENDANCE_ALREADY_SET` (§5.2, D-20) или\n`FORBIDDEN`. При `cancellable = true` — `null`.\n",
+        description="The code `cancelBooking` would answer with if `cancellable = false`: `TOO_LATE`\n(§4.2), `BOOKING_NOT_ACTIVE` (§4.1), `ATTENDANCE_ALREADY_SET` (§5.2, D-20) or\n`FORBIDDEN`. `null` when `cancellable = true`.\n",
     )
 
 

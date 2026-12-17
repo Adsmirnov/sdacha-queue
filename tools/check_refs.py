@@ -73,7 +73,7 @@ def main() -> int:
     enum = re.search(r"ErrorCode:\n(?:.*\n)*?\s+enum:\n((?:\s+- [A-Z_]+\n)+)", contract)
     codes = re.findall(r"- ([A-Z_]+)", enum.group(1)) if enum else []
     mapping = dict(re.findall(r"`([A-Z_]+)`\s*\|\s*([^|\n]+?)\s*\|", contract))
-    technical = {c for c, v in mapping.items() if v.strip() == "техническая"}
+    technical = {c for c, v in mapping.items() if v.strip() in ("technical", "техническая")}
     for code in codes:
         if code not in mapping:
             errors.append(f"api/openapi.yaml: код {code} не сопоставлен пункту регламента")
