@@ -1,0 +1,23 @@
+name: design
+
+# Дизайн-система как гейт: цвета и контуры берутся из tokens.css, пары проверяются по WCAG.
+# Макеты и аудит клавиатуры (design/shoot.mjs) требуют Playwright и идут вручную.
+on:
+  push:
+    branches: [main]
+    paths: ["design/**", ".github/workflows/design.yml"]
+  pull_request:
+    paths: ["design/**", ".github/workflows/design.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Контраст токенов (WCAG 2.x)
+        run: python3 design/check_contrast.py
