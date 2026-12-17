@@ -44,9 +44,16 @@ def main() -> None:
             "question" if "question" in labels or title.lower().startswith("[question]") else None)
     if kind == "feature":
         add.add("enhancement")
-        ac = re.search(r"Acceptance criteria(.+?)(?:\n###|\Z)", body, re.S)
-        scen = len(re.findall(r"Given.+?When.+?Then", ac.group(1), re.S)) if ac else 0
-        if scen == 0:
+        # Accept Markdown headings and the legacy inline wording, regardless of case.
+        ac = re.search(
+            r"^\s*###\s*Acceptance criteria\s*$([\s\S]*?)(?=^\s*###(?:\s|$)|\Z)",
+            body,
+            re.IGNORECASE | re.MULTILINE,
+        )
+        if not ac:
+            ac = re.search(r"Acceptance criteria(.+?)(?:\n###|\Z)", body, re.IGNORECASE | re.S)
+        scen = bool(re.search(r"\bgiven\b.*?\bwhen\b.*?\bthen\b", ac.group(1), re.IGNORECASE | re.S)) if ac else False
+        if not scen:
             notes.append("No acceptance criteria in the «Given … When … Then …» form — the task cannot be verified.")
             add.add("needs-acceptance-criteria")
         refs = re.findall(r"§\s?(\d+\.\d+)", body)

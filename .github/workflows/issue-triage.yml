@@ -29,6 +29,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          managed='needs-acceptance-criteria needs-reglament-change needs-template ready-for-review'
+          for l in $managed; do
+            gh issue edit "${{ github.event.issue.number }}" --remove-label "$l" 2>/dev/null || true
+          done
           for l in $(python3 -c "import json;print(' '.join(json.load(open('triage.json'))['add_labels']))"); do
             gh label create "$l" --force --color ededed >/dev/null 2>&1 || true
             gh issue edit "${{ github.event.issue.number }}" --add-label "$l"
