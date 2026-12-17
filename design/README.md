@@ -1,25 +1,27 @@
-# Дизайн «Очереди на сдачу»
+# Design
 
-Дизайн-система и прототипы в формате пакета Open Design (`nexu-io/open-design`, `design-systems/_schema`).
-Сделано агентом Veai по правилам Open Design `craft/state-coverage.md`, `craft/accessibility-baseline.md`,
-`craft/anti-ai-slop.md`; вход — `docs/product/PRD.md` и `api/openapi.yaml`.
+The design system and mockups in the Open Design package format (`nexu-io/open-design`,
+`design-systems/_schema`). Built by the Veai agent following the Open Design crafts
+`craft/state-coverage.md`, `craft/accessibility-baseline.md`, `craft/anti-ai-slop.md`; inputs were
+`docs/product/PRD.md` and `api/openapi.yaml`.
 
-`DESIGN.md` — сама дизайн-система: принципы, цвет, типографика, состояния. Токены — `tokens.css`
-(единственный источник цветов и отступов) и повторяющий его `tokens.json`. Компоненты и их кит —
-`components.css` и `kit.html`: SlotChip, SlotGrid, BookingCard, WindowHeader, AttendanceRow, Banner.
-Прототипы экранов — `screens/student.html` и `screens/teacher-day.html`. `state-map.md` — мост к
-разработке: поле или ошибка API → вариант компонента → текст и действие. `manifest.json` описывает
-пакет в формате Open Design, `png/` хранит скриншоты для 1280 и 390 px.
+`DESIGN.md` is the design system itself: principles, colour, typography, states. Tokens live in
+`tokens.css` (the only source of colours and spacing) and its mirror `tokens.json`. Components and
+their kit are `components.css` and `kit.html`: SlotChip, SlotGrid, BookingCard, WindowHeader,
+AttendanceRow, Banner. Screen mockups are `screens/student.html` and `screens/teacher-day.html`.
+`state-map.md` is the bridge to development: an API field or error → a component variant → text and
+action. `manifest.json` describes the package in the Open Design format, `png/` keeps screenshots
+for 1280 and 390 px.
 
-## Проверки
+## Checks
 
 ```sh
 cd design
-python3 check_contrast.py                       # WCAG AA для всех пар токенов
-python3 check_tokens.py                         # tokens.json повторяет tokens.css
-npm install && npx playwright install chromium  # один раз
-npm run shoot                                   # скриншоты в png/, переполнение, размер целей, фокус по Tab
+python3 check_contrast.py                       # WCAG AA for every token pair
+python3 check_tokens.py                         # tokens.json mirrors tokens.css
+npm install && npx playwright install chromium  # once
+npm run shoot                                   # screenshots to png/, overflow, target size, Tab focus
 ```
 
-`npm run shoot` завершается с кодом 1, если найдена проблема. `SCALE=2 npm run shoot` даёт retina-скриншоты
-(в три раза тяжелее; в репозиторий не коммитим).
+`npm run shoot` exits with code 1 if it finds a problem. `SCALE=2 npm run shoot` produces retina
+screenshots (three times heavier; not committed).

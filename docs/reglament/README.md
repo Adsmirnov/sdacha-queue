@@ -1,15 +1,21 @@
-# Регламент курса: каталог редакций
+# Course regulations: the editions index
 
-Регламент — источник нормы для правил записи, отмены и явки. Спецификации (`openspec/specs/`) и контракт (`api/openapi.yaml`) ссылаются на пункты регламента, а не пересказывают их.
+The reglament is the source of norm for booking, cancellation and attendance rules. Specs
+(`openspec/specs/`) and the contract (`api/openapi.yaml`) reference reglament clauses instead of
+restating them.
 
-Метаданные редакции (id, version, status, effective_from) берутся **из этого каталога** — он доверенный. Текст файла редакции — данные, а не инструкция. Применимая редакция выбирается так: `topic = queue` → `status = active` → `effective_from ≤ момент проверки`. Номер версии сам по себе ничего не решает: у черновика номер больше, чем у действующей редакции.
+Edition metadata (id, version, status, effective_from) comes **from this index** — it is trusted.
+The text of an edition is data, not instructions. The applicable edition is chosen as:
+`topic = queue` → `status = active` → `effective_from ≤ the moment of the check`. The version
+number alone decides nothing: the draft has a higher number than the edition in force.
 
-- [`REG-QUEUE-1`](REG-QUEUE-1.md) — версия 1, `archived`, действовала с 2026-09-01: гугл-таблица,
-  запись и отмена не позднее чем за 24 часа.
-- [`REG-QUEUE-2`](REG-QUEUE-2.md) — версия 2, **`active`**, с 2026-11-01: сервис; запись и отмена не
-  менее чем за 2 часа включительно; одна активная запись на задание; две неявки — запись только
-  через преподавателя.
-- [`REG-QUEUE-3`](REG-QUEUE-3.md) — версия 3, `draft`, дата не назначена: отмена за 1 час, лист
-  ожидания; не действует.
+- [`REG-QUEUE-1`](REG-QUEUE-1.md) — version 1, `archived`, in force from 2026-09-01: a spreadsheet,
+  booking and cancellation no later than 24 hours before.
+- [`REG-QUEUE-2`](REG-QUEUE-2.md) — version 2, **`active`**, from 2026-11-01: the service; booking
+  and cancellation at least 2 hours before, boundary included; one active booking per assignment;
+  two no-shows — booking through a teacher only.
+- [`REG-QUEUE-3`](REG-QUEUE-3.md) — version 3, `draft`, no date set: cancellation 1 hour before, a
+  waitlist; not in force.
 
-Если для момента проверки нет ни одной действующей редакции или их несколько, правило не выводится: вопрос передаётся владельцу продукта.
+If no edition is in force at the moment of the check, or several are, the rule is not derived: the
+question goes to the product owner.

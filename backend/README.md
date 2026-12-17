@@ -1,23 +1,29 @@
-# Backend «Очереди на сдачу»
+# Backend
 
-FastAPI + SQLite. Форма обмена — `../api/openapi.yaml`, Pydantic-модели генерируются из него в `app/generated/` (руками не правим). Правила регламента REG-QUEUE-2 — в одном модуле `app/rules.py` со ссылками на §.
+FastAPI + SQLite. The wire format is `../api/openapi.yaml`; Pydantic models are generated from it
+into `app/generated/` and never edited by hand. The REG-QUEUE-2 rules live in one module,
+`app/rules.py`, with § references.
 
 ```sh
-uv sync                                   # зависимости по uv.lock
-sh scripts/gen.sh                         # модели из контракта
-uv run pytest -q                          # сценарии OpenSpec, границы, гонка, schemathesis
+uv sync                                   # dependencies from uv.lock
+sh scripts/gen.sh                         # models from the contract
+uv run pytest -q                          # OpenSpec scenarios, boundaries, race, schemathesis
 uv run ruff check . && uv run ruff format --check .
-SDACHA_DB=demo.db uv run uvicorn app.main:app_factory --factory --port 8000   # демо-данные при пустой БД
+SDACHA_DB=demo.db uv run uvicorn app.main:app_factory --factory --port 8000   # demo data on an empty DB
 ```
 
-- Учебный вход — заголовок `X-User-Id` (`GET /api/users` даёт список).
-- Своя схема FastAPI и Swagger отключены (`docs_url=None`, `openapi_url=None`): единственный источник формы — `api/openapi.yaml`, его же читает `schemathesis`. Версия приложения берётся из `info.version` контракта.
-- Время — только с сервера. `SDACHA_NOW=2026-12-03T12:00:00Z` фиксирует часы для демонстрации; в тестах часы подменяются (`app.clock.FixedClock`).
-- `SDACHA_DEMO=0` — без демо-данных. `SDACHA_CORS` — разрешённые источники для frontend (по умолчанию Vite на 5173).
+- Auth is a stub: the `X-User-Id` header (`GET /api/users` lists the users).
+- FastAPI's own schema and Swagger are off (`docs_url=None`, `openapi_url=None`): the single source
+  of shape is `api/openapi.yaml`, and `schemathesis` reads the same file. The app version comes from
+  the contract's `info.version`.
+- Time comes from the server only. `SDACHA_NOW=2026-12-03T12:00:00Z` pins the clock for demos; in
+  tests the clock is substituted (`app.clock.FixedClock`).
+- `SDACHA_DEMO=0` skips demo data. `SDACHA_CORS` sets the origins allowed for the frontend (default:
+  Vite on 5173).
 
-Тесты лежат в `tests/`. `test_spec_*.py` — по одному тесту на сценарий `openspec/specs/*` (имя —
-спецификация, требование и сценарий); `test_boundaries.py` — пороги ровно на границе и на секунду
-раньше и позже, с ожиданиями числами из регламента; `test_concurrency.py` — четыре одновременных
-записи на один слот через настоящий HTTP, успешна ровно одна; `test_contract.py` — schemathesis по
-`api/openapi.yaml`: схема ответов, задокументированные статусы, 401 без входа; `test_tools.py` —
-инструменты из `tools/`.
+Tests live in `tests/`. `test_spec_*.py` — one test per scenario in `openspec/specs/*` (the name is
+the specification, requirement and scenario); `test_boundaries.py` — thresholds exactly at the
+boundary and a second before and after, with expectations written as numbers from the reglament;
+`test_concurrency.py` — four concurrent bookings for one slot over real HTTP, exactly one wins;
+`test_contract.py` — schemathesis against `api/openapi.yaml`: response schema, documented statuses,
+401 without a login; `test_tools.py` — the tools under `tools/`.

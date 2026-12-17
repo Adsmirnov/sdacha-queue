@@ -59,7 +59,8 @@ pick one yourself — stop and describe the discrepancy in the issue or PR.
   first.
 - Only the server owns time: UTC, no rounding. The UI does not compute bookability or cancellability
   — it reads `Slot.bookable` and `Booking.cancellable` from the response.
-- Code and identifiers in English; UI copy, `message` strings and documentation in Russian.
+- Code, identifiers and developer docs (README, AGENTS.md, skills, process docs) in English;
+  user-facing text — UI copy, `message` strings, reglament, specs, product docs — stays in Russian.
 - Do not add out-of-MVP features (waitlist, notifications, grades, auth) — see `docs/product/PRD.md`
   §6. Exception: issues labelled `practice` or `homework`, where the task and acceptance criteria are
   given in the issue text.

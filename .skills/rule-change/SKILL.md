@@ -1,10 +1,10 @@
 ---
 name: rule-change
-description: Как менять правило записи или отмены в «Очереди на сдачу» — от пункта регламента REG-QUEUE-2 до кода, контракта и тестов.
+description: How to change a booking or cancellation rule in Sdacha Queue — from a REG-QUEUE-2 clause to code, contract and tests.
 triggers:
-  - задача меняет правило записи, отмены или отметки явки
-  - правка порога, кода отказа или порядка проверок в backend/app/rules.py
-  - изменение api/openapi.yaml, которое следует из пункта регламента
+  - the task changes a booking, cancellation or attendance rule
+  - a threshold, refusal code or check order changes in backend/app/rules.py
+  - a change to api/openapi.yaml that follows from a reglament clause
 checks:
   - python3 tools/check_refs.py
   - npx -y @fission-ai/openspec@2.2.0 validate --all --strict
@@ -13,51 +13,51 @@ checks:
   - docker run --rm -v "$PWD:/w" -w /w tufin/oasdiff breaking base-openapi.yaml api/openapi.yaml --fail-on ERR
 ---
 
-# Навык: изменить правило записи
+# Skill: change a booking rule
 
-## Вход
+## Input
 
-- Пункт действующей редакции регламента `docs/reglament/REG-QUEUE-2.md` (§N.M) или решение
-  владельца D-NN из `docs/product/owner-decisions.md`.
-- Спека изменения `openspec/changes/<id>/`: proposal, дельта спецификации, tasks.
-- Если нужного пункта в регламенте нет — остановиться и спросить владельца. Трактовать
-  правило самому запрещено.
+- A clause of the reglament edition in force (`docs/reglament/REG-QUEUE-2.md`, §N.M) or an owner
+  decision D-NN from `docs/product/owner-decisions.md`.
+- The change spec in `openspec/changes/<id>/`: proposal, spec delta, tasks.
+- If the clause is not in the reglament — stop and ask the owner. Interpreting the rule yourself is
+  not allowed.
 
-## Менять
+## Change
 
-- `backend/app/rules.py` — чистые функции правил, без базы данных и без часов;
-- `backend/tests/test_boundaries.py` — границы порогов;
-- `api/openapi.yaml` — форма ответа, код отказа, версия контракта;
-- `frontend/src/view.ts` — строка состояния по `design/state-map.md`.
+- `backend/app/rules.py` — pure rule functions, no database and no clock;
+- `backend/tests/test_boundaries.py` — threshold boundaries;
+- `api/openapi.yaml` — response shape, refusal code, contract version;
+- `frontend/src/view.ts` — a state row per `design/state-map.md`.
 
-## Не менять
+## Do not change
 
-- `backend/app/generated/models.py` и `frontend/src/api/schema.d.ts` — генерируются
-  из контракта: `sh backend/scripts/gen.sh` и `npm run gen` в `frontend/`.
-- `docs/reglament/**` — регламент меняет владелец продукта.
-- Ожидания уже написанных тестов.
+- `backend/app/generated/models.py` and `frontend/src/api/schema.d.ts` — generated from the
+  contract: `sh backend/scripts/gen.sh` and `npm run gen` in `frontend/`.
+- `docs/reglament/**` — the owner changes the reglament.
+- Expectations of already written tests.
 
-## Шаги
+## Steps
 
-1. Взять действующую редакцию регламента по метаданным (`status: active`,
-   `effective_from`), а не по наибольшему номеру: `REG-QUEUE-3` — черновик.
-2. Записать сценарий «дано → когда → тогда» в изменение OpenSpec и сослаться на §
-   регламента или на D-NN.
-3. Появился новый код отказа — внести его в `ErrorCode` контракта с пунктом регламента,
-   на который он опирается. Порядок правок: спецификация → контракт → код.
-4. Поправить правило в `backend/app/rules.py`. Решение принимает одна функция, её же
-   вызывают и POST, и флаги доступности (образец — `booking_block`), чтобы флаг в GET
-   и ответ на POST в один момент не расходились.
-5. Положить границу порога в `backend/tests/test_boundaries.py`: три случая — за секунду
-   до порога, ровно на пороге, за секунду после. Образец — `LEAD_CASES = [(7201, 201),
-   (7200, 201), (7199, 409)]`.
-6. Если меняется видимое состояние слота — поправить строку состояния в `frontend/src/view.ts`
-   по `design/state-map.md`.
+1. Take the reglament edition in force by metadata (`status: active`, `effective_from`), not by the
+   highest number: `REG-QUEUE-3` is a draft.
+2. Write a given → when → then scenario into the OpenSpec change and cite the reglament clause or
+   the D-NN.
+3. A new refusal code appeared — add it to the contract's `ErrorCode` with the clause it rests on.
+   Order of edits: spec → contract → code.
+4. Fix the rule in `backend/app/rules.py`. One function decides, and both the POST and the
+   availability flags call it (see `booking_block`), so the flag in GET and the POST response never
+   disagree at the same moment.
+5. Put the threshold boundary in `backend/tests/test_boundaries.py`: three cases — a second before
+   the threshold, exactly at it, a second after. Example: `LEAD_CASES = [(7201, 201), (7200, 201),
+   (7199, 409)]`.
+6. If the visible slot state changes, fix the state row in `frontend/src/view.ts` per
+   `design/state-map.md`.
 
-## Не делать
+## Never
 
-- Не править ожидание теста, чтобы прогон стал зелёным.
-- Не менять регламент под код.
-- Не трактовать спорное правило самому: остановиться и спросить владельца.
-- Не править сгенерированные файлы руками.
-- Не говорить «готово», пока не выполнены все `checks`.
+- Edit a test expectation to get a green run.
+- Change the reglament to fit the code.
+- Interpret a disputable rule yourself: stop and ask the owner.
+- Hand-edit generated files.
+- Say «done» until every command in `checks` has passed.

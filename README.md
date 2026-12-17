@@ -1,17 +1,17 @@
-# Очередь на сдачу
+# Sdacha Queue
 
-Сервис, где студенты записываются на сдачу домашних заданий к преподавателю и ассистентам: окна,
-слоты, запись, отмена, неявки. Учебный проект курса «AI-driven разработка», но устроен как рабочий:
-правило из регламента курса доходит до кода, теста и экрана, и на каждом шаге остаётся след,
-который проверяет машина.
+Students book slots to submit homework and labs to a teacher or an assistant: windows, slots,
+bookings, cancellations, no-shows. A course project for «AI-driven разработка», built like a real
+one: a rule from the course regulations travels down to code, tests and the screen, and every step
+leaves a trail a machine checks.
 
-![Экран студента: окна и слоты](design/png/student-desktop.png)
+![Student screen: windows and slots](design/png/student-desktop.png)
 
-## Куда идти дальше
+## Where to go next
 
-- агенту — [`AGENTS.md`](AGENTS.md) и [`.mcp.json`](.mcp.json);
-- разработчику — [`docs/process/WORKFLOW.md`](docs/process/WORKFLOW.md) (восемь этапов от issue до
-  релиза), [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md);
-- дизайнеру — [`design/README.md`](design/README.md);
-- тому, кто хочет понять замысел, — [`docs/product/PRD.md`](docs/product/PRD.md) и
+- agent: [`AGENTS.md`](AGENTS.md) and [`.mcp.json`](.mcp.json);
+- developer: [`docs/process/WORKFLOW.md`](docs/process/WORKFLOW.md) (eight stages from issue to
+  release), [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md);
+- designer: [`design/README.md`](design/README.md);
+- whoever wants the intent behind it: [`docs/product/PRD.md`](docs/product/PRD.md) and
   [`docs/product/owner-decisions.md`](docs/product/owner-decisions.md).

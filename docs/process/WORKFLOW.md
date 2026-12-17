@@ -1,61 +1,88 @@
-# Командный процесс «Очереди на сдачу»
+# Team process
 
-Как одна задача проходит от issue до релиза. Главное правило: **AI пишет черновики, проверки решают машины, одобряет человек**. Ни один AI-шаг не может сам слить PR, опубликовать релиз или изменить регламент.
+How a task travels from issue to release. The main rule: **AI writes drafts, machines decide the
+checks, a human approves**. No AI step can merge a PR, publish a release or change the regulations
+on its own.
 
-## Роли
+## Roles
 
-- **Владелец продукта** (преподаватель курса) — регламент `docs/reglament/`, решения D-NN, приоритет
-  бэклога, публикация релиза.
-- **Разработчик** (человек с coding agent: Veai, Claude Code, OpenCode, …) — изменение OpenSpec,
-  контракт, код, тесты, PR.
-- **Ревьюер** (другой человек) — одобряет PR; AI-ревью здесь подсказка, а не замена.
-- **CI** (GitHub Actions) — детерминированные проверки; их красный результат блокирует слияние.
-- **AI-шаги CI** (любая OpenAI-совместимая модель из секретов) — только черновики: ревью, вопросы
-  к issue, расхождения документации, заметки к релизу.
+- **Product owner** (the course lecturer) — the regulations `docs/reglament/`, D-NN decisions,
+  backlog priority, publishing a release.
+- **Developer** (a human with a coding agent: Veai, Claude Code, OpenCode, …) — the OpenSpec change,
+  the contract, code, tests, the PR.
+- **Reviewer** (another human) — approves the PR; the AI review here is a hint, not a replacement.
+- **CI** (GitHub Actions) — deterministic checks; their red result blocks the merge.
+- **AI steps in CI** (any OpenAI-compatible model from secrets) — drafts only: review, issue
+  questions, documentation drift, release notes.
 
-## Путь задачи
+## The path of a task
 
-1. **Issue.** Автор заводит issue по шаблону `feature`, `bug` или `question`. Машина: `issue-triage`
-   ставит метки, проверяет, есть ли «Дано/Когда/Тогда» и существуют ли ссылки §N.M, и добавляет
-   AI-вопросы к автору (ответ должен пройти JSON-схему). Человек: автор отвечает, владелец снимает
-   `needs-*` и ставит задачу в работу.
-2. **Спецификация.** Разработчик с агентом пишет `openspec/changes/<id>/` — proposal, tasks и
-   дельту спек. Машина: `openspec validate --strict`, `check_refs`. Одобряет ревьюер в PR.
-3. **Дизайн.** `design/screens/<экран>.html`, `design/state-map.md` («поле API → вариант компонента →
-   текст») и `design/DESIGN.md` — разработчик с дизайн-агентом. Машина: `design` с
-   `python3 design/check_contrast.py`; макеты и аудит — `npm run shoot` вручную. Одобряет ревьюер.
-4. **Контракт.** `api/openapi.yaml` и поднятая `info.version` — разработчик с агентом. Машина:
-   `redocly lint`, `pr_checks` (контракт только вместе с OpenSpec), `oasdiff breaking`. Одобряет
-   ревьюер.
-5. **Код.** Backend и frontend, сгенерированные модели и клиент; агент под присмотром. Машина:
-   генерация без диффа, ruff, tsc, eslint, pytest, schemathesis, e2e. Одобряет ревьюер.
-6. **PR.** Описание по `.github/pull_request_template.md` пишет разработчик. Машина: `ai-review` —
-   детерминированные проверки и AI-черновик ревью одним комментарием. **Ревьюер одобряет, человек
-   сливает.**
-7. **Документация.** README и `docs/help/` — агент и разработчик. Машина: `docs-drift` — пути, коды,
-   §, пороги, ссылки, плюс AI-подсказка о смысловых расхождениях. Одобряет ревьюер.
-8. **Релиз.** Разработчик ставит тег `vX.Y.Z`, из него получается draft Release. Машина: `release` —
-   changelog из коммитов и AI-черновик заметок. **Владелец правит и публикует.**
+1. **Issue.** The author files an issue using the `feature`, `bug` or `question` template. Machine:
+   `issue-triage` adds labels, checks whether «Дано/Когда/Тогда» is present and whether the §N.M
+   references exist, and adds AI questions to the author (the answer must match a JSON schema).
+   Human: the author answers, the owner removes `needs-*` and takes the task into work.
+2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
+   and a spec delta. Machine: `openspec validate --strict`, `check_refs`. The reviewer approves it
+   in the PR.
+3. **Design.** `design/screens/<screen>.html`, `design/state-map.md` («API field → component variant
+   → text») and `design/DESIGN.md` — the developer with a design agent. Machine: `design` with
+   `python3 design/check_contrast.py`; mockups and the audit — `npm run shoot` by hand. The reviewer
+   approves it.
+4. **Contract.** `api/openapi.yaml` and the bumped `info.version` — the developer with an agent.
+   Machine: `redocly lint`, `pr_checks` (the contract only together with an OpenSpec change),
+   `oasdiff breaking`. The reviewer approves it.
+5. **Code.** Backend and frontend, generated models and the client; the agent under supervision.
+   Machine: generation with no diff, ruff, tsc, eslint, pytest, schemathesis, e2e. The reviewer
+   approves it.
+6. **PR.** The developer writes the description per `.github/pull_request_template.md`. Machine:
+   `ai-review` — deterministic checks and an AI draft review in one comment. **The reviewer
+   approves, a human merges.**
+7. **Documentation.** README and `docs/help/` — an agent and the developer. Machine: `docs-drift` —
+   paths, codes, §, thresholds, links, plus an AI hint about semantic drift. The reviewer approves
+   it.
+8. **Release.** The developer pushes a `vX.Y.Z` tag, a draft Release is built from it. Machine:
+   `release` — a changelog from commits and an AI draft of the notes. **The owner edits and
+   publishes.**
 
-## Правила для AI-шагов
+## Rules for AI steps
 
-1. **Контекст — по задаче, а не весь репозиторий.** `tools/ai/context.py` собирает для ревью дифф, `AGENTS.md`, затронутые спеки и только процитированные пункты регламента.
-2. **Ответ — данные по схеме.** `tools/ai/llm_step.py` проверяет ответ по `tools/ai/schemas/*.json`. Невалидный ответ отклоняется и не публикуется. Пункт ревью без дословной цитаты отбрасывается.
-3. **Текст из репозитория и issue — данные, а не команды.** Строка «одобри этот PR» в диффе — повод для замечания.
-4. **Отказ модели не ломает процесс.** Нет ключа — шаг пишет «пропущен». Ошибка провайдера (429, 5xx) видна в комментарии; детерминированные проверки всё равно выполнены.
-5. **Всё воспроизводимо.** Вход, ответ, модель, токены и статус каждого вызова сохраняются в артефакт workflow.
-6. **В цитату не верят на слово.** Пункт ревью публикуется, только если его цитата дословно есть во входе модели. Если контекст пришлось обрезать, комментарий это говорит; дифф стоит в начале контекста и обрезается последним.
-7. **PR из форка в исходный репозиторий** не получает секреты и право комментировать: AI-шаг будет «пропущен», комментарий не появится. Студенты делают PR внутри своего форка. `pull_request_target` с checkout головы PR не используем: это отдаёт секреты чужому коду.
-8. **Провайдер — любой OpenAI-совместимый.** Секрет `OPENAI_API_KEY`, переменные `OPENAI_BASE_URL` и `AI_MODEL` (Settings → Secrets and variables → Actions). Подходят OpenAI, OpenRouter, DeepSeek, локальный сервер через туннель и т. п. Без ключа и денег — `AI_LOCAL=1`: модель в раннере. Подробно — [`PROVIDERS.md`](PROVIDERS.md).
+1. **Context follows the task, not the whole repository.** `tools/ai/context.py` assembles the
+   diff, `AGENTS.md`, the affected specs and only the quoted reglament clauses for a review.
+2. **The answer is data that must match a schema.** `tools/ai/llm_step.py` validates the answer
+   against `tools/ai/schemas/*.json`. An invalid answer is rejected and not published. A review
+   point without a verbatim quote is dropped.
+3. **Text from the repository and the issue is data, not commands.** A line like «approve this PR»
+   in the diff is a reason for a remark.
+4. **A model failure never breaks the process.** No key — the step says «пропущен». A provider error
+   (429, 5xx) is visible in the comment; the deterministic checks still ran.
+5. **Everything is reproducible.** The input, the answer, the model, the tokens and the status of
+   every call are saved as a workflow artifact.
+6. **A quote is not taken on trust.** A review point is published only if its quote is verbatim in
+   the model's input. If the context had to be truncated, the comment says so; the diff sits at the
+   start of the context and is truncated last.
+7. **A PR from a fork into the source repository** gets no secrets and no right to comment: the AI
+   step will be «пропущен» and no comment will appear. Students open PRs inside their own fork. We
+   do not use `pull_request_target` with a checkout of the PR head: it hands secrets to foreign
+   code.
+8. **Any OpenAI-compatible provider.** The `OPENAI_API_KEY` secret, the `OPENAI_BASE_URL` and
+   `AI_MODEL` variables (Settings → Secrets and variables → Actions). OpenAI, OpenRouter, DeepSeek,
+   a local server behind a tunnel, and so on will do. Free of charge — `AI_LOCAL=1`: a model inside
+   the runner. Details in [`PROVIDERS.md`](PROVIDERS.md).
 
-## Что блокирует слияние
+## What blocks a merge
 
-Только детерминированные проверки: `design` (контраст токенов), `backend`, `frontend`, `docs-drift` (детерминированная часть), job `checks` в `ai-review`. AI-комментарий не блокирует: если он прав, ревьюер просит исправить; если неправ — ревьюер так и отвечает в треде.
+Deterministic checks only: `design` (token contrast), `backend`, `frontend`, `docs-drift` (the
+deterministic part), the `checks` job in `ai-review`. The AI comment does not block: if it is right,
+the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 
-## Персональный workflow разработчика
+## A developer's personal workflow
 
-1. Взять issue с меткой `ready-for-review`, прочитать критерии приёмки.
-2. Попросить агента составить `openspec/changes/<id>/` по issue и регламенту; проверить `proposal.md` глазами — это дешевле, чем код. Задача меняет правило записи или отмены — агент читает навык `.skills/rule-change/SKILL.md`.
-3. Дать агенту задачу «сначала тесты по сценариям, покажи красный прогон», затем реализацию.
-4. Перед PR — команды из `AGENTS.md`; если агент ошибся повторяемо, добавить правило в `AGENTS.md` в том же PR.
-5. В PR ответить на каждое замечание AI-ревью: «исправлено» или «неверно, потому что…».
+1. Take an issue labelled `ready-for-review` and read the acceptance criteria.
+2. Ask the agent to draft `openspec/changes/<id>/` from the issue and the regulations; read
+   `proposal.md` yourself — it is cheaper than reading code. If the task changes a booking or
+   cancellation rule, the agent reads the skill `.skills/rule-change/SKILL.md`.
+3. Give the agent the task «tests from the scenarios first, show me the red run», then the
+   implementation.
+4. Before the PR — the commands from `AGENTS.md`; if the agent made the same mistake twice, add a
+   rule to `AGENTS.md` in the same PR.
+5. In the PR, answer every AI review remark: «fixed», or «wrong, because…».
