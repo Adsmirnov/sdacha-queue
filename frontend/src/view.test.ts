@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { Booking, DayEntry, Slot } from "./api/client";
-import { bookingView, dayRowView, errorView, slotView } from "./view";
+import { bookingView, dayRowView, errorView, loadErrorView, slotView } from "./view";
 
 const slot = (over: Partial<Slot> = {}): Slot => ({
   id: "w-1-1500",
@@ -171,5 +171,23 @@ describe("state-map §4 ошибки → Banner", () => {
       "BOOKING_NOT_ACTIVE", "SLOT_NOT_STARTED", "ATTENDANCE_ALREADY_SET", "INTERNAL",
     ] as const;
     for (const code of codes) expect(errorView(code, { place: "any" }).title, code).toBeTruthy();
+  });
+  it("500 INTERNAL → выбор сохраняется, баннер с кнопкой «Повторить»", () => {
+    expect(errorView("INTERNAL", { place: "booking" })).toMatchObject({
+      kind: "error",
+      then: "none",
+      retry: true,
+      body: "Сервер не ответил. Ваш выбор сохранён на экране — повторите попытку.",
+    });
+  });
+});
+
+describe("state-map §6 загрузка данных", () => {
+  it("отказ загрузки — свой текст у каждой поверхности, повтор доступен", () => {
+    expect(loadErrorView("users").body).toContain("список пользователей");
+    expect(loadErrorView("assignments").body).toContain("задания курса");
+    expect(loadErrorView("windows").body).toContain("окна приёма и ваши записи");
+    expect(loadErrorView("day").body).toContain("список на день");
+    expect(loadErrorView("windows")).toMatchObject({ kind: "error", title: "Сервер не ответил", retry: true });
   });
 });

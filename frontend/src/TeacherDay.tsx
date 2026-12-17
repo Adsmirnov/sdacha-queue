@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, asApiError, serverTimeOf, type DayEntry, type User } from "./api/client";
 import { fmtDay, fmtTime, msDay } from "./format";
 import { Banner, Icon } from "./ui";
-import { dayRowView, errorView, type BannerView } from "./view";
+import { dayRowView, errorView, loadErrorView, type BannerView } from "./view";
 
 interface Props {
   me: User;
@@ -15,28 +15,43 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
   const [day, setDay] = useState<string | null>(null);
   const [entries, setEntries] = useState<DayEntry[]>([]);
   const [serverNow, setServerNow] = useState<Date | null>(null);
-  const [banner, setBanner] = useState<BannerView | null>(null);
+  const [banner, setBanner] = useState<{ view: BannerView; retry?: () => void } | null>(null);
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [pending, setPending] = useState(false);
 
   const hostName = useCallback((id: string) => users.find((u) => u.id === id)?.name ?? id, [users]);
 
   const load = useCallback(
     async (d: string | null) => {
-      // Первый запрос без даты нельзя: дату по умолчанию берём из X-Server-Time ответа /api/bookings/my.
-      // После setDay эффект перезапустится с датой — второй раз список не грузим.
-      if (!d) {
-        const probe = await api.GET("/api/bookings/my");
-        const now = serverTimeOf(probe.response);
-        if (now) setDay(msDay(now));
-        return;
+      try {
+        // Первый запрос без даты нельзя: дату по умолчанию берём из X-Server-Time ответа /api/bookings/my.
+        // После setDay эффект перезапустится с датой — второй раз список не грузим.
+        if (!d) {
+          const probe = await api.GET("/api/bookings/my");
+          const now = serverTimeOf(probe.response);
+          if (!now) {
+            setLoadState("error");
+            return;
+          }
+          setDay(msDay(now));
+          return;
+        }
+        const { data, response } = await api.GET("/api/schedule/day", { params: { query: { date: d } } });
+        const now = serverTimeOf(response);
+        setServerNow(now);
+        onServerTime(now);
+        if (!data) {
+          setLoadState("error");
+          return;
+        }
+        setEntries(data.entries);
+        setLoadState("ready");
+      } catch {
+        setLoadState("error");
       }
-      const { data, response } = await api.GET("/api/schedule/day", { params: { query: { date: d } } });
-      const now = serverTimeOf(response);
-      setServerNow(now);
-      onServerTime(now);
-      if (data) setEntries(data.entries);
     },
     [onServerTime],
   );
@@ -54,28 +69,41 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
   }, [entries]);
 
   async function mark(e: DayEntry, attendance: "attended" | "no_show") {
-    if (!e.booking) return;
+    if (!e.booking || pending) return;
+    setPending(true);
     const { error } = await api.PUT("/api/bookings/{bookingId}/attendance", {
       params: { path: { bookingId: e.booking.id } },
       body: { attendance },
     });
-    setBanner(error ? errorView(asApiError(error).code, { place: "attendance", slotStartsAt: e.startsAt }) : null);
+    setPending(false);
+    setBanner(
+      error
+        ? {
+            view: errorView(asApiError(error).code, { place: "attendance", slotStartsAt: e.startsAt }),
+            retry: () => void mark(e, attendance),
+          }
+        : null,
+    );
     await load(day);
   }
 
   async function cancel(e: DayEntry) {
-    if (!e.booking) return;
+    if (!e.booking || pending) return;
+    setPending(true);
     const { error } = await api.POST("/api/bookings/{bookingId}/cancel", {
       params: { path: { bookingId: e.booking.id } },
       body: { reason },
     });
+    setPending(false);
     if (error) {
       const err = asApiError(error);
       if (err.code === "REASON_REQUIRED") {
         setReasonError("Укажите причину — её увидит студент.");
         return;
       }
-      setBanner(errorView(err.code, { place: "cancel" }));
+      setBanner({ view: errorView(err.code, { place: "cancel" }), retry: () => void cancel(e) });
+    } else {
+      setBanner(null);
     }
     setReasonFor(null);
     setReason("");
@@ -93,8 +121,33 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
         </div>
       </div>
 
-      {banner && <Banner view={banner} />}
-      {groups.length === 0 && <p className="muted">На этот день окон приёма нет.</p>}
+      {banner && (
+        <Banner view={banner.view}>
+          {banner.retry && (
+            <button type="button" className="btn btn--secondary" onClick={banner.retry}>
+              Повторить
+            </button>
+          )}
+        </Banner>
+      )}
+      {loadState === "loading" && (
+        <p className="muted" aria-busy="true">Загружаем список на день…</p>
+      )}
+      {loadState === "error" && (
+        <Banner view={loadErrorView("day")}>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => {
+              setLoadState("loading");
+              void load(day);
+            }}
+          >
+            Повторить
+          </button>
+        </Banner>
+      )}
+      {loadState === "ready" && groups.length === 0 && <p className="muted">На этот день окон приёма нет.</p>}
 
       {groups.map(([windowId, rows]) => {
         const start = rows[0].startsAt;
@@ -166,13 +219,15 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                                 onChange={(ev) => setReason(ev.target.value)}
                               />
                               {reasonError && <span className="field__error" id={`reason-err-${e.slotId}`}>{reasonError}</span>}
-                              <button className="btn btn--danger-quiet" type="submit">Отменить запись</button>
+                              <button className="btn btn--danger-quiet" type="submit" disabled={pending}>
+                                Отменить запись
+                              </button>
                             </form>
                           ) : (
                             <button
                               className="btn btn--secondary"
                               type="button"
-                              style={{ minHeight: 36, fontSize: "var(--text-sm)" }}
+                              disabled={pending}
                               onClick={() => {
                                 setReasonFor(e.slotId);
                                 setReasonError(null);
@@ -207,7 +262,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                                 name={`att-${e.slotId}`}
                                 value="attended"
                                 checked={att === "attended"}
-                                disabled={!v.markable}
+                                disabled={!v.markable || pending}
                                 onChange={() => void mark(e, "attended")}
                               />
                               <span><Icon id="check" />Пришёл</span>
@@ -218,7 +273,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                                 name={`att-${e.slotId}`}
                                 value="no_show"
                                 checked={att === "no_show"}
-                                disabled={!v.markable}
+                                disabled={!v.markable || pending}
                                 onChange={() => void mark(e, "no_show")}
                               />
                               <span><Icon id="x" />Не пришёл</span>

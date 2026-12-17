@@ -194,6 +194,13 @@ a:hover { color: var(--accent-hover); }
 .slot--closed .slot__time { font-weight: 400; }
 .slot--error .slot__face { border: 2px solid var(--slot-error-border); }
 
+/* Скелет загрузки: 12 серых слотов, пока не пришёл ответ (DESIGN.md §6). */
+.slot--skeleton .slot__face { background: var(--surface-warm); border: 1px dashed var(--border-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .slot--skeleton .slot__face { animation: skeleton-pulse 1.2s var(--ease-standard) infinite; }
+}
+@keyframes skeleton-pulse { 50% { opacity: 0.55; } }
+
 /* ── BookingCard ────────────────────────────────────────────────────── */
 .booking {
   background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--elev-ring);

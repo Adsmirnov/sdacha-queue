@@ -150,6 +150,8 @@ export interface BannerView {
   /** Что сделать интерфейсу после показа */
   then: "reload" | "goto-booking" | "mark-lost" | "relogin" | "none";
   reference: string | null;
+  /** Сбой сервера или сети: выбор сохраняется, баннер показывает кнопку «Повторить» */
+  retry?: boolean;
 }
 
 export interface ErrorContext {
@@ -258,6 +260,7 @@ export function errorView(code: ErrorCode, ctx: ErrorContext): BannerView {
         body: "Сервер не ответил. Ваш выбор сохранён на экране — повторите попытку.",
         then: "none",
         reference,
+        retry: true,
       };
   }
 }
@@ -269,5 +272,32 @@ export function bookedView(b: Booking, ctx: { assignmentTitle: string; host: str
     body: `${ctx.assignmentTitle} · принимает ${ctx.host}. Отменить можно до ${fmtTime(new Date(at(b.startsAt) - LEAD_MS))}.`,
     then: "reload",
     reference: null,
+  };
+}
+
+// ── 5. Загрузка данных ─────────────────────────────────────────────────────────────────
+
+/** Поверхность, которая грузит данные с сервера: у каждой свой текст отказа загрузки. */
+export type LoadSurface = "users" | "assignments" | "windows" | "day";
+
+const LOAD_TEXT: Record<LoadSurface, string> = {
+  users: "Не удалось загрузить список пользователей.",
+  assignments: "Не удалось загрузить задания курса.",
+  windows: "Не удалось загрузить окна приёма и ваши записи.",
+  day: "Не удалось загрузить список на день.",
+};
+
+/**
+ * Отказ загрузки — это не отказ действия: ничего не сохраняли, показывать нечего.
+ * Пока ответа нет — загрузка, а не «пусто»; после отказа — этот баннер и кнопка «Повторить».
+ */
+export function loadErrorView(surface: LoadSurface): BannerView {
+  return {
+    kind: "error",
+    title: "Сервер не ответил",
+    body: `${LOAD_TEXT[surface]} Проверьте, что backend запущен, и повторите попытку.`,
+    then: "none",
+    reference: "INTERNAL · сеть или 5xx",
+    retry: true,
   };
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, asApiError, serverTimeOf, type Assignment, type Booking, type User, type Window } from "./api/client";
 import { addDays, fmtDay, fmtDayShort, fmtTime, msDay } from "./format";
 import { Banner, Icon } from "./ui";
-import { bookedView, bookingView, errorView, slotView, type BannerView } from "./view";
+import { bookedView, bookingView, errorView, loadErrorView, slotView, type BannerView } from "./view";
 
 interface Props {
   me: User;
@@ -24,22 +24,35 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
 
   const hostName = useCallback((id: string) => users.find((u) => u.id === id)?.name ?? id, [users]);
   const title = useCallback((id: string) => assignments.find((a) => a.id === id)?.title ?? id, [assignments]);
 
   const reload = useCallback(async () => {
-    // Сначала мои записи: их ответ несёт X-Server-Time, от него считаем «сегодня» (не от браузера).
-    const my = await api.GET("/api/bookings/my");
-    const now = serverTimeOf(my.response);
-    setServerNow(now);
-    onServerTime(now);
-    if (my.data) setBookings(my.data);
-    const today = now ? msDay(now) : null;
-    if (!today) return;
-    const w = await api.GET("/api/windows", { params: { query: { from: today, to: addDays(today, 7) } } });
-    if (w.data) setWindows(w.data);
+    try {
+      // Сначала мои записи: их ответ несёт X-Server-Time, от него считаем «сегодня» (не от браузера).
+      const my = await api.GET("/api/bookings/my");
+      const now = serverTimeOf(my.response);
+      setServerNow(now);
+      onServerTime(now);
+      if (!my.data || !now) {
+        setLoadState("error");
+        return;
+      }
+      const today = msDay(now);
+      const w = await api.GET("/api/windows", { params: { query: { from: today, to: addDays(today, 7) } } });
+      if (!w.data) {
+        setLoadState("error");
+        return;
+      }
+      setBookings(my.data);
+      setWindows(w.data);
+      setLoadState("ready");
+    } catch {
+      setLoadState("error");
+    }
   }, [onServerTime]);
 
   useEffect(() => {
@@ -56,7 +69,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
     if (!selectedSlot || !assignmentId) return;
     setPending(true);
     setFormBanner(null);
-    const { data, error, response } = await api.POST("/api/bookings", { body: { slotId: selectedSlot.id, assignmentId } });
+    const { data, error } = await api.POST("/api/bookings", { body: { slotId: selectedSlot.id, assignmentId } });
     setPending(false);
     if (data) {
       setFormBanner({ view: bookedView(data, { assignmentTitle: title(data.assignmentId), host: hostName(selectedSlot.window.hostId) }) });
@@ -79,7 +92,6 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
       setSelected(null);
     }
     if (view.then === "reload" || view.then === "mark-lost") await reload();
-    if (response.status >= 500) console.warn("POST /api/bookings", response.status);
   }
 
   async function cancel(b: Booking) {
@@ -112,9 +124,27 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
         <p className="muted">Записаться и отменить запись можно не позже чем за 2 часа до начала слота.</p>
       </div>
 
+      {loadState === "error" && (
+        <Banner view={loadErrorView("windows")}>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => {
+              setLoadState("loading");
+              void reload();
+            }}
+          >
+            Повторить
+          </button>
+        </Banner>
+      )}
+
       <div className="layout-2">
         <div className="stack-lg">
-          {windows.length === 0 && <p className="muted">Открытых окон приёма на ближайшую неделю нет.</p>}
+          {loadState === "loading" && <SkeletonGrid />}
+          {loadState === "ready" && windows.length === 0 && (
+            <p className="muted">На этой неделе окон нет. Преподаватель публикует окна заранее — загляните позже.</p>
+          )}
           {windows.map((w) =>
             w.status === "cancelled" ? (
               <section key={w.id} className="panel window--cancelled" aria-labelledby={`${w.id}-title`}>
@@ -199,6 +229,11 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
             <h2 id="form-title" className="panel__title">Новая запись</h2>
             {formBanner && (
               <Banner view={formBanner.view} id="booking-error">
+                {formBanner.view.retry && (
+                  <button type="button" className="btn btn--secondary" onClick={() => void book()}>
+                    Повторить
+                  </button>
+                )}
                 {formBanner.view.then === "goto-booking" && formBanner.gotoId && (
                   <button type="button" className="btn btn--secondary" onClick={() => gotoBooking(formBanner.gotoId!)}>
                     Перейти к записи на {fmtTime(bookings.find((b) => b.id === formBanner.gotoId)?.startsAt ?? "")}
@@ -235,7 +270,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
 
           <section aria-labelledby="my-title" className="stack">
             <h2 id="my-title">Мои записи</h2>
-            {bookings.length === 0 && <p className="muted">Записей пока нет.</p>}
+            {loadState === "ready" && bookings.length === 0 && <p className="muted">Записей пока нет.</p>}
             {bookings.map((b) => {
               const w = windowOf(b);
               const host = hostName(w?.hostId ?? "");
@@ -262,7 +297,15 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                     </div>
                     <span className={`status-tag status-tag--${v.tag.tone}`}>{v.tag.text}</span>
                   </div>
-                  {cardBanner?.id === b.id && <Banner view={cardBanner.view} />}
+                  {cardBanner?.id === b.id && (
+                    <Banner view={cardBanner.view}>
+                      {cardBanner.view.retry && (
+                        <button type="button" className="btn btn--secondary" onClick={() => void cancel(b)}>
+                          Повторить
+                        </button>
+                      )}
+                    </Banner>
+                  )}
                   {v.note && (
                     <p className="booking__note" id={why}>
                       <Icon id={v.variant === "active" ? "clock" : v.variant === "cancelled" ? "x" : "lock"} />
@@ -300,6 +343,22 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
         </aside>
       </div>
     </main>
+  );
+}
+
+/** Скелет сетки: 12 серых слотов, пока не пришёл ответ (DESIGN.md §6) — вместо ложного «окон нет». */
+function SkeletonGrid() {
+  return (
+    <section className="panel" aria-busy="true" data-testid="windows-skeleton">
+      <span className="visually-hidden">Загружаем окна приёма…</span>
+      <div className="slot-grid__items" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <div key={i} className="slot slot--skeleton">
+            <span className="slot__face" />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
