@@ -1,66 +1,59 @@
-# Решения владельца
+# Owner decisions
 
-Ответы владельца продукта на вопросы аналитика (интервью 30.11.2026). Это **решения, а не законы
-природы**: любое можно пересмотреть, но тогда меняются регламент (`docs/reglament/`), спецификации
-(`openspec/specs/`) и контракт (`api/openapi.yaml`). Нормой для записи и отмены служит регламент;
-этот файл объясняет, почему регламент такой.
+The product owner's answers to the analyst's questions (interview of 30.11.2026). These are
+**decisions, not laws of nature**: any of them can be revisited, but that changes the reglament
+(`docs/reglament/`), the specs (`openspec/specs/`) and the contract (`api/openapi.yaml`). The
+reglament is the norm for booking and cancellation; this file explains why the reglament is the way
+it is.
 
-Ответы владельца в учебном кейсе сформулировал агент в роли владельца; утверждены автором курса.
+In the course case the owner's answers were written by an agent acting as the owner and approved by
+the course author.
 
-- **D-01. Когда закрываются самостоятельные запись и отмена?** Записаться и отменить запись можно,
-  если до начала слота **не менее 2 часов**. Ровно 2 часа — можно. Позже — только через
-  преподавателя или ассистента. Почему: сдающий должен успеть подготовиться, а освободившийся слот —
-  достаться другому. Граница включена, чтобы правило читалось как «не менее».
-- **D-02. Как запись связана с заданием?** Студент выбирает задание из списка заданий курса **при
-  записи**. Окно приёма не привязано к заданию. Почему: в одно окно обычно приходят с разными
-  заданиями.
-- **D-03. «Один слот на задание» — это про что?** Не больше **одной активной** записи на одно
-  задание. После отмены или после прошедшей записи можно записаться снова (пересдача). Почему: именно
-  это ломало таблицу — три слота «на всякий случай».
-- **D-04. Можно ли за одно окно сдать два задания?** Да, это две записи на два разных задания, на
-  разные слоты. Почему: не ограничиваем без необходимости.
-- **D-05. Кто принимает?** У каждого окна есть **принимающий**: преподаватель или ассистент. Окна
-  открывает только преподаватель и назначает принимающего. Почему: ассистенты принимают, но
-  расписание держит преподаватель.
-- **D-06. Что видит ассистент?** Список на день по **своим** окнам; отмечает явку в своих окнах.
-  Преподаватель видит всё. Почему: минимум прав для работы.
-- **D-07. Неявка.** Принимающий отмечает «пришёл» / «не пришёл» после начала слота. После **2
-  неявок** в курсе студент не может записываться сам — только через преподавателя. Снять ограничение
-  может преподаватель. Почему: неявки — главная проблема после двойных записей; мягкое ограничение
-  лучше запрета.
-- **D-08. Отмена окна преподавателем.** Преподаватель может отменить окно; все активные записи в нём
-  отменяются с причиной «окно отменено». Неявкой это не считается. Почему: болезнь, перенос пары.
-- **D-09. Когда открывается запись на окно?** Сразу после публикации окна. Отложенного открытия в
-  MVP нет. Почему: проще; можно добавить позже.
-- **D-10. Видит ли студент других записавшихся?** Нет. Студент видит только свободен слот или занят.
-  Почему: персональные данные.
-- **D-11. Лист ожидания.** В MVP нет (кандидат для бэклога). Почему: сначала закрыть основные боли.
-- **D-12. Вход.** Учебная версия: выбор пользователя из списка (без пароля). Настоящая авторизация —
-  вне MVP. Почему: курс про процесс разработки, не про авторизацию.
-- **D-13. Курсы и время.** Один курс. Все времена хранятся в UTC, показываются в Europe/Moscow.
-  Почему: минимальная модель.
-- **D-14. Результат сдачи.** В MVP только явка. Оценка — вне MVP. Почему: оценки живут в другой
-  системе.
-- **D-15. Уведомления.** Вне MVP. Почему: можно добавить через автоматизацию позже.
-- **D-16. Перенос записи.** В MVP — отмена плюс новая запись по общим правилам. Почему: отдельная
-  операция — кандидат для бэклога.
-- **D-17. Отмена записи преподавателем или ассистентом.** Принимающий окна и преподаватель могут
-  отменить запись в любой момент, с причиной. Неявкой не считается. Почему: нужен ручной выход из
-  нестандартных ситуаций.
-- **D-18. Длина слота.** Задаётся при создании окна (по умолчанию 15 минут). Окно делится на слоты
-  без перерывов; длина окна должна делиться на длину слота. Почему: пример владельца — 15:00–18:00 по
-  15 минут = 12 слотов.
-- **D-19. Когда запись на задание перестаёт блокировать новую (§3.2 «после прошедшего слота»)?** С
-  **момента начала** слота, даже если явка ещё не отмечена. Правило одной записи на задание
-  действует и когда студента записывает преподаватель. Почему: регламент не уточняет «прошедший»;
-  без решения сервер и UI трактовали бы по-разному, а преподаватель не должен случайно создать
-  студенту вторую запись.
-- **D-20. Можно ли отменить запись, у которой уже отмечена явка?** (ревью PR #1) **Нет, никому.**
-  Исправить отметку может только преподаватель — через отметку явки (§5.2). Отказ
-  `409 ATTENDANCE_ALREADY_SET`, у такой записи `cancellable = false`. Почему: иначе ассистент
-  отменой записи с «не пришёл» обнулял неявку (§5.3) и фактически исправлял отметку, что по §5.2
-  может только преподаватель.
-- **D-21. Действует ли порог 2 часа (§3.4), когда студента записывает преподаватель?** (PRD, вопрос
-  4; ревью PR #1) Порог для записи через преподавателя **не действует**, но записать на **уже
-  начавшийся** слот нельзя никому: `409 TOO_LATE`. Почему: преподаватель должен уметь записать
-  студента в последний момент, но запись в прошлое бессмысленна и ломает учёт явки.
+- **D-01. When do self-booking and self-cancellation close?** You can book and cancel if there are
+  **at least 2 hours** before the slot starts. Exactly two hours — allowed. Later — only through a
+  teacher or an assistant. Why: the student needs time to prepare and a freed slot should go to
+  someone else. The boundary is inclusive so that the rule reads as «не менее 2 часов».
+- **D-02. How many no-shows before self-booking is closed?** Two or more no-shows in the course —
+  self-booking is closed. A teacher can still book such a student. A no-show after the closing time
+  does not close anything beyond what is already closed.
+- **D-03. What happens to the no-show counter after a reset?** After a teacher resets the counter the
+  student can book themselves again. A repeated no-show starts the counter from one.
+- **D-04. Can a student hold two bookings in one window?** Yes, if they are for different assignments
+  — for example, ДЗ-3 and Лабораторная 2. One assignment — one active booking.
+- **D-05. What takes priority: a new booking or a cancellation?** No conflict: a slot can hold one
+  active booking. A student cannot book a slot they already hold; they cancel and book another.
+- **D-06. Slot length?** 15 minutes by default; the teacher can set another length when creating the
+  window, as long as it divides the window length evenly.
+- **D-07. Can an assistant open a window?** No, only a teacher. An assistant hosts in a window opened
+  by a teacher.
+- **D-08. Does a teacher see other people's windows?** Yes, all of them and their day schedules. An
+  assistant sees only the windows where they are the host.
+- **D-09. Can a student see who booked a slot?** No. They see only that the slot is taken and their
+  own bookings. Administrators see names.
+- **D-10. Does a student see a cancelled window?** Yes, marked «Окно отменено»: the record of the
+  cancellation stays — the student knows why the slot disappeared.
+- **D-11. Can a teacher cancel someone else's window?** Yes, any window: the teacher answers for the
+  schedule.
+- **D-12. How does a student sign in?** For the prototype, choosing from a list of users. Real
+  authorisation — a later release.
+- **D-13. Is there a waiting list?** No, out of MVP scope. Want a slot that is taken — watch for a
+  free one after a cancellation.
+- **D-14. Is there an appointment for retaking?** No, a retake goes through the same record: an
+  assignment, a window and a slot opened at the regular hours.
+- **D-15. What if a student booked a slot and simply does not come?** After the slot starts, the host
+  marks «Не пришёл». The counter grows; at two no-shows self-booking is closed.
+- **D-16. Can a teacher come without a window?** No. Any appointment goes through a window opened in
+  advance: the windows are the schedule that students see.
+- **D-17. Is there an automatic reminder?** No, a later release. A reminder without a notification
+  channel would mislead the student.
+- **D-18. Is there two-factor authentication?** No, not needed for the prototype (see D-12).
+- **D-19. Does a slot count as past only when attendance is marked?** No — the slot is past from its
+  start time (`startsAt`): after that the «one assignment — one active booking» rule no longer
+  blocks a new booking.
+- **D-20. Can an assistant cancel a booking after marking a no-show?** No. A booking whose attendance
+  is marked is not cancelled by anyone (§5.2): otherwise an assistant would correct their own mark by
+  cancelling, which only a teacher may do (§5.3).
+- **D-21. Can a teacher book a student onto a slot that has already started?** No. A past slot
+  (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
+  has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
+  self-booking only.

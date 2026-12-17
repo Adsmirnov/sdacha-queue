@@ -1,102 +1,132 @@
-# PRD: «Очередь на сдачу» (MVP)
+# PRD: Sdacha Queue (MVP)
 
-Источник: [идея владельца](idea.md), [решения владельца](owner-decisions.md) D-01…D-19, действующий регламент [REG-QUEUE-2](../reglament/REG-QUEUE-2.md) (каталог редакций — [docs/reglament/README.md](../reglament/README.md)). Термины — [глоссарий](glossary.md).
+Sources: [the owner's idea](idea.md), [owner decisions](owner-decisions.md) D-01…D-21, the reglament
+in force [REG-QUEUE-2](../reglament/REG-QUEUE-2.md) (editions index —
+[docs/reglament/README.md](../reglament/README.md)). Terms — [glossary](glossary.md).
 
-Правило записи, отмены и явки задаёт регламент. PRD ссылается на его пункты и не повторяет числа там, где это не нужно для понимания. Если регламент изменится, PRD не правится, правятся спецификации и проверки.
+The reglament sets the booking, cancellation and attendance rules. The PRD references its clauses and
+does not repeat numbers where they are not needed for understanding. If the reglament changes, the
+PRD is not edited: the specs and the checks are.
 
-## 1. Цель и проблемы
+## 1. Goal and problems
 
-Заменить общую гугл-таблицу записи на сдачу заданий сервисом, в котором:
+Replace a shared spreadsheet for signing up to submit assignments with a service where:
 
-- Одновременная запись затирает чужие строки → слот занимается атомарно: второй запрос на занятый
-  слот получает отказ (REG-QUEUE-2 §3.3).
-- Один студент занимает три слота → не больше одной активной записи на задание (§3.2).
-- Отмена в последний момент → самостоятельная отмена закрывается за 2 часа до начала слота
-  (§4.1–4.2).
-- Неявки → отметка явки; после двух неявок — запись только через преподавателя (§3.5, §5).
-- Нужен список на день → список записей на день для принимающего (§6.2–6.3).
-- Ассистенты тоже принимают → у окна есть принимающий: преподаватель или ассистент (§2.1, §2.3).
+- Simultaneous booking overwrites other people's rows → a slot is taken atomically: a second request
+  for a taken slot is refused (REG-QUEUE-2 §3.3).
+- One student takes three slots → at most one active booking per assignment (§3.2).
+- Last-minute cancellations → self-cancellation closes 2 hours before the slot starts (§4.1–4.2).
+- No-shows → attendance marking; after two no-shows, booking only through a teacher (§3.5, §5).
+- A day schedule is needed → a list of the day's bookings for the host (§6.2–6.3).
+- Assistants host too → a window has a host: a teacher or an assistant (§2.1, §2.3).
 
-**Критерий успеха MVP:** преподаватель проводит одну неделю сдач без таблицы: открывает окна, студенты записываются и отменяют записи сами, ассистент видит свой список на день и отмечает явку.
+**MVP success criterion:** a teacher runs one week of submission sessions without a spreadsheet:
+opens windows, students book and cancel on their own, an assistant sees their day schedule and marks
+attendance.
 
-## 2. Роли
+## 2. Roles
 
-- **Студент** — видеть окна и занятость слотов, записаться, отменить свою запись, видеть свои
-  записи. Не может видеть, кто записан на чужой слот (§6.1), и записаться после двух неявок
-  (§3.5).
-- **Ассистент** — видеть список на день по своим окнам, отмечать явку в своих окнах, отменять
-  записи в своих окнах с причиной. Не может открывать и отменять окна (§2.1, §2.5).
-- **Преподаватель** — всё, что ассистент, по всем окнам; открывать и отменять окна; записывать
-  студента; исправлять явку; снимать ограничение по неявкам.
+- **Student** — see windows and slot occupancy, book, cancel their own booking, see their bookings.
+  Cannot see who booked someone else's slot (§6.1) and cannot book after two no-shows (§3.5).
+- **Assistant** — see the day schedule for their own windows, mark attendance in their windows,
+  cancel bookings in their windows with a reason. Cannot open or cancel windows (§2.1, §2.5).
+- **Teacher** — everything an assistant can, across all windows; open and cancel windows; book a
+  student; correct attendance; lift the no-show restriction.
 
-Вход в учебной версии — выбор пользователя из списка, без пароля (D-12). Сервер всё равно проверяет роль текущего пользователя в каждой операции.
+Signing in in the course version is picking a user from a list, no password (D-12). The server still
+checks the current user's role on every operation.
 
-## 3. Сценарии
+## 3. Scenarios
 
-1. **Преподаватель открывает окно.** Четверг 15:00–18:00 МСК, слоты по 15 минут, принимает ассистент Петров → 12 свободных слотов.
-2. **Студент записывается.** Выбирает окно, свободный слот и задание «ДЗ-3». Если на ДЗ-3 у него уже есть активная запись — отказ с объяснением.
-3. **Двое одновременно на один слот.** Один получает запись, второй — отказ «слот уже занят» и актуальную занятость.
-4. **Студент отменяет запись.** За 3 часа — можно; за 2 часа ровно — можно; за 1 ч 59 мин — отказ и подсказка обратиться к принимающему.
-5. **Ассистент открывает список на день** и после начала каждого слота отмечает «пришёл» или «не пришёл».
-6. **Вторая неявка.** Студент получает отказ при попытке записаться; преподаватель может записать его сам или снять ограничение.
-7. **Преподаватель отменяет окно** (болезнь): все записи окна отменены с причиной, неявками не считаются.
+1. **A teacher opens a window.** Thursday 15:00–18:00 MSK, 15-minute slots, assistant Petrov hosts →
+   12 free slots.
+2. **A student books.** Picks a window, a free slot and the assignment «ДЗ-3». If they already hold an
+   active booking for ДЗ-3 — a refusal with an explanation.
+3. **Two people at once for one slot.** One gets the booking, the other gets «слот уже занят» and the
+   current occupancy.
+4. **A student cancels a booking.** Three hours before — allowed; exactly two hours before — allowed;
+   1 h 59 min before — refused, with a hint to contact the host.
+5. **An assistant opens the day schedule** and, after each slot starts, marks «пришёл» or «не пришёл».
+6. **A second no-show.** The student is refused when trying to book; the teacher can book them or lift
+   the restriction.
+7. **A teacher cancels a window** (illness): all bookings of the window are cancelled with a reason
+   and do not count as no-shows.
 
-## 4. Функциональные требования
+## 4. Functional requirements
 
-### Окна и слоты
-- **FR-01.** Преподаватель создаёт окно: дата и время начала и окончания, длина слота (по умолчанию 15 минут), принимающий (преподаватель или ассистент). — §2.1–2.3, D-05, D-18
-- **FR-02.** Длина окна кратна длине слота; иначе окно не создаётся. Окно делится на слоты без перерывов. — §2.2
-- **FR-03.** Запись на окно открыта сразу после создания. — §2.4, D-09
-- **FR-04.** Преподаватель отменяет окно; активные записи окна получают статус «отменена» с причиной «окно отменено» и не считаются неявками. — §2.5, D-08
+### Windows and slots
+- **FR-01.** A teacher creates a window: start and end date and time, slot length (15 minutes by
+  default), host (a teacher or an assistant). — §2.1–2.3, D-05, D-18
+- **FR-02.** The window length is a multiple of the slot length; otherwise the window is not created.
+  The window is split into slots with no gaps. — §2.2
+- **FR-03.** Booking a window is open right after it is created. — §2.4, D-09
+- **FR-04.** A teacher cancels a window; the window's active bookings get the status «отменена» with
+  the reason «окно отменено» and do not count as no-shows. — §2.5, D-08
 
-### Запись
-- **FR-05.** Студент записывается на свободный слот, указывая задание из списка заданий курса. — §3.1, D-02
-- **FR-06.** Не более одной активной записи студента на одно задание на неначавшийся слот — и при самостоятельной записи, и через преподавателя. После отмены или с начала слота можно записаться снова. — §3.2, D-03, D-19
-- **FR-07.** На слот — не более одной активной записи; при одновременных запросах ровно один успешен. — §3.3
-- **FR-08.** Самостоятельная запись — если до начала слота не менее 2 часов, граница включена. Время берёт сервер. — §3.4, §1.2
-- **FR-09.** Студент с двумя и более неявками в курсе не записывается сам; его записывает преподаватель. — §3.5, D-07
+### Booking
+- **FR-05.** A student books a free slot, naming an assignment from the course list. — §3.1, D-02
+- **FR-06.** At most one active booking per student per assignment, for slots that have not started —
+  both when booking themselves and through a teacher. After a cancellation or once the slot has
+  started, they can book again. — §3.2, D-03, D-19
+- **FR-07.** A slot holds at most one active booking; with simultaneous requests exactly one succeeds.
+  — §3.3
+- **FR-08.** Self-booking — if at least 2 hours remain before the slot starts, boundary inclusive. The
+  time comes from the server. — §3.4, §1.2
+- **FR-09.** A student with two or more no-shows in the course does not book themselves; a teacher
+  books them. — §3.5, D-07
 
-### Отмена
-- **FR-10.** Студент отменяет свою активную запись, если до начала слота не менее 2 часов, граница включена. — §4.1
-- **FR-11.** Иначе отказ с указанием обратиться к принимающему или преподавателю. — §4.2
-- **FR-12.** Принимающий своего окна и преподаватель отменяют любую активную запись в любой момент с обязательной причиной; это не неявка. — §4.3, D-17
+### Cancellation
+- **FR-10.** A student cancels their own active booking if at least 2 hours remain before the slot
+  starts, boundary inclusive. — §4.1
+- **FR-11.** Otherwise — a refusal saying to contact the host or the teacher. — §4.2
+- **FR-12.** A window host and a teacher cancel any active booking at any time, a reason being
+  mandatory; that is not a no-show. — §4.3, D-17
 
-### Явка
-- **FR-13.** После начала слота принимающий окна отмечает явку: «пришёл» или «не пришёл»; до начала слота — отказ. — §5.1
-- **FR-14.** Преподаватель исправляет отметку явки. — §5.2
-- **FR-15.** Счётчик неявок студента = число записей с отметкой «не пришёл»; отменённые записи не учитываются. Преподаватель может обнулить счётчик. — §5.3–5.4
+### Attendance
+- **FR-13.** After the slot starts, the window host marks attendance: «пришёл» or «не пришёл»; before
+  the slot starts — a refusal. — §5.1
+- **FR-14.** A teacher corrects the attendance mark. — §5.2
+- **FR-15.** A student's no-show counter = the number of bookings marked «не пришёл»; cancelled
+  bookings do not count. A teacher can reset the counter. — §5.3–5.4
 
-### Просмотр
-- **FR-16.** Студент видит окна, занятость слотов (свободен/занят) и свои записи; чужие имена не видит. — §6.1, D-10
-- **FR-17.** Список на день: слоты дня, студент, задание, статус, явка. Ассистент — по своим окнам, преподаватель — по всем. — §6.2–6.3
+### Viewing
+- **FR-16.** A student sees windows, slot occupancy (свободен/занят) and their own bookings; they do
+  not see other people's names. — §6.1, D-10
+- **FR-17.** The day schedule: the day's slots, the student, the assignment, the status, attendance.
+  An assistant — for their own windows, a teacher — for all. — §6.2–6.3
 
-## 5. Операции API (MVP, 12)
+## 5. API operations (MVP, 12)
 
-Контракт — [`api/openapi.yaml`](../../api/openapi.yaml). Текущий пользователь передаётся заголовком `X-User-Id` (учебный вход, D-12).
+Contract — [`api/openapi.yaml`](../../api/openapi.yaml). The current user comes in the `X-User-Id`
+header (course sign-in, D-12).
 
-1. `GET /api/me` — все; текущий пользователь, роль, счётчик неявок.
-2. `GET /api/users` — все; список пользователей для учебного входа.
-3. `GET /api/assignments` — все; задания курса (FR-05).
-4. `POST /api/windows` — преподаватель; создать окно (FR-01–03).
-5. `GET /api/windows` — все; окна за период со слотами и занятостью (FR-16).
-6. `POST /api/windows/{windowId}/cancel` — преподаватель; отменить окно (FR-04).
-7. `POST /api/bookings` — студент или преподаватель; записать на слот (FR-05–09).
-8. `GET /api/bookings/my` — студент; мои записи (FR-16).
-9. `POST /api/bookings/{bookingId}/cancel` — студент, принимающий или преподаватель; отменить запись
-   (FR-10–12).
-10. `PUT /api/bookings/{bookingId}/attendance` — принимающий или преподаватель; отметить или
-    исправить явку (FR-13–14).
-11. `GET /api/schedule/day` — ассистент или преподаватель; список на день (FR-17).
-12. `POST /api/students/{userId}/no-shows/reset` — преподаватель; обнулить счётчик неявок (FR-15).
+1. `GET /api/me` — anyone; the current user, role, no-show counter.
+2. `GET /api/users` — anyone; the list of users for the course sign-in.
+3. `GET /api/assignments` — anyone; the course assignments (FR-05).
+4. `POST /api/windows` — teacher; create a window (FR-01–03).
+5. `GET /api/windows` — anyone; windows for a period with slots and occupancy (FR-16).
+6. `POST /api/windows/{windowId}/cancel` — teacher; cancel a window (FR-04).
+7. `POST /api/bookings` — student or teacher; book a slot (FR-05–09).
+8. `GET /api/bookings/my` — student; my bookings (FR-16).
+9. `POST /api/bookings/{bookingId}/cancel` — student, host or teacher; cancel a booking (FR-10–12).
+10. `PUT /api/bookings/{bookingId}/attendance` — host or teacher; mark or correct attendance
+    (FR-13–14).
+11. `GET /api/schedule/day` — assistant or teacher; the day schedule (FR-17).
+12. `POST /api/students/{userId}/no-shows/reset` — teacher; reset the no-show counter (FR-15).
 
-## 6. Вне MVP
+## 6. Out of MVP
 
-Лист ожидания (D-11), отдельная операция переноса (D-16), уведомления (D-15), оценки (D-14), настоящая авторизация (D-12), несколько курсов (D-13), отложенное открытие записи (D-09).
+Waiting list (D-11), a separate reschedule operation (D-16), notifications (D-15), grades (D-14), real
+authorisation (D-12), multiple courses (D-13), delayed opening of booking (D-09).
 
-## 7. Открытые вопросы
+## 7. Open questions
 
-1. Нужен ли журнал изменений (кто и когда отменил запись) для разбора споров? В MVP хранится только последняя причина отмены.
-2. Можно ли отмечать явку задним числом без ограничения по времени (например, через неделю)?
-3. Должен ли студент видеть свой счётчик неявок заранее, до отказа в записи? В MVP — да, через `GET /api/me`.
-4. ~~Действует ли порог 2 часа (§3.4), когда студента записывает преподаватель?~~ Закрыт решением D-21: порог не действует, но на начавшийся слот не записывает никто (`TOO_LATE`).
-5. ~~Блокирует ли новую запись на задание активная запись, слот которой уже начался?~~ Закрыт решением D-19: не блокирует.
+1. Is a change log needed (who cancelled a booking and when) to settle disputes? In the MVP only the
+   latest cancellation reason is stored.
+2. Can attendance be marked retroactively with no time limit (for example, a week later)?
+3. Should a student see their no-show counter in advance, before a booking refusal? In the MVP — yes,
+   via `GET /api/me`.
+4. ~~Does the 2-hour threshold (§3.4) apply when a teacher books a student?~~ Closed by decision
+   D-21: the threshold does not apply, but nobody books a slot that has started (`TOO_LATE`).
+5. ~~Does an active booking whose slot has already started block a new booking for the assignment?~~
+   Closed by decision D-19: it does not.

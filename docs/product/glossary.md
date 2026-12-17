@@ -1,32 +1,33 @@
-# Глоссарий
+# Glossary
 
-Одно понятие — одно слово. В коде и API — английский термин в скобках.
+One concept — one word. The code and the API use the identifier given in parentheses.
 
-- **Окно приёма** (`window`) — интервал времени, в который принимающий принимает сдачи (например,
-  чт 15:00–18:00). Создаёт преподаватель. Не «пара», не «смена», не «сессия».
-- **Слот** (`slot`) — часть окна фиксированной длины (по умолчанию 15 минут) на одного студента. Не
-  «ячейка», не «строка».
-- **Запись** (`booking`) — студент, слот и задание. Статусы: `active`, `cancelled`. Не «бронь», не
-  «заявка».
-- **Активная запись** (`status=active`) — неотменённая запись. Прошедший слот с активной записью —
-  всё ещё запись со статусом `active`, «прошедшая» определяется по времени.
-- **Задание** (`assignment`) — ДЗ или лабораторная курса, которую сдают на слоте. Не «работа», не
+- **Окно приёма** (`window`) — the interval in which a host accepts submissions (for example,
+  Thu 15:00–18:00). Created by a teacher. Not «пара», not «смена», not «сессия».
+- **Слот** (`slot`) — a fixed-length part of a window (15 minutes by default) for one student. Not
+  «ячейка», not «строка».
+- **Запись** (`booking`) — a student, a slot and an assignment. Statuses: `active`, `cancelled`. Not
+  «бронь», not «заявка».
+- **Активная запись** (`status=active`) — a booking that has not been cancelled. A past slot with an
+  active booking is still a booking with status `active`; "past" is a matter of time.
+- **Задание** (`assignment`) — a homework or lab of the course submitted in a slot. Not «работа», not
   «таск».
-- **Принимающий** (`host`) — преподаватель или ассистент, назначенный окну. Не «экзаменатор».
-- **Преподаватель** (`role=teacher`) — владелец курса; открывает окна, видит всё.
-- **Ассистент** (`role=assistant`) — принимает в своих окнах. Не «TA», не «помощник».
-- **Студент** (`role=student`) — записывается на сдачу.
-- **Явка** (`attendance`) — отметка после начала слота: `attended` («пришёл») или `no_show` («не
-  пришёл»), до отметки `null`. Не «посещаемость».
-- **Неявка** (`no_show`) — запись с отметкой «не пришёл». Отменённая запись неявкой не бывает. Не
-  «прогул».
-- **Счётчик неявок** (`noShowCount`) — число неявок студента в курсе; при значении ≥ 2
-  самостоятельная запись закрыта.
-- **Список на день** (`schedule/day`) — слоты и записи дня для принимающего. Не «журнал», не
-  «расписание».
-- **Порог записи и отмены** — не менее 2 часов до начала слота, граница включена (REG-QUEUE-2 §3.4,
-  §4.1). Не «за 2 часа» без «не менее».
-- **Момент проверки** (`now`) — время сервера в UTC в момент обработки запроса; время клиента не
-  используется.
-- **Редакция регламента** (`REG-QUEUE-N`) — версия документа с метаданными `status`,
-  `effective_from`; применяется действующая на момент проверки. Не «последняя версия».
+- **Принимающий** (`host`) — the teacher or assistant assigned to the window. Not «экзаменатор».
+- **Преподаватель** (`role=teacher`) — the course owner; opens windows and sees everything.
+- **Ассистент** (`role=assistant`) — hosts in their own windows. Not «TA», not «помощник».
+- **Студент** (`role=student`) — books a slot.
+- **Явка** (`attendance`) — the mark made after the slot starts: `attended` or `no_show`, `null`
+  before it is set. Not «посещаемость».
+- **Неявка** (`no_show`) — a booking marked as not attended. A cancelled booking is never a no-show.
+  Not «прогул».
+- **Счётчик неявок** (`noShowCount`) — the number of no-shows a student has in the course; at ≥ 2,
+  self-booking is closed.
+- **Список на день** (`schedule/day`) — the slots and bookings of the day for a host. Not «журнал»,
+  not «расписание».
+- **Порог записи и отмены** — at least 2 hours before the slot starts, boundary inclusive
+  (REG-QUEUE-2 §3.4, §4.1). Not «за 2 часа» without «не менее».
+- **Момент проверки** (`now`) — the server time in UTC at the moment a request is handled; the
+  client clock is not used.
+- **Редакция регламента** (`REG-QUEUE-N`) — a version of the document with `status` and
+  `effective_from` metadata; the edition in force at the moment of the check applies. Not
+  «последняя версия».

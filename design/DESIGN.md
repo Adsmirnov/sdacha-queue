@@ -1,113 +1,155 @@
-# Очередь на сдачу — дизайн-система
+# Sdacha Queue — design system
 
 > Category: Productivity & SaaS
-> Пакет в формате Open Design (`od-design-system-project/v1`): `manifest.json` + `DESIGN.md` + `tokens.css`. Значения живут только в [`tokens.css`](tokens.css); [`tokens.json`](tokens.json) — его зеркало в формате Design Tokens, расхождение ловит `python3 design/check_tokens.py`. Компоненты — [`kit.html`](kit.html), экраны — [`screens/`](screens/), связь с API — [`state-map.md`](state-map.md).
+> An Open Design package (`od-design-system-project/v1`): `manifest.json` + `DESIGN.md` + `tokens.css`.
+> Values live only in [`tokens.css`](tokens.css); [`tokens.json`](tokens.json) is its mirror in the
+> Design Tokens format, and `python3 design/check_tokens.py` catches any divergence. Components are
+> in [`kit.html`](kit.html), screens in [`screens/`](screens/), the link to the API in
+> [`state-map.md`](state-map.md).
 
-Входы: [PRD](../docs/product/PRD.md), [регламент REG-QUEUE-2](../docs/reglament/REG-QUEUE-2.md), [контракт](../api/openapi.yaml). Дизайн не вводит правил: каждое ограничение на экране — пункт регламента, каждый вариант компонента — поле или код ошибки API.
+Inputs: [PRD](../docs/product/PRD.md), [reglament REG-QUEUE-2](../docs/reglament/REG-QUEUE-2.md),
+[the contract](../api/openapi.yaml). The design introduces no rules of its own: every constraint on
+the screen is a reglament clause, every component variant is an API field or an error code.
 
-## 1. Назначение и настроение
+## 1. Purpose and mood
 
-Студент заходит на 30 секунд: найти свободный слот, записаться, уйти. Ассистент держит экран открытым всю сдачу и отмечает явку раз в 15 минут. Отсюда два требования: **сетку слотов читают с одного взгляда**, а **список на день не утомляет за три часа**.
+A student comes in for 30 seconds: find a free slot, book it, leave. An assistant keeps the screen
+open for the whole session and marks attendance every 15 minutes. Hence two requirements: **the slot
+grid is read at a glance**, and **the day schedule does not tire you out over three hours**.
 
-Образ — бумажный журнал записи, который заменяет гугл-таблицу: тёплая бумага, чернила, моноширинное время. Никаких градиентов, иллюстраций и «дашбордных» карточек с метриками: это рабочий инструмент, а не лендинг.
+The image is a paper sign-up ledger replacing a spreadsheet: warm paper, ink, monospaced time. No
+gradients, no illustrations, no "dashboard" metric cards: this is a working tool, not a landing page.
 
-## 2. Цвет и роли
+## 2. Colour and roles
 
-Один бренд-цвет — **чернила** `--accent`. Он означает «здесь действие или ваш выбор»: основная кнопка, выбранный слот, ваша запись, кольцо фокуса. На экране не больше двух крупных пятен акцента (кнопка + выбранный слот).
+One brand colour — **ink** `--accent`. It means "an action or your choice is here": the primary
+button, the selected slot, your booking, the focus ring. At most two large spots of accent on a
+screen (a button + the selected slot).
 
-- Фон и карточка — `--bg`, `--surface`, `--surface-warm`: бумага, панели, занятые слоты.
-- Текст — `--fg`, `--fg-2`, `--muted`: основной, заголовки, вторичный (≥ 4,5:1 везде).
-- Контур — `--border` (≥ 3:1) и `--border-soft`: контур элементов управления и, только там, где
-  нужно, разделители.
-- Действие — `--accent`, `--accent-hover`, `--accent-active`, `--accent-tint`: кнопка, выбор, «моё».
-- Состояния — `--success`, `--warn`, `--danger` и их `*-tint`: пришёл, отказ по правилу, ошибка и
-  неявка.
+- Background and card — `--bg`, `--surface`, `--surface-warm`: paper, panels, taken slots.
+- Text — `--fg`, `--fg-2`, `--muted`: body, headings, secondary (≥ 4.5:1 everywhere).
+- Outline — `--border` (≥ 3:1) and `--border-soft`: the outline of controls and, only where needed,
+  separators.
+- Action — `--accent`, `--accent-hover`, `--accent-active`, `--accent-tint`: a button, a selection,
+  "mine".
+- States — `--success`, `--warn`, `--danger` and their `*-tint`: attended, a refusal by a rule, an
+  error and a no-show.
 
-**Состояния слота** (C-расширение `--slot-*`) различаются четырьмя каналами сразу — заливка, контур, штриховка, подпись — чтобы не полагаться на цвет (WCAG 1.4.1):
+**Slot states** (a C-extension `--slot-*`) differ on four channels at once — fill, outline, hatching,
+label — so colour is not the only signal (WCAG 1.4.1):
 
-- **Свободен** — заливка бумага, сплошной контур `--border`, подпись «Свободен».
-- **Выбран** — заливка чернила, контура нет, подпись «Выбран».
-- **Занят** — `--surface-warm` с диагональной штриховкой, мягкий контур, подпись «Занят».
-- **Ваша запись** — `--accent-tint`, контур 2 px чернила, иконка-галочка и подпись «Ваша: ДЗ-3».
-- **Запись закрыта (< 2 ч)** — заливка фон, пунктирный контур, иконка-замок и подпись «Запись
+- **Свободен** — paper fill, a solid `--border` outline, the label «Свободен».
+- **Выбран** — ink fill, no outline, the label «Выбран».
+- **Занят** — `--surface-warm` with diagonal hatching, a soft outline, the label «Занят».
+- **Ваша запись** — `--accent-tint`, a 2 px ink outline, a check icon and the label «Ваша: ДЗ-3».
+- **Запись закрыта (< 2 ч)** — background fill, a dashed outline, a lock icon and the label «Запись
   закрыта».
 
-Почему `--warn`, а не `--danger`, для отказов по правилу: «слот заняли», «вы уже записаны», «поздно» — нормальная работа системы, а не сбой. Красным помечаются только неявка, ограничение после неявок и техническая ошибка.
+Why `--warn` rather than `--danger` for refusals by a rule: "someone just took the slot", "you are
+already booked", "too late" are normal operation, not a failure. Red marks only a no-show, the
+no-show restriction and a technical error.
 
-## 3. Типографика
+## 3. Typography
 
-- **Заголовки** — `--font-display` (Iowan Old Style / Charter / Georgia): бумажный журнал, а не SaaS-шаблон.
-- **Текст и элементы управления** — системный sans `--font-body`.
-- **Время, коды ошибок** — `--font-mono` с `tabular-nums`: колонка «15:00 / 15:15 / 15:30» не пляшет, и время сразу отличается от текста.
-- Шкала 1,2 от 16 px: 12 / 14 / 16 / 18 / 22 / 28 / 34 / 40. Основной текст 16 px, не меньше 14 px в интерфейсе; 12 px — только метки КАПСОМ с разрядкой.
-- Все даты и время — московское время с явной подписью «МСК» в шапке (регламент §1.2; сервер хранит UTC).
+- **Headings** — `--font-display` (Iowan Old Style / Charter / Georgia): a paper ledger, not a SaaS
+  template.
+- **Body and controls** — the system sans `--font-body`.
+- **Time and error codes** — `--font-mono` with `tabular-nums`: the column «15:00 / 15:15 / 15:30»
+  stays straight, and the time stands out from the text.
+- A 1.2 scale from 16 px: 12 / 14 / 16 / 18 / 22 / 28 / 34 / 40. Body text 16 px, never below 14 px
+  in the interface; 12 px only for uppercase labels with letter-spacing.
+- All dates and times are Moscow time, with an explicit «МСК» in the header (reglament §1.2; the
+  server stores UTC).
 
-## 4. Отступы, сетка, размеры
+## 4. Spacing, grid, sizes
 
-- Сетка 4 px: `--space-1…12`. Внутри карточки 16–24 px, между блоками 32 px.
-- Контейнер 1120 px; экран студента — две колонки (окна | форма и мои записи), после 920 px — одна.
-- Сетка слотов: `auto-fill, minmax(112px, 1fr)`, на телефоне ровно 3 колонки — 12 слотов окна дают 4 ровных ряда.
-- Цели касания ≥ 44 px (`--touch-min`) для кнопок, полей и слотов; второстепенные кнопки в таблице ≥ 36 px (WCAG 2.5.8 требует ≥ 24).
-- Радиусы 6 / 10 / 14 px; «пилюля» — только у меток статуса.
+- A 4 px grid: `--space-1…12`. Inside a card 16–24 px, between blocks 32 px.
+- Container 1120 px; the student screen has two columns (windows | form and my bookings), one column
+  below 920 px.
+- The slot grid: `auto-fill, minmax(112px, 1fr)`; on a phone exactly 3 columns — the 12 slots of a
+  window give 4 even rows.
+- Touch targets ≥ 44 px (`--touch-min`) for buttons, fields and slots; secondary buttons in a list
+  ≥ 36 px (WCAG 2.5.8 requires ≥ 24).
+- Radii 6 / 10 / 14 px; a "pill" only for status tags.
 
-## 5. Компоненты
+## 5. Components
 
-Все варианты — в [`kit.html`](kit.html). Имена совпадают с будущими React-компонентами.
+All variants are in [`kit.html`](kit.html). Names match the future React components.
 
-- `SlotChip` — free, selected, taken, mine, closed, lost; данные: `Slot.taken`, `Slot.mine`, время
-  сервера.
-- `SlotGrid` — `fieldset` с радиогруппой и легендой; данные: `Window.slots[]`.
-- `WindowHeader` — open, cancelled; данные: `Window.startsAt/endsAt/hostId/status`.
-- `BookingCard` — active (можно отменить), active с подтверждением, active (поздно), cancelled, past
-  с явкой; данные: `Booking.*`.
-- `AttendanceRow` — ожидает начала, идёт (отметить), отмечено (только чтение), отменена, свободно;
-  данные: `DayEntry.*`.
-- `Banner` — warn, error, info, success; данные: `Error.code` → [state-map.md](state-map.md).
+- `SlotChip` — free, selected, taken, mine, closed, lost; data: `Slot.taken`, `Slot.mine`, server
+  time.
+- `SlotGrid` — a `fieldset` with a radio group and a legend; data: `Window.slots[]`.
+- `WindowHeader` — open, cancelled; data: `Window.startsAt/endsAt/hostId/status`.
+- `BookingCard` — active (can cancel), active with confirmation, active (too late), cancelled, past
+  with attendance; data: `Booking.*`.
+- `AttendanceRow` — awaiting start, running (mark), marked (read-only), cancelled, free; data:
+  `DayEntry.*`.
+- `Banner` — warn, error, info, success; data: `Error.code` → [state-map.md](state-map.md).
 - `Button` — primary, secondary, danger-quiet, disabled (`aria-disabled`), pending.
-- `Field` — select, textarea, ошибка поля; данные: `REASON_REQUIRED`.
+- `Field` — select, textarea, field error; data: `REASON_REQUIRED`.
 
-Правила:
-- Слот — нативная радиокнопка внутри `<label>`; недоступные слоты `disabled`, но подпись остаётся читаемой.
-- Недоступная кнопка «Отменить запись» — `aria-disabled="true"` + `aria-describedby` на объяснение: её видно и в неё можно попасть с клавиатуры, чтобы прочитать причину.
-- Разрушающее действие (отмена) — тихая красная кнопка и подтверждение в самой карточке, без модального окна.
+Rules:
+- A slot is a native radio button inside a `<label>`; unavailable slots are `disabled`, but the label
+  stays readable.
+- An unavailable «Отменить запись» button is `aria-disabled="true"` + `aria-describedby` pointing at
+  the explanation: it is visible and reachable from the keyboard, so the reason can be read.
+- A destructive action (cancellation) is a quiet red button and a confirmation inside the card, with
+  no modal.
 
-## 6. Состояния и ошибки
+## 6. States and errors
 
-По craft-правилу Open Design `state-coverage` у каждой поверхности пять состояний: загрузка, пусто, ошибка, данные, крайний случай. Для MVP:
+By the Open Design `state-coverage` craft rule every surface has five states: loading, empty, error,
+data, edge case. For the MVP:
 
-- **Загрузка** — скелет сетки из 12 серых слотов; кнопка записи — «Записываем…» со спиннером и `aria-busy`.
-- **Пусто** — «На этой неделе окон нет. Преподаватель публикует окна заранее — загляните позже»; в списке на день — «На этот день окон приёма нет».
-- **Ошибка** — баннер отвечает на три вопроса: что случилось, почему (пункт регламента), что делать. Выбор пользователя после ошибки сохраняется. Текст берётся из [state-map.md](state-map.md) по `code`, а не из `message` сервера: так интерфейс не зависит от формулировок бэкенда.
-- **Крайние случаи** — длинное название задания переносится, имя студента > 30 символов не ломает строку, окно на 24 слота (6 часов) даёт 8 рядов сетки.
+- **Loading** — a skeleton of 12 grey slots; the booking button — «Записываем…» with a spinner and
+  `aria-busy`.
+- **Empty** — «На этой неделе окон нет. Преподаватель публикует окна заранее — загляните позже»; in
+  the day schedule — «На этот день окон приёма нет».
+- **Error** — the banner answers three questions: what happened, why (a reglament clause), what to
+  do. The user's choice survives an error. The text comes from [state-map.md](state-map.md) by
+  `code`, not from the server's `message`: the interface does not depend on backend wording.
+- **Edge cases** — a long assignment title wraps, a student name > 30 characters does not break the
+  row, a 24-slot window (6 hours) gives 8 rows of the grid.
 
-## 7. Доступность
+## 7. Accessibility
 
-- Контраст: текст ≥ 4,5:1, контуры и фокус ≥ 3:1 — проверяется скриптом `python3 design/check_contrast.py` (21 пара, все проходят).
-- Фокус: `--focus-ring` = 2 px бумаги + 2 px чернил, виден на любом фоне; для сегментов явки — внутреннее кольцо 3 px.
-- Клавиатура: ссылка «К записи» первой; порядок Tab = порядок чтения; слоты — одна радиогруппа (стрелки внутри, Tab наружу).
-- Цвет не единственный сигнал: подписи, иконки, штриховка, зачёркивание.
-- `prefers-reduced-motion` обнуляет длительности анимаций.
-- Проверка: `node design/shoot.mjs` снимает PNG 1280 и 390 px, ищет горизонтальную прокрутку, мелкие цели и элементы без кольца фокуса.
+- Contrast: text ≥ 4.5:1, outlines and focus ≥ 3:1 — checked by `python3 design/check_contrast.py`
+  (21 pairs, all pass).
+- Focus: `--focus-ring` = 2 px of paper + 2 px of ink, visible on any background; for the attendance
+  segment an inner 3 px ring.
+- Keyboard: the «К записи» link first; Tab order = reading order; slots form one radio group
+  (arrows inside, Tab out).
+- Colour is never the only signal: labels, icons, hatching, strikethrough.
+- `prefers-reduced-motion` zeroes animation durations.
+- Check: `node design/shoot.mjs` takes 1280 and 390 px PNGs and looks for horizontal scrolling, small
+  targets and elements without a focus ring.
 
-## 8. Адаптивность
+## 8. Responsiveness
 
-- больше 920 px — две колонки у студента, таблица у принимающего;
-- 721–920 px — одна колонка, форма записи под окнами;
-- 720 px и меньше — поля 16 px, сетка слотов в три колонки, таблица превращается в карточки строк,
-  сегмент явки во всю ширину, время сервера в шапке переносится на свою строку.
+- above 920 px — two columns for a student, a list for the host;
+- 721–920 px — one column, the booking form below the windows;
+- 720 px and below — 16 px fields, the slot grid in three columns, the list turns into row cards, the
+  attendance segment full width, the server time in the header moves to its own line.
 
-## 9. Тексты интерфейса
+## 9. Interface texts
 
-- Обращение на «вы», глаголы действия на кнопках: «Записаться на 15:30», «Отменить запись», «Да, отменить», «Оставить».
-- Числа правила — из регламента, без вольностей: «не позже чем за 2 часа до начала слота», «меньше 2 часов» (граница включена — §3.4, §4.1).
-- Не «Ошибка 409», а что случилось и что делать. Машинный код мелко внизу баннера — для поддержки и для отладки.
-- Не придумывать функций, которых нет в MVP: лист ожидания, перенос одной кнопкой, уведомления (PRD §6).
+- Address the user as «вы»; button labels are verbs: «Записаться на 15:30», «Отменить запись», «Да,
+  отменить», «Оставить».
+- Numbers of a rule come from the reglament, no liberties: «не позже чем за 2 часа до начала слота»,
+  «меньше 2 часов» (the boundary is inclusive — §3.4, §4.1).
+- Not «Ошибка 409» but what happened and what to do. The machine code is small at the bottom of the
+  banner — for support and debugging.
+- Do not invent features outside the MVP: a waiting list, a one-button reschedule, notifications
+  (PRD §6).
 
-## 10. Подсказка для агента
+## 10. Prompt for an agent
 
-Когда агент генерирует экран или React-компонент по этой системе:
+When an agent generates a screen or a React component by this system:
 
-1. Вставь `tokens.css` как есть; новых значений цвета не вводи, используй `var(--*)`.
-2. Вариант компонента выбирай по полям API из [state-map.md](state-map.md); если у состояния API нет строки в карте — остановись и спроси дизайнера.
-3. Право на запись и отмену не вычисляй сам по часам браузера: показывай то, что вернул сервер (`Slot.bookable`, `Booking.cancellable` — см. state-map.md, «Чего не хватает в контракте»).
-4. Перед сдачей прогони `check_contrast.py` и `shoot.mjs`.
+1. Include `tokens.css` as it is; introduce no new colour values, use `var(--*)`.
+2. Choose the component variant by the API fields from [state-map.md](state-map.md); if an API state
+   has no row in the map — stop and ask the designer.
+3. Do not compute the right to book or cancel yourself from the browser clock: show what the server
+   returned (`Slot.bookable`, `Booking.cancellable` — see state-map.md, "What the contract is
+   missing").
+4. Before submitting, run `check_contrast.py` and `shoot.mjs`.
