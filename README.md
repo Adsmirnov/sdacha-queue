@@ -11,12 +11,14 @@
 | Идея | [`docs/product/idea.md`](docs/product/idea.md) — исходные слова владельца | — |
 | Требования | [`docs/product/owner-decisions.md`](docs/product/owner-decisions.md) (решения D-NN; нумерация — по самому файлу, новое решение получает следующий свободный номер), [`docs/product/PRD.md`](docs/product/PRD.md), [`docs/product/glossary.md`](docs/product/glossary.md) | ревью владельца |
 | Норма | регламент курса [`docs/reglament/`](docs/reglament/README.md): каталог редакций, действующая `REG-QUEUE-2`, архив и черновик | отбор по `status` и `effective_from` |
-| Спецификация | OpenSpec [`openspec/specs/`](openspec/specs/): `windows`, `booking`, `attendance` | `openspec validate --strict` |
-| Контракт | [`api/openapi.yaml`](api/openapi.yaml) — 12 операций, единый для backend и frontend | `redocly lint` |
+| Спецификация | OpenSpec [`openspec/specs/`](openspec/specs/): `windows`, `booking`, `attendance`; изменения к ним — `openspec/changes/` | `openspec validate --strict` |
+| Контракт | [`api/openapi.yaml`](api/openapi.yaml) — 12 операций, единый для backend и frontend | `redocly lint`, `oasdiff breaking` |
 | Трассировка | каждое требование и каждый код ошибки ссылаются на пункт регламента | `tools/check_refs.py` |
-| Правила для агентов | [`AGENTS.md`](AGENTS.md) | — |
-
-Дизайн-система, backend, frontend и CI появятся следующими шагами.
+| Дизайн | дизайн-система Open Design [`design/`](design/README.md): `DESIGN.md`, `tokens.css`, `components.css`, `screens/`, карта состояний [`design/state-map.md`](design/state-map.md) | `python3 design/check_contrast.py`; макеты и аудит — `npm run shoot` в `design/` (вручную, в CI не запускаются) |
+| Код | [`backend/`](backend/README.md) (FastAPI + SQLite) и [`frontend/`](frontend/README.md) (React + TypeScript); модели и типы клиента генерируются из контракта | `pytest`, `ruff`, `tsc`, `eslint`, `vitest`, `e2e` |
+| Правила для агентов | [`AGENTS.md`](AGENTS.md) и навык проекта [`.skills/rule-change/SKILL.md`](.skills/rule-change/SKILL.md) | `checks` из frontmatter навыка |
+| Автоматизация | [`.github/workflows/`](.github/workflows/): `backend`, `frontend`, `ai-review`, `docs-drift`, `evals`, `issue-triage`, `release`; AI-шаги — [`tools/ai/`](tools/ai/) | без ключа модели AI-шаг пишет «пропущен: нет ключа», детерминированная часть работает всегда |
+| Поддержка | [`tools/support/`](tools/support/) — поиск по регламенту и справке; [`evals/`](evals/README.md) — golden-набор и порог качества | расхождения ищет `docs-drift`, качество поиска сравнивается с порогом `evals/gate.yaml` |
 
 ## Проверки
 
