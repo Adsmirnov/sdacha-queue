@@ -17,6 +17,7 @@
 | Дизайн | дизайн-система Open Design [`design/`](design/README.md): `DESIGN.md`, `tokens.css`, `components.css`, `screens/`, карта состояний [`design/state-map.md`](design/state-map.md) | `python3 design/check_contrast.py`; макеты и аудит — `npm run shoot` в `design/` (вручную, в CI не запускаются) |
 | Код | [`backend/`](backend/README.md) (FastAPI + SQLite) и [`frontend/`](frontend/README.md) (React + TypeScript); модели и типы клиента генерируются из контракта | `pytest`, `ruff`, `tsc`, `eslint`, `vitest`, `e2e` |
 | Правила для агентов | [`AGENTS.md`](AGENTS.md) и навык проекта [`.skills/rule-change/SKILL.md`](.skills/rule-change/SKILL.md) | `checks` из frontmatter навыка |
+| MCP-сервер | [`tools/mcp/`](tools/mcp/README.md) и [`.mcp.json`](.mcp.json): ресурсы — регламент, спеки, контракт, навык; инструменты — поиск по регламенту, контекст задачи, трассировка | `python3 tools/mcp/selftest.py` |
 | Автоматизация | [`.github/workflows/`](.github/workflows/): `backend`, `frontend`, `ai-review`, `docs-drift`, `evals`, `issue-triage`, `release`; AI-шаги — [`tools/ai/`](tools/ai/) | без ключа модели AI-шаг пишет «пропущен: нет ключа», детерминированная часть работает всегда |
 | Поддержка | [`tools/support/`](tools/support/) — поиск по регламенту и справке; [`evals/`](evals/README.md) — golden-набор и порог качества | расхождения ищет `docs-drift`, качество поиска сравнивается с порогом `evals/gate.yaml` |
 

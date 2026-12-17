@@ -10,6 +10,7 @@
 
 - **Дизайн** — [`design/`](design/README.md): дизайн-система Open Design (`DESIGN.md`, `tokens.css`, `components.css`, `screens/`) и карта состояний [`design/state-map.md`](design/state-map.md). Frontend импортирует `design/tokens.css` и `design/components.css`: своих цветов в коде нет.
 - **Навык проекта** — [`.skills/rule-change/SKILL.md`](.skills/rule-change/SKILL.md): порядок изменения правила записи и отмены.
+- **MCP-сервер проекта** — [`tools/mcp/`](tools/mcp/README.md), подключение — `.mcp.json`. Ресурсы: регламент, спеки OpenSpec, контракт, навык; инструменты: `search_reglament`, `task_context`, `check_refs`. Проверка: `python3 tools/mcp/selftest.py`.
 - **AI-шаги CI** — [`tools/ai/`](tools/ai/): сборка контекста, промпты, схемы ответа. Без ключа модели шаг пишет «пропущен: нет ключа» и слияние не блокирует.
 - **Поддержка и качество поиска** — [`tools/support/`](tools/support/), [`evals/`](evals/README.md).
 - **Порядок работы и роли** — [`docs/process/WORKFLOW.md`](docs/process/WORKFLOW.md).
