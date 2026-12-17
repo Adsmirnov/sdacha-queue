@@ -1,94 +1,94 @@
 # windows Specification
 
 ## Purpose
-Окна приёма, слоты и список на день. Норма — REG-QUEUE-2 §2 и §6. Контракт — `api/openapi.yaml`, операции `createWindow`, `listWindows`, `cancelWindow`, `getDaySchedule`.
+Appointment windows, slots and the day schedule. Norm: REG-QUEUE-2 §2 and §6. Contract: `api/openapi.yaml`, operations `createWindow`, `listWindows`, `cancelWindow`, `getDaySchedule`.
 
 ## Requirements
 
-### Requirement: Создание окна
-Система SHALL позволять только преподавателю создать окно с принимающим — преподавателем или ассистентом; окно делится на слоты равной длины без перерывов (REG-QUEUE-2 §2.1–2.3).
+### Requirement: Creating a window
+The system SHALL let only a teacher create a window with a host — a teacher or an assistant; the window is split into back-to-back slots of equal length (REG-QUEUE-2 §2.1–2.3).
 
-#### Scenario: Пример владельца
-- **GIVEN** преподаватель
-- **WHEN** он создаёт окно 12:00Z–15:00Z со слотами по 15 минут и принимающим-ассистентом
-- **THEN** ответ `201`, в окне 12 слотов, все `taken = false`
+#### Scenario: The owner's example
+- **GIVEN** a teacher
+- **WHEN** they create a window 12:00Z–15:00Z with 15-minute slots and an assistant as host
+- **THEN** the response is `201`, the window has 12 slots, all with `taken = false`
 
-#### Scenario: Ассистент не открывает окна
-- **GIVEN** ассистент
-- **WHEN** он вызывает `createWindow`
-- **THEN** ответ `403 FORBIDDEN`
+#### Scenario: An assistant cannot open a window
+- **GIVEN** an assistant
+- **WHEN** they call `createWindow`
+- **THEN** the response is `403 FORBIDDEN`
 
-### Requirement: Кратность длины слота
-Система MUST отклонять окно, длина которого не кратна длине слота (REG-QUEUE-2 §2.2).
+### Requirement: Slot length must divide the window
+The system MUST reject a window whose length is not a multiple of the slot length (REG-QUEUE-2 §2.2).
 
-#### Scenario: 50 минут по 15
-- **GIVEN** преподаватель
-- **WHEN** он создаёт окно 12:00Z–12:50Z со слотами по 15 минут
-- **THEN** ответ `422 WINDOW_NOT_DIVISIBLE`
+#### Scenario: 50 minutes of 15-minute slots
+- **GIVEN** a teacher
+- **WHEN** they create a window 12:00Z–12:50Z with 15-minute slots
+- **THEN** the response is `422 WINDOW_NOT_DIVISIBLE`
 
-### Requirement: Отмена окна
-Система SHALL при отмене окна преподавателем отменять все его активные записи с причиной «окно отменено»; эти отмены MUST NOT считаться неявками (REG-QUEUE-2 §2.5).
+### Requirement: Cancelling a window
+The system SHALL, when a teacher cancels a window, cancel all of its active bookings with the reason «окно отменено»; these cancellations MUST NOT count as no-shows (REG-QUEUE-2 §2.5).
 
-#### Scenario: Окно с тремя записями
-- **GIVEN** окно с тремя активными записями
-- **WHEN** преподаватель отменяет окно
-- **THEN** окно `cancelled`, три записи `cancelled` с причиной «окно отменено», счётчики неявок не изменились
+#### Scenario: A window with three bookings
+- **GIVEN** a window with three active bookings
+- **WHEN** the teacher cancels the window
+- **THEN** the window is `cancelled`, the three bookings are `cancelled` with the reason «окно отменено», and the no-show counters are unchanged
 
-#### Scenario: Запись в отменённое окно
-- **GIVEN** окно отменено
-- **WHEN** студент записывается на его слот
-- **THEN** ответ `409 WINDOW_CANCELLED`, запись не создаётся (REG-QUEUE-2 §2.5, §3.1)
+#### Scenario: Booking a cancelled window
+- **GIVEN** the window is cancelled
+- **WHEN** a student books its slot
+- **THEN** the response is `409 WINDOW_CANCELLED`, and no booking is created (REG-QUEUE-2 §2.5, §3.1)
 
-### Requirement: Видимость для студента
-Система MUST NOT раскрывать студенту, кто записан на чужой слот; студент видит занятость слота и свои записи (REG-QUEUE-2 §6.1).
+### Requirement: Visibility for a student
+The system MUST NOT reveal to a student who booked someone else's slot; the student sees that the slot is taken and their own bookings (REG-QUEUE-2 §6.1).
 
-#### Scenario: Занятый чужой слот
-- **GIVEN** слот занят студентом Б
-- **WHEN** студент А запрашивает `listWindows`
-- **THEN** слот `taken = true`, `mine = false`, поле `bookingId` отсутствует или `null`
+#### Scenario: Someone else's taken slot
+- **GIVEN** a slot is taken by student B
+- **WHEN** student A calls `listWindows`
+- **THEN** the slot has `taken = true`, `mine = false`, and `bookingId` is absent or `null`
 
-### Requirement: Список на день
-Система SHALL выдавать список на день ассистенту по окнам, где он принимающий, и преподавателю по всем окнам; студенту — `403` (REG-QUEUE-2 §6.2–6.3).
+### Requirement: Day schedule
+The system SHALL return the day schedule to an assistant for the windows where they are the host, and to a teacher for all windows; a student gets `403` (REG-QUEUE-2 §6.2–6.3).
 
-#### Scenario: Ассистент видит только свои окна
-- **GIVEN** в день два окна: принимающий первого — ассистент, второго — преподаватель
-- **WHEN** ассистент запрашивает `getDaySchedule`
-- **THEN** в ответе только слоты первого окна
+#### Scenario: An assistant sees only their own windows
+- **GIVEN** on the day there are two windows: the host of the first is the assistant, of the second the teacher
+- **WHEN** the assistant calls `getDaySchedule`
+- **THEN** the response contains only the slots of the first window
 
-### Requirement: Доступность слота для записи
-Система SHALL в каждом слоте ответа `listWindows` сообщать, может ли текущий пользователь прямо сейчас записаться на этот слот: `bookable` и `blockReason` — код, которым ответил бы `createBooking`. Флаги вычисляются на момент серверного времени, указанный в заголовке `X-Server-Time`, по тем же правилам, что и запись (REG-QUEUE-2 §1.2, §2.5, §3.3–3.5). Время клиента не используется.
+### Requirement: Slot booking availability
+The system SHALL report in every slot of the `listWindows` response whether the current user can book that slot right now: `bookable` and `blockReason` — the code `createBooking` would answer with. The flags are computed at the server time given in the `X-Server-Time` header, by the same rules as booking (REG-QUEUE-2 §1.2, §2.5, §3.3–3.5). The client clock is not used.
 
-#### Scenario: Свободный слот ровно на границе
-- **GIVEN** серверное время 12:00:00Z, свободный слот на 14:00:00Z, у студента нет неявок
-- **WHEN** студент запрашивает `listWindows`
-- **THEN** у слота `bookable = true`, `blockReason = null`, заголовок `X-Server-Time: 2026-12-03T12:00:00Z`
+#### Scenario: A free slot exactly at the threshold
+- **GIVEN** server time 12:00:00Z, a free slot at 14:00:00Z, and the student has no no-shows
+- **WHEN** the student calls `listWindows`
+- **THEN** the slot has `bookable = true`, `blockReason = null`, and the header is `X-Server-Time: 2026-12-03T12:00:00Z`
 
-#### Scenario: Свободный слот на секунду позже границы
-- **GIVEN** серверное время 12:00:01Z, свободный слот на 14:00:00Z
-- **WHEN** студент запрашивает `listWindows`
-- **THEN** у слота `bookable = false`, `blockReason = TOO_LATE`
+#### Scenario: A free slot one second past the threshold
+- **GIVEN** server time 12:00:01Z and a free slot at 14:00:00Z
+- **WHEN** the student calls `listWindows`
+- **THEN** the slot has `bookable = false`, `blockReason = TOO_LATE`
 
-#### Scenario: Занятый слот
-- **GIVEN** слот занят другим студентом
-- **WHEN** студент запрашивает `listWindows`
-- **THEN** у слота `bookable = false`, `blockReason = SLOT_TAKEN`
+#### Scenario: A taken slot
+- **GIVEN** the slot is taken by another student
+- **WHEN** the student calls `listWindows`
+- **THEN** the slot has `bookable = false`, `blockReason = SLOT_TAKEN`
 
-#### Scenario: Две неявки
-- **GIVEN** у студента `noShowCount = 2`
-- **WHEN** он запрашивает `listWindows`
-- **THEN** у всех слотов `bookable = false`, `blockReason = NO_SHOW_LIMIT`: эту проверку `createBooking` делает первой
+#### Scenario: Two no-shows
+- **GIVEN** the student has `noShowCount = 2`
+- **WHEN** they call `listWindows`
+- **THEN** every slot has `bookable = false`, `blockReason = NO_SHOW_LIMIT`: `createBooking` makes this check first
 
-#### Scenario: Отменённое окно
-- **GIVEN** окно отменено преподавателем
-- **WHEN** студент запрашивает `listWindows`
-- **THEN** у слотов окна `bookable = false`, `blockReason = WINDOW_CANCELLED`
+#### Scenario: A cancelled window
+- **GIVEN** the teacher has cancelled the window
+- **WHEN** the student calls `listWindows`
+- **THEN** the slots of that window have `bookable = false`, `blockReason = WINDOW_CANCELLED`
 
-#### Scenario: Преподаватель после порога
-- **GIVEN** серверное время 12:00:01Z, свободный слот на 14:00:00Z
-- **WHEN** преподаватель запрашивает `listWindows`
-- **THEN** у слота `bookable = true`: порог §3.4 относится только к самостоятельной записи
+#### Scenario: A teacher past the threshold
+- **GIVEN** server time 12:00:01Z and a free slot at 14:00:00Z
+- **WHEN** the teacher calls `listWindows`
+- **THEN** the slot has `bookable = true`: the §3.4 threshold applies to self-booking only
 
-#### Scenario: Флаг совпадает с исходом записи
-- **GIVEN** любой слот и момент серверного времени
-- **WHEN** пользователь запрашивает `listWindows`, а затем в тот же момент — `createBooking` на этот слот с заданием без активной записи
-- **THEN** `bookable = true` тогда и только тогда, когда ответ `201`; иначе `code` ошибки равен `blockReason`
+#### Scenario: The flag matches the booking outcome
+- **GIVEN** any slot and any moment of server time
+- **WHEN** a user calls `listWindows` and then, at the same moment, `createBooking` for that slot with an assignment that has no active booking
+- **THEN** `bookable = true` if and only if the response is `201`; otherwise the error `code` equals `blockReason`

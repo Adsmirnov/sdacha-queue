@@ -1,10 +1,10 @@
-## 1. Спецификация и контракт
-- [ ] 1.1 Сценарий в `openspec/specs/windows` (дельта в этом изменении)
-- [ ] 1.2 Описание `DayEntry.booking` в `api/openapi.yaml`
+## 1. Specification and contract
+- [ ] 1.1 Scenario in `openspec/specs/windows` (the delta in this change)
+- [ ] 1.2 Description of `DayEntry.booking` in `api/openapi.yaml`
 
 ## 2. Backend
-- [ ] 2.1 Красный тест сценария
-- [ ] 2.2 `service.day_schedule`: отменённая запись, если нет активной
+- [ ] 2.1 Red scenario test
+- [ ] 2.2 `service.day_schedule`: a cancelled booking when there is no active one
 
 ## 3. Frontend
-- [ ] 3.1 e2e: отменённая запись видна в списке на день
+- [ ] 3.1 e2e: a cancelled booking is visible in the day schedule

@@ -1,34 +1,36 @@
-# day-schedule-shows-cancelled — список на день показывает отменённые записи
+# day-schedule-shows-cancelled — the day schedule shows cancelled bookings
 
-> Только предложение, без реализации. Найдено на шаге frontend (журнал кейса, вне репозитория; эпизод 5).
+> Proposal only, not implemented. Found during the frontend step (the case log lives outside the
+> repository; episode 5).
 
 ## Why
 
-`design/state-map.md` §3 и прототип `design/screens/teacher-day.html` показывают в списке на день строку
-отменённой записи: «Олег Зуев — Отменена · «Попросил перенести» · не неявка». Принимающему это нужно, чтобы
-не ждать студента, который отменил запись, и видеть причину (REG-QUEUE-2 §4.3, §6.2–6.3).
+`design/state-map.md` §3 and the mockup `design/screens/teacher-day.html` show a cancelled booking row
+in the day schedule: «Олег Зуев — Отменена · «Попросил перенести» · не неявка». The host needs it to
+stop waiting for a student who cancelled and to see the reason (REG-QUEUE-2 §4.3, §6.2–6.3).
 
-Контракт этого не обещает и не запрещает: у `DayEntry.booking` тип `Booking | null`, а `Booking.status`
-допускает `cancelled`. Backend отдаёт только активные записи (`service.day_schedule`: `b.status = 'active'`),
-поэтому строка карты состояний «`booking.status = cancelled`» недостижима: после отмены слот выглядит
-«Свободно». Проверено на живом backend: после `cancelBooking` для `w-1-1600` `getDaySchedule` отдаёт
-`booking = null`.
+The contract neither promises nor forbids it: `DayEntry.booking` has type `Booking | null`, and
+`Booking.status` allows `cancelled`. The backend returns active bookings only (`service.day_schedule`:
+`b.status = 'active'`), so the state-map row «`booking.status = cancelled`» is unreachable: after a
+cancellation the slot looks «Свободно». Checked against a live backend: after `cancelBooking` for
+`w-1-1600`, `getDaySchedule` returns `booking = null`.
 
 ## What Changes
 
-- `getDaySchedule`: если в слоте нет активной записи, `DayEntry.booking` — последняя отменённая запись этого
-  слота (с `cancelReason`), иначе `null`. Активная запись по-прежнему имеет приоритет.
-- Явно описать это в контракте (описание `DayEntry.booking`) и сценарием в `windows`.
+- `getDaySchedule`: if a slot has no active booking, `DayEntry.booking` is the latest cancelled booking
+  of that slot (with `cancelReason`), otherwise `null`. An active booking still takes priority.
+- State this explicitly in the contract (the `DayEntry.booking` description) and in a `windows`
+  scenario.
 
 ## Impact
 
-- Спецификация `windows`, требование «Список на день».
-- Контракт: только описание `DayEntry.booking`, форма не меняется.
-- Backend: запрос в `service.day_schedule`; тест сценария.
-- Frontend: изменений нет — вариант `AttendanceRow.cancelled` уже реализован (`src/view.ts`, тест
+- Specification `windows`, requirement «Day schedule».
+- Contract: the `DayEntry.booking` description only; the shape does not change.
+- Backend: the query in `service.day_schedule`; a scenario test.
+- Frontend: no changes — the `AttendanceRow.cancelled` variant already exists (`src/view.ts`, test
   «booking.status=cancelled → cancelled»).
 
-## Открытый вопрос владельцу
+## Open question for the owner
 
-Показывать ли отменённую запись, если на тот же слот потом записался другой студент (сейчас — нет, активная
-важнее).
+Whether to show a cancelled booking when another student has since booked the same slot (currently no:
+the active booking wins).

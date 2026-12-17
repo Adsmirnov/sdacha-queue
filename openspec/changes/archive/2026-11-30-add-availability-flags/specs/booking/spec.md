@@ -1,29 +1,29 @@
 ## ADDED Requirements
 
-### Requirement: Признак возможности отмены
-Система SHALL в каждой записи ответа сообщать, может ли текущий пользователь отменить её прямо сейчас: `cancellable` и `cancelBlockReason` — код, которым ответил бы `cancelBooking`. Для студента действует порог самостоятельной отмены, для принимающего окна и преподавателя — нет (REG-QUEUE-2 §4.1–4.3, §1.2).
+### Requirement: Cancellation availability flag
+The system SHALL report in every booking of the response whether the current user can cancel it right now: `cancellable` and `cancelBlockReason` — the code `cancelBooking` would answer with. The self-cancellation threshold applies to a student and does not apply to the window host or a teacher (REG-QUEUE-2 §4.1–4.3, §1.2).
 
-#### Scenario: Ровно за 2 часа
-- **GIVEN** серверное время 12:00:00Z, активная запись студента на 14:00:00Z
-- **WHEN** студент запрашивает `listMyBookings`
-- **THEN** у записи `cancellable = true`, `cancelBlockReason = null`
+#### Scenario: Exactly two hours before
+- **GIVEN** server time 12:00:00Z and the student's active booking for 14:00:00Z
+- **WHEN** the student calls `listMyBookings`
+- **THEN** the booking has `cancellable = true`, `cancelBlockReason = null`
 
-#### Scenario: За 1:59:59
-- **GIVEN** серверное время 12:00:01Z, активная запись студента на 14:00:00Z
-- **WHEN** студент запрашивает `listMyBookings`
-- **THEN** у записи `cancellable = false`, `cancelBlockReason = TOO_LATE`
+#### Scenario: At 1:59:59
+- **GIVEN** server time 12:00:01Z and the student's active booking for 14:00:00Z
+- **WHEN** the student calls `listMyBookings`
+- **THEN** the booking has `cancellable = false`, `cancelBlockReason = TOO_LATE`
 
-#### Scenario: Принимающий после порога
-- **GIVEN** серверное время 13:30:00Z, активная запись на 14:00:00Z в окне ассистента
-- **WHEN** ассистент запрашивает `getDaySchedule`
-- **THEN** у записи `cancellable = true`
+#### Scenario: The host past the threshold
+- **GIVEN** server time 13:30:00Z and an active booking for 14:00:00Z in the assistant's window
+- **WHEN** the assistant calls `getDaySchedule`
+- **THEN** the booking has `cancellable = true`
 
-#### Scenario: Отменённая запись
-- **GIVEN** запись отменена
-- **WHEN** студент запрашивает `listMyBookings`
-- **THEN** у записи `cancellable = false`, `cancelBlockReason = BOOKING_NOT_ACTIVE`
+#### Scenario: A cancelled booking
+- **GIVEN** the booking is cancelled
+- **WHEN** the student calls `listMyBookings`
+- **THEN** the booking has `cancellable = false`, `cancelBlockReason = BOOKING_NOT_ACTIVE`
 
-#### Scenario: Флаг совпадает с исходом отмены
-- **GIVEN** любая запись и момент серверного времени
-- **WHEN** владелец запрашивает `listMyBookings`, а затем в тот же момент — `cancelBooking`
-- **THEN** `cancellable = true` тогда и только тогда, когда ответ `200`; иначе `code` ошибки равен `cancelBlockReason`
+#### Scenario: The flag matches the cancellation outcome
+- **GIVEN** any booking and any moment of server time
+- **WHEN** the user calls `listMyBookings` and then, at the same moment, `cancelBooking` for that booking
+- **THEN** `cancellable = true` if and only if the response is `200`; otherwise the error `code` equals `cancelBlockReason`

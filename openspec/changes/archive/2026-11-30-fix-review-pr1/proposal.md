@@ -1,27 +1,30 @@
-# fix-review-pr1 — ответ на ревью PR #1
+# fix-review-pr1 — response to the review of PR #1
 
 ## Why
 
-Ревью PR #1 (`add-availability-flags`) нашло два правила, которые код закрепил без решения владельца:
+The review of PR #1 (`add-availability-flags`) found two rules the code had fixed without an owner
+decision:
 
-1. Принимающий окна отменял запись после отметки «не пришёл» — отменённая запись выпадала из счётчика
-   неявок (§5.3), то есть ассистент фактически исправлял отметку, что по §5.2 может только преподаватель.
-2. Тест согласованности закрепил запись преподавателем на уже начавшийся слот (`201`) — открытый вопрос
-   PRD №4.
+1. The window host could cancel a booking after it was marked as a no-show — the cancelled booking
+   dropped out of the no-show counter (§5.3), so an assistant effectively corrected the mark, which by
+   §5.2 only a teacher may do.
+2. The consistency test pinned a teacher's booking onto an already started slot (`201`) — an open
+   question in the PRD, №4.
 
-Владелец решил: D-20 и D-21 (`docs/product/owner-decisions.md`).
+The owner decided: D-20 and D-21 (`docs/product/owner-decisions.md`).
 
 ## What Changes
 
-- Запись с отмеченной явкой (`attended` или `no_show`) не отменяет никто: `409 ATTENDANCE_ALREADY_SET`
-  (§5.2, D-20); `cancellable = false` с этой причиной.
-- На начавшийся слот (`startsAt ≤ serverNow`) не записывает никто, в том числе преподаватель:
-  `409 TOO_LATE` (D-21). Порог 2 часа (§3.4) по-прежнему только для самостоятельной записи.
-- Новый код `ErrorCode` не добавляется: `ATTENDANCE_ALREADY_SET` уже есть (для `setAttendance`),
-  ему добавляется основание D-20 и место в `cancelBooking`.
+- Nobody cancels a booking whose attendance is marked (`attended` or `no_show`): `409
+  ATTENDANCE_ALREADY_SET` (§5.2, D-20); `cancellable = false` with that reason.
+- Nobody books an already started slot (`startsAt ≤ serverNow`), a teacher included: `409 TOO_LATE`
+  (D-21). The 2-hour threshold (§3.4) still applies to self-booking only.
+- No new `ErrorCode` is added: `ATTENDANCE_ALREADY_SET` already exists (for `setAttendance`); it gets
+  the D-20 basis and a place in `cancelBooking`.
 
 ## Impact
 
-- `api/openapi.yaml`: описания `createBooking`, `cancelBooking`, `Slot.blockReason`, `Booking.cancelBlockReason`.
+- `api/openapi.yaml`: descriptions of `createBooking`, `cancelBooking`, `Slot.blockReason`,
+  `Booking.cancelBlockReason`.
 - `backend/app/rules.py`: `booking_block`, `cancel_block`; `backend/app/service.py`.
-- `frontend/src/view.ts`, `design/state-map.md`: текст отказа отмены с отметкой явки.
+- `frontend/src/view.ts`, `design/state-map.md`: the refusal text for cancelling a marked booking.

@@ -1,14 +1,14 @@
 ## MODIFIED Requirements
 
-### Requirement: Список на день
-Система SHALL выдавать список на день ассистенту по окнам, где он принимающий, и преподавателю по всем окнам; студенту — `403` (REG-QUEUE-2 §6.2–6.3). Если в слоте нет активной записи, но есть отменённая, система SHALL отдавать в `DayEntry.booking` последнюю отменённую запись с причиной отмены (REG-QUEUE-2 §4.3).
+### Requirement: Day schedule
+The system SHALL return the day schedule to an assistant for the windows where they are the host, and to a teacher for all windows; a student gets `403` (REG-QUEUE-2 §6.2–6.3). If a slot has no active booking but has a cancelled one, the system SHALL return the latest cancelled booking in `DayEntry.booking`, with its cancellation reason (REG-QUEUE-2 §4.3).
 
-#### Scenario: Ассистент видит только свои окна
-- **GIVEN** в день два окна: принимающий первого — ассистент, второго — преподаватель
-- **WHEN** ассистент запрашивает `getDaySchedule`
-- **THEN** в ответе только слоты первого окна
+#### Scenario: An assistant sees only their own windows
+- **GIVEN** on the day there are two windows: the host of the first is the assistant, of the second the teacher
+- **WHEN** the assistant calls `getDaySchedule`
+- **THEN** the response contains only the slots of the first window
 
-#### Scenario: Отменённая запись видна принимающему
-- **GIVEN** студент записался на слот и отменил запись, других записей на слот нет
-- **WHEN** принимающий запрашивает `getDaySchedule` на этот день
-- **THEN** у слота `booking.status = cancelled` и заполнен `booking.cancelReason`
+#### Scenario: The host sees a cancelled booking
+- **GIVEN** a student booked a slot and cancelled the booking, and there are no other bookings for the slot
+- **WHEN** the host calls `getDaySchedule` for that day
+- **THEN** the slot has `booking.status = cancelled` and `booking.cancelReason` is filled in

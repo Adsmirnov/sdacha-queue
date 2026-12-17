@@ -1,48 +1,48 @@
 # attendance Specification
 
 ## Purpose
-Отметка явки и счётчик неявок. Норма — REG-QUEUE-2 §5 и §3.5. Контракт — `api/openapi.yaml`, операции `setAttendance`, `resetNoShows`, `getMe`.
+Attendance marking and the no-show counter. Norm: REG-QUEUE-2 §5 and §3.5. Contract: `api/openapi.yaml`, operations `setAttendance`, `resetNoShows`, `getMe`.
 
 ## Requirements
 
-### Requirement: Отметка после начала слота
-Система SHALL позволять принимающему окна отметить явку `attended` или `no_show` только после начала слота (REG-QUEUE-2 §5.1).
+### Requirement: Marking attendance after the slot starts
+The system SHALL let the window host mark attendance `attended` or `no_show` only after the slot has started (REG-QUEUE-2 §5.1).
 
-#### Scenario: До начала слота
-- **GIVEN** серверное время 13:59:59Z, слот в 14:00:00Z
-- **WHEN** принимающий отмечает явку
-- **THEN** ответ `409 SLOT_NOT_STARTED`
+#### Scenario: Before the slot starts
+- **GIVEN** server time 13:59:59Z and a slot at 14:00:00Z
+- **WHEN** the host marks attendance
+- **THEN** the response is `409 SLOT_NOT_STARTED`
 
-#### Scenario: Неявка
-- **GIVEN** серверное время 14:05:00Z, активная запись на 14:00:00Z, `noShowCount = 1`
-- **WHEN** принимающий отмечает `no_show`
-- **THEN** ответ `200`, у студента `noShowCount = 2`, самостоятельная запись закрыта
+#### Scenario: A no-show
+- **GIVEN** server time 14:05:00Z, an active booking for 14:00:00Z, `noShowCount = 1`
+- **WHEN** the host marks `no_show`
+- **THEN** the response is `200`, the student's `noShowCount = 2`, and self-booking is closed
 
-### Requirement: Исправление отметки
-Система SHALL позволять исправлять уже поставленную отметку только преподавателю; счётчик неявок MUST пересчитываться по итоговым отметкам (REG-QUEUE-2 §5.2–5.3).
+### Requirement: Correcting a mark
+The system SHALL let only a teacher correct a mark that has already been set; the no-show counter MUST be recomputed from the final marks (REG-QUEUE-2 §5.2–5.3).
 
-#### Scenario: Ассистент исправляет отметку
-- **GIVEN** у записи `attendance = no_show`
-- **WHEN** принимающий-ассистент ставит `attended`
-- **THEN** ответ `409 ATTENDANCE_ALREADY_SET`
+#### Scenario: An assistant corrects a mark
+- **GIVEN** the booking has `attendance = no_show`
+- **WHEN** the assistant host sets `attended`
+- **THEN** the response is `409 ATTENDANCE_ALREADY_SET`
 
-#### Scenario: Преподаватель исправляет отметку
-- **GIVEN** у записи `attendance = no_show`, `noShowCount = 2`
-- **WHEN** преподаватель ставит `attended`
-- **THEN** ответ `200`, `noShowCount = 1`
+#### Scenario: A teacher corrects a mark
+- **GIVEN** the booking has `attendance = no_show` and `noShowCount = 2`
+- **WHEN** the teacher sets `attended`
+- **THEN** the response is `200`, `noShowCount = 1`
 
-### Requirement: Отменённые записи не считаются
-Система MUST NOT учитывать отменённые записи в счётчике неявок и MUST NOT позволять отмечать по ним явку (REG-QUEUE-2 §5.3).
+### Requirement: Cancelled bookings do not count
+The system MUST NOT count cancelled bookings towards the no-show counter and MUST NOT allow attendance to be marked on them (REG-QUEUE-2 §5.3).
 
-#### Scenario: Явка по отменённой записи
-- **GIVEN** запись отменена
-- **WHEN** принимающий отмечает явку
-- **THEN** ответ `409 BOOKING_NOT_ACTIVE`
+#### Scenario: Marking attendance on a cancelled booking
+- **GIVEN** the booking is cancelled
+- **WHEN** the host marks attendance
+- **THEN** the response is `409 BOOKING_NOT_ACTIVE`
 
-### Requirement: Снятие ограничения
-Система SHALL позволять преподавателю обнулить счётчик неявок студента (REG-QUEUE-2 §5.4).
+### Requirement: Lifting the restriction
+The system SHALL let a teacher reset a student's no-show counter to zero (REG-QUEUE-2 §5.4).
 
-#### Scenario: Сброс счётчика
-- **GIVEN** у студента `noShowCount = 2`
-- **WHEN** преподаватель вызывает `resetNoShows`
-- **THEN** ответ `200`, `noShowCount = 0`, самостоятельная запись снова доступна
+#### Scenario: Resetting the counter
+- **GIVEN** the student has `noShowCount = 2`
+- **WHEN** the teacher calls `resetNoShows`
+- **THEN** the response is `200`, `noShowCount = 0`, and self-booking is available again

@@ -1,32 +1,32 @@
 ## ADDED Requirements
 
-### Requirement: Запись с отмеченной явкой не отменяется
-Система SHALL отклонять отмену записи, у которой отмечена явка (`attended` или `no_show`), для любого пользователя: ответ `409 ATTENDANCE_ALREADY_SET`, запись и счётчик неявок не меняются. Исправить отметку может только преподаватель через отметку явки (REG-QUEUE-2 §5.2, §5.3; решение владельца D-20).
+### Requirement: A booking with attendance marked cannot be cancelled
+The system SHALL reject cancellation of a booking whose attendance is marked (`attended` or `no_show`) for any user: the response is `409 ATTENDANCE_ALREADY_SET`, and neither the booking nor the no-show counter changes. Only a teacher can correct the mark, by marking attendance again (REG-QUEUE-2 §5.2, §5.3; owner decision D-20).
 
-#### Scenario: Ассистент отменяет запись с неявкой
-- **GIVEN** в окне ассистента запись студента с отметкой `no_show`, `noShowCount = 1`
-- **WHEN** ассистент отменяет её с причиной
-- **THEN** ответ `409 ATTENDANCE_ALREADY_SET`, запись `active`, `noShowCount = 1`
+#### Scenario: An assistant cancels a no-show booking
+- **GIVEN** in the assistant's window a student booking is marked `no_show`, `noShowCount = 1`
+- **WHEN** the assistant cancels it with a reason
+- **THEN** the response is `409 ATTENDANCE_ALREADY_SET`, the booking is `active`, `noShowCount = 1`
 
-#### Scenario: Преподаватель отменяет запись с отметкой «пришёл»
-- **GIVEN** запись с отметкой `attended`
-- **WHEN** преподаватель отменяет её с причиной
-- **THEN** ответ `409 ATTENDANCE_ALREADY_SET`
+#### Scenario: A teacher cancels a booking marked as attended
+- **GIVEN** a booking is marked `attended`
+- **WHEN** the teacher cancels it with a reason
+- **THEN** the response is `409 ATTENDANCE_ALREADY_SET`
 
-#### Scenario: Признак отмены для записи с отметкой
-- **GIVEN** запись с отметкой `no_show`
-- **WHEN** принимающий запрашивает `getDaySchedule`
-- **THEN** у записи `cancellable = false`, `cancelBlockReason = ATTENDANCE_ALREADY_SET`
+#### Scenario: The cancellation flag for a marked booking
+- **GIVEN** a booking is marked `no_show`
+- **WHEN** the host calls `getDaySchedule`
+- **THEN** the booking has `cancellable = false`, `cancelBlockReason = ATTENDANCE_ALREADY_SET`
 
-### Requirement: Запись на начавшийся слот
-Система SHALL отклонять запись на слот, который уже начался (`slot.startsAt ≤ serverNow`), для любого пользователя, в том числе когда студента записывает преподаватель: ответ `409 TOO_LATE`. Порог 2 часа для записи через преподавателя не действует (REG-QUEUE-2 §3.4; решение владельца D-21).
+### Requirement: Booking a slot that has already started
+The system SHALL reject booking a slot that has already started (`slot.startsAt ≤ serverNow`) for any user, including when a teacher books a student: the response is `409 TOO_LATE`. The 2-hour threshold does not apply to booking through a teacher (REG-QUEUE-2 §3.4; owner decision D-21).
 
-#### Scenario: Преподаватель за минуту до начала
-- **GIVEN** серверное время 13:59:00Z, свободный слот на 14:00:00Z
-- **WHEN** преподаватель записывает студента с `studentId`
-- **THEN** ответ `201`
+#### Scenario: A teacher one minute before the start
+- **GIVEN** server time 13:59:00Z and a free slot at 14:00:00Z
+- **WHEN** the teacher books the student with `studentId`
+- **THEN** the response is `201`
 
-#### Scenario: Преподаватель в момент начала
-- **GIVEN** серверное время 14:00:00Z, свободный слот на 14:00:00Z
-- **WHEN** преподаватель записывает студента с `studentId`
-- **THEN** ответ `409 TOO_LATE`; у слота `bookable = false`, `blockReason = TOO_LATE`
+#### Scenario: A teacher at the moment of start
+- **GIVEN** server time 14:00:00Z and a free slot at 14:00:00Z
+- **WHEN** the teacher books the student with `studentId`
+- **THEN** the response is `409 TOO_LATE`; the slot has `bookable = false`, `blockReason = TOO_LATE`

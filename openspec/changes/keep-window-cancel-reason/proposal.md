@@ -1,31 +1,33 @@
-# keep-window-cancel-reason — причина отмены окна не теряется
+# keep-window-cancel-reason — the window cancellation reason is not lost
 
-> Только предложение, без реализации. Найдено на шаге frontend (журнал кейса, вне репозитория; эпизод 6).
+> Proposal only, not implemented. Found during the frontend step (the case log lives outside the
+> repository; episode 6).
 
 ## Why
 
-`cancelWindow` требует тело `CancelRequest` с `reason` (пример в контракте — «Преподаватель болен»), но
-сервер причину нигде не сохраняет и не возвращает: записи окна получают фиксированную причину
-«окно отменено» (REG-QUEUE-2 §2.5), у схемы `Window` поля причины нет. Проверено на живом backend:
-`cancelWindow(w-2, {reason: "Преподаватель болен"})` → у `Window` нет поля с причиной, у записи студента
-`cancelReason = "окно отменено"`.
+`cancelWindow` requires a `CancelRequest` body with a `reason` (the contract example is «Преподаватель
+болен»), but the server never stores or returns the reason: bookings in the window get the fixed reason
+«окно отменено» (REG-QUEUE-2 §2.5), and the `Window` schema has no reason field. Checked against a live
+backend: `cancelWindow(w-2, {reason: "Преподаватель болен"})` → `Window` has no reason field, the
+student's booking has `cancelReason = "окно отменено"`.
 
-Прототип `design/screens/student.html` показывает студенту «Причина: «Преподаватель болен»». Это
-текст, которого API не отдаёт; во frontend он не реализован, вместо него — нейтральная фраза.
+The mockup `design/screens/student.html` shows the student «Причина: «Преподаватель болен»». That text
+is not served by the API; it is not implemented in the frontend — a neutral phrase is used instead.
 
-Это ещё и дефект контракта: обязательное поле запроса, которое ни на что не влияет, вводит в заблуждение
-клиента («причину увидят студенты»).
+It is also a contract defect: a required request field that affects nothing misleads the client («the
+students will see the reason»).
 
 ## What Changes
 
-Решение за владельцем, варианты:
+The decision is the owner's; the options are:
 
-1. `Window.cancelReason: string | null` — сервер сохраняет причину и отдаёт её в `listWindows`; у записей
-   остаётся нормативная причина «окно отменено» (§2.5).
-2. Сделать тело `cancelWindow` необязательным и убрать `reason` из примера — причина окна не нужна.
+1. `Window.cancelReason: string | null` — the server stores the reason and returns it in `listWindows`;
+   bookings keep the normative reason «окно отменено» (§2.5).
+2. Make the `cancelWindow` body optional and drop `reason` from the example — the window reason is not
+   needed.
 
 ## Impact
 
-- Контракт: схема `Window` (вариант 1) или `cancelWindow.requestBody` (вариант 2).
-- Backend: таблица `windows`, `service.cancel_window`.
-- Frontend: в `WindowHeader.cancelled` показать причину (вариант 1).
+- Contract: the `Window` schema (option 1) or `cancelWindow.requestBody` (option 2).
+- Backend: the `windows` table, `service.cancel_window`.
+- Frontend: show the reason in `WindowHeader.cancelled` (option 1).
