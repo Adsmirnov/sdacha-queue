@@ -177,7 +177,7 @@ def _date_param(name: str):
     """Дата строго в формате YYYY-MM-DD (format: date в контракте).
 
     Pydantic в мягком режиме принимает ``date=0`` как 1970-01-01 (Unix-время) — это поймал schemathesis,
-    см. case-log/04-backend.md. Поэтому разбираем строку сами.
+    см. журнал кейса (вне репозитория). Поэтому разбираем строку сами.
     """
     from fastapi import Query
 

@@ -52,7 +52,7 @@ export function bookingView(
       variant: "cancelled",
       tag: { text: "Отменена", tone: "muted" },
       // cancelReason = null бывает только у самостоятельной отмены: принимающий без причины отменить не может (§4.3).
-      // В state-map этой строки не было — см. case-log/06-frontend.md, эпизод 3.
+      // В state-map этой строки не было — см. журнал кейса (вне репозитория), эпизод 3.
       note:
         b.cancelReason === null
           ? "Вы отменили запись. Неявкой не считается."

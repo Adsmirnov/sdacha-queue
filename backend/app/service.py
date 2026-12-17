@@ -188,11 +188,11 @@ class Service:
         """Окна, пересекающие период [from, to] по календарю Europe/Moscow (D-13).
 
         Период с to < from пуст — ответ пустой список, а не ошибка: контракт такой запрос
-        допускает (case-log/04-backend.md, эпизод «валидный запрос отклонён»)."""
+        допускает (журнал кейса, вне репозитория; эпизод «валидный запрос отклонён»)."""
         lo = datetime(date_from.year, date_from.month, date_from.day, tzinfo=MOSCOW)
         hi = datetime(date_to.year, date_to.month, date_to.day, tzinfo=MOSCOW) + timedelta(days=1)
         with self.store.read() as c:
-            me = self._user(c, user_id)  # сначала кто спрашивает, потом что (эпизод 4 в case-log)
+            me = self._user(c, user_id)  # сначала кто спрашивает, потом что (эпизод 4 журнала кейса)
             if date_to < date_from:
                 return []
             rows = c.execute(
@@ -264,7 +264,7 @@ class Service:
     def create_booking(
         self, user_id: str | None, slot_id: str, assignment_id: str, student_id: str | None
     ) -> dict[str, Any]:
-        """Порядок проверок зафиксирован в case-log/04-backend.md (эпизод «порядок ошибок»)."""
+        """Порядок проверок зафиксирован в журнале кейса (вне репозитория; эпизод «порядок ошибок»)."""
         now = self.now()
         with self.store.write() as c:
             me = self._user(c, user_id)

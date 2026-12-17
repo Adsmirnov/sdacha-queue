@@ -6,7 +6,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const API = "http://127.0.0.1:8010";
-const SHOTS = "../../case-log/06-frontend/png";
+const SHOTS = "test-results/shots"; // путь от frontend/; test-results/ в .gitignore
 
 async function asTeacher(request: APIRequestContext, path: string, data: unknown) {
   const r = await request.post(`${API}${path}`, { data, headers: { "X-User-Id": "u-te-1" } });
