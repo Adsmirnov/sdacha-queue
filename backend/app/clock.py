@@ -17,15 +17,11 @@ class Clock(Protocol):
 
 
 class SystemClock:
-    """Настоящее время сервера в UTC."""
-
     def now(self) -> datetime:
         return datetime.now(UTC)
 
 
 class FixedClock:
-    """Управляемые часы для тестов и демо."""
-
     def __init__(self, at: datetime) -> None:
         self.set(at)
 

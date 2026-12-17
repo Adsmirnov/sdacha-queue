@@ -150,7 +150,6 @@ export interface BannerView {
   /** Что сделать интерфейсу после показа */
   then: "reload" | "goto-booking" | "mark-lost" | "relogin" | "none";
   reference: string | null;
-  /** Сбой сервера или сети: выбор сохраняется, баннер показывает кнопку «Повторить» */
   retry?: boolean;
 }
 
@@ -277,7 +276,6 @@ export function bookedView(b: Booking, ctx: { assignmentTitle: string; host: str
 
 // ── 5. Загрузка данных ─────────────────────────────────────────────────────────────────
 
-/** Поверхность, которая грузит данные с сервера: у каждой свой текст отказа загрузки. */
 export type LoadSurface = "users" | "assignments" | "windows" | "day";
 
 const LOAD_TEXT: Record<LoadSurface, string> = {
@@ -287,10 +285,6 @@ const LOAD_TEXT: Record<LoadSurface, string> = {
   day: "Не удалось загрузить список на день.",
 };
 
-/**
- * Отказ загрузки — это не отказ действия: ничего не сохраняли, показывать нечего.
- * Пока ответа нет — загрузка, а не «пусто»; после отказа — этот баннер и кнопка «Повторить».
- */
 export function loadErrorView(surface: LoadSurface): BannerView {
   return {
     kind: "error",

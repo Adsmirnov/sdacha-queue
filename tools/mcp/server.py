@@ -41,7 +41,6 @@ def contract_version() -> str:
 
 
 def active_reglament() -> Path:
-    """Действующая редакция — общий поиск в tools/reglament.py."""
     return active_path()
 
 
@@ -89,7 +88,6 @@ def resources() -> list[dict]:
 
 
 def read_resource(uri: str) -> tuple[str, str]:
-    """(текст, mimeType) по URI ресурса."""
     scheme, _, rest = uri.partition("://")
     if scheme == "reglament":
         reg = active_reglament()
@@ -181,7 +179,6 @@ def fail(mid, code: int, message: str) -> dict:
 
 
 def handle(msg: dict) -> dict | None:
-    """Ответ на одно сообщение JSON-RPC; для уведомлений — None."""
     method = msg.get("method")
     mid = msg.get("id")
     params = msg.get("params") or {}

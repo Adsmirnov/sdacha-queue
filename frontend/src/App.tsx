@@ -9,7 +9,6 @@ import { loadErrorView } from "./view";
 const ROLE_LABEL: Record<User["role"], string> = { student: "студент", assistant: "ассистент", teacher: "преподаватель" };
 const STORAGE_KEY = "sdacha.userId";
 
-/** Данные с сервера: пока ответа нет — загрузка, а не «пусто» (DESIGN.md §6). */
 type LoadState = "loading" | "ready" | "error";
 
 /** Учебный вход (D-12): выбор пользователя из GET /api/users, без пароля. */
@@ -64,7 +63,6 @@ export function App() {
   );
 
   useEffect(() => {
-    // Первый заход: список пользователей, затем сохранённый вход из localStorage.
     // Загрузка с сервера — внешняя система; setState вызывается после await, не синхронно.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadUsers().then((data) => {

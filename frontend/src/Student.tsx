@@ -115,7 +115,6 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
   function gotoBooking(id: string) {
     setHighlight(id);
     cardRefs.current[id]?.focus();
-    // Рамка — подсказка «вот эта запись»; через несколько секунд снимаем, чтобы не висела до перезагрузки.
     window.setTimeout(() => setHighlight((cur) => (cur === id ? null : cur)), 3000);
   }
 
@@ -348,7 +347,6 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
   );
 }
 
-/** Скелет сетки: 12 серых слотов, пока не пришёл ответ (DESIGN.md §6) — вместо ложного «окон нет». */
 function SkeletonGrid() {
   return (
     <section className="panel" aria-busy="true" data-testid="windows-skeleton">

@@ -37,7 +37,6 @@ def css_tokens() -> dict[str, str]:
 
 
 def resolve(name: str, raw: dict[str, str], seen: tuple[str, ...] = ()) -> str:
-    """var(--x) → значение --x; цепочки разрешаются, кольцо — ошибка."""
     if name in seen:
         raise ValueError(f"циклическая ссылка: {' → '.join(seen + (name,))}")
     value = raw[name]

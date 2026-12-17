@@ -22,7 +22,6 @@ POINT = re.compile(r"^(\d+\.\d+)\.\s", re.M)
 
 
 def active_path() -> Path:
-    """Файл действующей редакции. Их должна быть ровно одна."""
     active = [f for f in sorted(REG_DIR.glob("REG-*.md")) if ACTIVE.search(f.read_text(encoding="utf-8"))]
     if len(active) != 1:
         raise SystemExit(f"ОШИБКА: действующих редакций {len(active)}, ожидается ровно одна")
@@ -30,13 +29,11 @@ def active_path() -> Path:
 
 
 def active_text() -> tuple[str, str]:
-    """(идентификатор редакции, её текст)."""
     path = active_path()
     return path.stem, path.read_text(encoding="utf-8")
 
 
 def points(text: str) -> set[str]:
-    """Номера пунктов и разделов редакции: «3.4», «3»."""
     return set(SECTION.findall(text)) | set(POINT.findall(text))
 
 

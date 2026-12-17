@@ -69,7 +69,6 @@ def chat(
     max_tokens: int | None = None,
     timeout: int = 600,
 ) -> str:
-    """Send a chat request, log it, return the assistant text."""
     base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:

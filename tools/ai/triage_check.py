@@ -25,7 +25,6 @@ from tools.reglament import active_text, points as reg_points  # noqa: E402
 
 
 def points() -> set[str]:
-    """Пункты «N.M» действующей редакции — общий поиск в tools/reglament.py."""
     return {p for p in reg_points(active_text()[1]) if "." in p}
 
 

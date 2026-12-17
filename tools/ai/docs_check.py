@@ -23,7 +23,6 @@ from tools.reglament import active_text  # noqa: E402
 
 
 def active_reglament() -> str:
-    """Действующая редакция — общий поиск в tools/reglament.py."""
     return active_text()[1]
 
 

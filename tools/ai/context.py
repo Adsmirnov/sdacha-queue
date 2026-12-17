@@ -30,7 +30,6 @@ def sh(*cmd: str) -> str:
 
 
 def active_reglament() -> tuple[str, str]:
-    """Действующая редакция — общий поиск в tools/reglament.py."""
     return active_text()
 
 

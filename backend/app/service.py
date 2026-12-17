@@ -105,7 +105,6 @@ class Service:
         sees_ids = viewer["role"] == "teacher" or viewer["id"] == w["host_id"]  # §6.1–6.3
         self_service = viewer["role"] == "student"
         no_shows = self._no_show_count(c, viewer["id"]) if self_service else 0
-        # Активные записи окна — одним запросом, а не отдельным SELECT на каждый слот.
         by_slot = {
             row["slot_id"]: row
             for row in c.execute(
@@ -417,7 +416,6 @@ class Service:
             if me["role"] == "assistant":
                 sql += " AND w.host_id = ?"
                 args.append(me["id"])
-            # Три запроса на весь день, а не на каждый слот: записи, имена, задания.
             slots = c.execute(sql + " ORDER BY s.starts_at, w.host_id", args).fetchall()
             by_slot: dict[str, sqlite3.Row] = {}
             if slots:
