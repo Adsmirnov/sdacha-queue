@@ -1,11 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * e2e против живых backend и frontend. Часы backend фиксированы (SDACHA_NOW), база — свежая
- * на каждый прогон, демо-данные backend создаёт сам. Порт backend отдельный (8010), чтобы
- * не мешать запущенному вручную серверу.
+ * e2e against the live backend and frontend. The backend clock is pinned (SDACHA_NOW), the
+ * database is fresh on every run and the backend seeds the demo data itself. The backend port is
+ * separate (8010) so as not to clash with a server started by hand.
  */
-export const SERVER_NOW = "2026-12-03T10:30:00Z"; // 13:30 МСК
+export const SERVER_NOW = "2026-12-03T10:30:00Z"; // 13:30 MSK
 const BACKEND_PORT = 8010;
 
 export default defineConfig({

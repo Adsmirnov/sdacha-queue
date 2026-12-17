@@ -1,7 +1,7 @@
-# Регрессионный гейт retrieval (конфигурация «c», весь golden, k=3).
-# Пороги = значения на момент принятия (30.11.2026) минус 5 п.п.; leak — жёстко 0.
-# Поднимать пороги — можно, когда метрики выросли. Опускать — только с объяснением в PR.
-# Измерено: recall@3 0.73, MRR 0.67, refuse ok 1.00, false ref 0.37, behaviour 0.60.
+# Retrieval regression gate (configuration "c", the whole golden set, k=3).
+# Thresholds = the values at acceptance (30.11.2026) minus 5 pp; leak is hard 0.
+# Raising thresholds is fine when the metrics grow. Lowering - only with an explanation in the PR.
+# Measured after the translation to English: recall@3 0.73, MRR 0.67, refuse ok 1.00, false ref 0.22, behaviour 0.67.
 min:
   recall@3: 0.68
   MRR: 0.62

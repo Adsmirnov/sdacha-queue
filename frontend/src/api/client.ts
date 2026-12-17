@@ -1,7 +1,7 @@
 /**
- * Клиент API — только из контракта: типы `schema.d.ts` генерирует `npm run gen`
- * (openapi-typescript из ../api/openapi.yaml), запросы делает openapi-fetch.
- * Ручных типов API в проекте нет (AGENTS.md).
+ * The API client — generated from the contract only: `schema.d.ts` comes from `npm run gen`
+ * (openapi-typescript over ../api/openapi.yaml), requests go through openapi-fetch.
+ * There are no hand-written API types in the project (AGENTS.md).
  */
 import createClient, { type Middleware } from "openapi-fetch";
 import type { components, paths } from "./schema";
@@ -19,7 +19,7 @@ export type Role = Schemas["Role"];
 
 let currentUserId: string | null = null;
 
-/** Учебный вход (D-12): текущий пользователь уходит заголовком `X-User-Id`. */
+/** Course sign-in (D-12): the current user travels in the `X-User-Id` header. */
 export function setCurrentUser(id: string | null): void {
   currentUserId = id;
 }
@@ -35,16 +35,16 @@ export const api = createClient<paths>({ baseUrl: "" });
 api.use(userHeader);
 
 /**
- * Момент, на который сервер вычислил `bookable`/`cancellable` (контракт 0.2.0, заголовок
- * `X-Server-Time`). Клиент не берёт время из браузера (REG-QUEUE-2 §1.2).
+ * The moment the server computed `bookable`/`cancellable` for (contract 0.2.0, the
+ * `X-Server-Time` header). The client never takes time from the browser (REG-QUEUE-2 §1.2).
  */
 export function serverTimeOf(response: Response): Date | null {
   const raw = response.headers.get("X-Server-Time");
   return raw ? new Date(raw) : null;
 }
 
-/** Тело ошибки по контракту или синтетический INTERNAL при сбое сети. */
+/** The error body per the contract, or a synthetic INTERNAL on a network failure. */
 export function asApiError(error: unknown): ApiError {
   if (error && typeof error === "object" && "code" in error) return error as ApiError;
-  return { code: "INTERNAL", message: "Сервер не ответил" };
+  return { code: "INTERNAL", message: "The server did not respond" };
 }

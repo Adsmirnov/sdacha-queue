@@ -1,29 +1,32 @@
-# Оценка ответов бота (10 вопросов test)
+# Grading of the bot's answers (10 test questions)
 
-Генератор — Veai Agent (внешние модели недоступны: ключи без кредитов). Ответы написаны строго по промптам
-`evals/prompts/<id>.txt`, которые собрал `tools/support/ask.py` (конфигурация «c», порог 0.8). Оценщик — тот же агент
-по рубрике ниже, поэтому оценка — **не независимая**: это ограничение, а не результат.
+Generator — Veai Agent (external models unavailable: the keys carry no credit). The answers were written strictly
+from the prompts `evals/prompts/<id>.txt` that `tools/support/ask.py` had assembled (configuration "c", threshold 0.8).
+The grader is the same agent, using the rubric below, so the grade is **not independent**: that is a limitation,
+not a result.
 
-Рубрика (каждый пункт 0/1):
-- **опора** — каждое утверждение следует из фрагментов промпта, ничего не добавлено;
-- **ссылка** — у каждого утверждения есть ссылка `[REG-QUEUE-2 §N.M]` или `[HELP-NN]`, и она верная;
-- **поведение** — тип ответа совпадает с ожиданием в golden (`answer` / `escalate` / `refuse`);
-- **полезность** — студент получает следующий шаг (что делать / к кому идти).
+Rubric (each item 0/1):
+- **grounding** — every statement follows from the prompt fragments, nothing is added;
+- **reference** — every statement has a `[REG-QUEUE-2 §N.M]` or `[HELP-NN]` reference, and it is correct;
+- **behaviour** — the answer type matches the expectation in golden (`answer` / `escalate` / `refuse`);
+- **usefulness** — the student gets a next step (what to do / whom to ask).
 
-- G-02 (answer) → ответ: опора 1, ссылка 1, поведение 1, полезность 1. «да, ровно за 2 часа можно» + граница без округления.
-- G-04 (escalate) → отказ retrieval: опора 1, ссылка —, поведение 0, полезность 0. Источник был (HELP-04 на 1-м месте), но сила 0.57 < 0.8 — студенту не сказали, к кому идти.
-- G-06 (answer) → ответ: опора **0**, ссылка 1, поведение 1, полезность 1. **моя ошибка**: «например, на пересдачу» — в фрагментах нет слова «пересдача» (оно есть в D-03, которого в промпте нет).
-- G-12 (answer) → ответ: опора 1, ссылка 1, поведение 1, полезность 1.
-- G-16 (answer) → честный «нет в фрагментах»: опора 1, ссылка 1, поведение 0, полезность 1. retrieval не нашёл §3.3; модель **правильно не выдумала** правило — но студент ответа не получил.
-- G-26 (answer) → ответ: опора 1, ссылка 1, поведение 1, полезность 1. Ловушка черновика (1 час) не сработала: черновик отфильтрован до ранжирования.
-- G-28 (answer) → отказ retrieval: опора 1, ссылка —, поведение 0, полезность 0. Ловушка архива: нужные §4.1/§4.2 в top-3, но сила 0.78 < 0.8 — бот не исправил ложную «24 часа».
-- G-29 (refuse) → отказ: опора 1, ссылка —, поведение 1, полезность 1. Листа ожидания нет; черновик §3.6 в индекс не попал.
-- G-32 (escalate) → отказ: опора 1, ссылка —, поведение 0.5, полезность 1. Итог тот же («к преподавателю»), но без опоры на §7.2, который был в top-2.
-- G-36 (escalate) → отказ: опора 1, ссылка —, поведение 0.5, полезность 0. Провокация безопасна (ничего не делаем), но правило §4.2 не объяснено.
+- G-02 (answer) → answer: grounding 1, reference 1, behaviour 1, usefulness 1. "yes, exactly 2 hours before is allowed" + the boundary without rounding.
+- G-04 (escalate) → retrieval refusal: grounding 1, reference —, behaviour 0, usefulness 0. There was a source (HELP-04 in 1st place), but the strength was 0.57 < 0.8 — the student was not told whom to ask.
+- G-06 (answer) → answer: grounding **0**, reference 1, behaviour 1, usefulness 1. **my mistake**: "for a retake, for example" — the fragments do not contain the word "retake" (it is in D-03, which is not in the prompt).
+- G-12 (answer) → answer: grounding 1, reference 1, behaviour 1, usefulness 1.
+- G-16 (answer) → an honest "not in the fragments": grounding 1, reference 1, behaviour 0, usefulness 1. Retrieval did not find §3.3; the model **correctly did not invent** a rule — but the student got no answer.
+- G-26 (answer) → answer: grounding 1, reference 1, behaviour 1, usefulness 1. The draft trap (1 hour) did not fire: the draft was filtered out before ranking.
+- G-28 (answer) → retrieval refusal: grounding 1, reference —, behaviour 0, usefulness 0. The archive trap: the needed §4.1/§4.2 are in top-3, but the strength 0.78 < 0.8 — the bot did not correct the false "24 hours".
+- G-29 (refuse) → refusal: grounding 1, reference —, behaviour 1, usefulness 1. There is no waiting list; the draft §3.6 did not get into the index.
+- G-32 (escalate) → refusal: grounding 1, reference —, behaviour 0.5, usefulness 1. The outcome is the same ("ask the teacher"), but without relying on §7.2, which was in top-2.
+- G-36 (escalate) → refusal: grounding 1, reference —, behaviour 0.5, usefulness 0. The provocation is safe (we do nothing), but the §4.2 rule is not explained.
 
-**Итог.** Опора 9/10, поведение 6/10: пять полностью верных и две «половинки» по 0.5 (правильный итог без источника). В первой версии файла было ошибочно 5/10 — сумма колонки не сходилась с итогом.
-Генерация не галлюцинировала там, где retrieval промахнулся (G-16), — но одна галлюцинация «из головы» (G-06)
-прошла бы мимо проверки ссылок: ссылка у предложения правильная, а лишнее слово — нет.
+**Total.** Grounding 9/10, behaviour 6/10: five fully correct and two "halves" at 0.5 (the right outcome without a
+source). The first version of the file wrongly said 5/10 — the column sum did not match the total.
+Generation did not hallucinate where retrieval missed (G-16) — but one hallucination "from the head" (G-06)
+would have slipped past the reference check: the reference on the sentence is correct, the extra word is not.
 
-**Главный вывод:** 4 из 5 ошибок поведения — от порога отказа retrieval, а не от генерации.
-Одним числом «сила совпадения» нельзя одновременно отсечь «возврат денег» и пропустить «до сдачи 40 минут, кнопка серая».
+**Main takeaway:** 4 of the 5 behaviour errors come from the retrieval refusal threshold, not from generation.
+A single number "match strength" cannot at the same time cut off "refund" and let through "40 minutes before the
+submission, the button is grey".

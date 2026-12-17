@@ -1,7 +1,7 @@
 # Sdacha Queue
 
 Students book slots to submit homework and labs to a teacher or an assistant: windows, slots,
-bookings, cancellations, no-shows. A course project for «AI-driven разработка», built like a real
+bookings, cancellations, no-shows. A course project for the AI-driven development course, built like a real
 one: a rule from the course regulations travels down to code, tests and the screen, and every step
 leaves a trail a machine checks.
 

@@ -40,13 +40,13 @@ checks the current user's role on every operation.
 
 1. **A teacher opens a window.** Thursday 15:00–18:00 MSK, 15-minute slots, assistant Petrov hosts →
    12 free slots.
-2. **A student books.** Picks a window, a free slot and the assignment «ДЗ-3». If they already hold an
-   active booking for ДЗ-3 — a refusal with an explanation.
-3. **Two people at once for one slot.** One gets the booking, the other gets «слот уже занят» and the
+2. **A student books.** Picks a window, a free slot and the assignment "HW-3". If they already hold an
+   active booking for HW-3 — a refusal with an explanation.
+3. **Two people at once for one slot.** One gets the booking, the other gets "the slot is already taken" and the
    current occupancy.
 4. **A student cancels a booking.** Three hours before — allowed; exactly two hours before — allowed;
    1 h 59 min before — refused, with a hint to contact the host.
-5. **An assistant opens the day schedule** and, after each slot starts, marks «пришёл» or «не пришёл».
+5. **An assistant opens the day schedule** and, after each slot starts, marks "attended" or "no-show".
 6. **A second no-show.** The student is refused when trying to book; the teacher can book them or lift
    the restriction.
 7. **A teacher cancels a window** (illness): all bookings of the window are cancelled with a reason
@@ -60,8 +60,8 @@ checks the current user's role on every operation.
 - **FR-02.** The window length is a multiple of the slot length; otherwise the window is not created.
   The window is split into slots with no gaps. — §2.2
 - **FR-03.** Booking a window is open right after it is created. — §2.4, D-09
-- **FR-04.** A teacher cancels a window; the window's active bookings get the status «отменена» with
-  the reason «окно отменено» and do not count as no-shows. — §2.5, D-08
+- **FR-04.** A teacher cancels a window; the window's active bookings get the status "cancelled" with
+  the reason "window cancelled" and do not count as no-shows. — §2.5, D-08
 
 ### Booking
 - **FR-05.** A student books a free slot, naming an assignment from the course list. — §3.1, D-02
@@ -83,14 +83,14 @@ checks the current user's role on every operation.
   mandatory; that is not a no-show. — §4.3, D-17
 
 ### Attendance
-- **FR-13.** After the slot starts, the window host marks attendance: «пришёл» or «не пришёл»; before
+- **FR-13.** After the slot starts, the window host marks attendance: "attended" or "no-show"; before
   the slot starts — a refusal. — §5.1
 - **FR-14.** A teacher corrects the attendance mark. — §5.2
-- **FR-15.** A student's no-show counter = the number of bookings marked «не пришёл»; cancelled
+- **FR-15.** A student's no-show counter = the number of bookings marked "no-show"; cancelled
   bookings do not count. A teacher can reset the counter. — §5.3–5.4
 
 ### Viewing
-- **FR-16.** A student sees windows, slot occupancy (свободен/занят) and their own bookings; they do
+- **FR-16.** A student sees windows, slot occupancy (free/taken) and their own bookings; they do
   not see other people's names. — §6.1, D-10
 - **FR-17.** The day schedule: the day's slots, the student, the assignment, the status, attendance.
   An assistant — for their own windows, a teacher — for all. — §6.2–6.3

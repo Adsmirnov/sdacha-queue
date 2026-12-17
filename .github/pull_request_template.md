@@ -1,27 +1,27 @@
-## Что
+## What
 
-<!-- Одним-двумя предложениями: что меняет PR для пользователя или для команды. -->
+<!-- In one or two sentences: what this PR changes for a user or for the team. -->
 
-## Почему
+## Why
 
-<!-- Откуда задача: issue, находка ревью или дизайна, пункт регламента (§N.M), решение владельца (D-NN). -->
+<!-- Where the task comes from: an issue, a review or design finding, a reglament clause (§N.M), an owner decision (D-NN). -->
 
-## Изменение спецификации
+## Spec change
 
-- OpenSpec change: `openspec/changes/<id>/` (или «поведение не меняется»)
-- Контракт `api/openapi.yaml`: <!-- поля, коды, версия; «без изменений» -->
-- Сгенерированное перегенерировано: <!-- backend/scripts/gen.sh, клиент frontend -->
+- OpenSpec change: `openspec/changes/<id>/` (or «behaviour does not change»)
+- Contract `api/openapi.yaml`: <!-- fields, codes, version; «unchanged» -->
+- Generated code regenerated: <!-- backend/scripts/gen.sh, the frontend client -->
 
-## Как проверено
+## How it was verified
 
 - [ ] `python3 tools/check_refs.py`
 - [ ] `npx -y @fission-ai/openspec@2.2.0 validate --all --strict`
 - [ ] `npx -y @redocly/cli@2.85.0 lint api/openapi.yaml`
-- [ ] `cd backend && uv run pytest -q` — <!-- число тестов; какие новые; был ли красный прогон до реализации -->
-- [ ] Мутация или ручная проверка границы: <!-- что сломали и что покраснело -->
+- [ ] `cd backend && uv run pytest -q` — <!-- the test count; which ones are new; was there a red run before the implementation -->
+- [ ] A mutation or a manual boundary check: <!-- what was broken and what went red -->
 
-## Что не сделано / риски
+## Not done / risks
 
-<!-- Что осталось на следующий PR, что затрагивает другие части (frontend, документация). -->
+<!-- What is left for the next PR, what touches other parts (frontend, documentation). -->
 
-<!-- Правила: AGENTS.md. Один PR — одно изменение; исправление дефекта и новая функция — разными PR. -->
+<!-- Rules: AGENTS.md. One PR — one change; a defect fix and a new feature go in separate PRs. -->

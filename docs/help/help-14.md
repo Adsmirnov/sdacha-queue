@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: teacher
-title: Преподавателю и ассистенту: явка и неявки
+title: For a teacher and an assistant: attendance and no-shows
 ---
 
-# Преподавателю и ассистенту: явка и неявки
+# For a teacher and an assistant: attendance and no-shows
 
-После начала слота принимающий отмечает «пришёл» или «не пришёл» [§5.1]. Ошибочную отметку исправляет преподаватель [§5.2]. Студента с двумя и более неявками записывает преподаватель [§3.5]; снять ограничение — обнулить счётчик неявок [§5.4].
+After the slot starts the host marks "attended" or "no-show" [§5.1]. A mistaken mark is corrected by a teacher [§5.2]. A student with two or more no-shows is booked by a teacher [§3.5]; lifting the restriction means resetting the no-show counter [§5.4].

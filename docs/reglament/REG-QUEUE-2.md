@@ -4,69 +4,69 @@ version: 2
 status: active
 effective_from: 2026-11-01T00:00:00Z
 topic: queue
-title: Регламент записи на сдачу заданий курса
+title: Reglament for booking submission slots
 ---
 
-# Регламент записи на сдачу заданий курса (редакция 2)
+# Reglament for booking submission slots (edition 2)
 
-## §1. Общие положения
+## §1. General provisions
 
-1.1. Регламент определяет порядок записи студентов на сдачу заданий курса (домашних заданий и лабораторных работ), отмены записи и отметки явки.
+1.1. This reglament defines the procedure for students booking slots to submit course assignments (homework and lab work), cancelling bookings and marking attendance.
 
-1.2. Время в регламенте — московское. Система хранит моменты времени в UTC и сравнивает их без округления.
+1.2. Time in the reglament is Moscow time. The system stores moments in UTC and compares them without rounding.
 
-## §2. Окна приёма
+## §2. Windows
 
-2.1. Окно приёма открывает преподаватель. Он указывает дату, время начала и окончания, длину слота и принимающего.
+2.1. A window is opened by a teacher. The teacher sets the date, the start and end time, the slot length and the host.
 
-2.2. Окно делится на слоты равной длины без перерывов. Длина окна должна быть кратна длине слота. Длина слота по умолчанию — 15 минут.
+2.2. A window is split into slots of equal length with no gaps. The window length must be a multiple of the slot length. The default slot length is 15 minutes.
 
-2.3. Принимающим может быть преподаватель или ассистент курса.
+2.3. The host may be a teacher or a course assistant.
 
-2.4. Запись на окно открывается сразу после его публикации.
+2.4. Booking a window opens immediately after it is published.
 
-2.5. Преподаватель может отменить окно. Все активные записи в нём отменяются с причиной «окно отменено». Такая отмена не считается неявкой.
+2.5. A teacher may cancel a window. All active bookings in it are cancelled with the reason "window cancelled". Such a cancellation does not count as a no-show.
 
-## §3. Запись
+## §3. Booking
 
-3.1. Студент записывается на свободный слот и указывает задание курса, которое будет сдавать.
+3.1. A student books a free slot and names the course assignment they are going to submit.
 
-3.2. На одно задание у студента может быть не более одной активной записи. После отмены записи или после прошедшего слота студент может записаться на это задание снова.
+3.2. A student may have at most one active booking per assignment. After the booking is cancelled or after the slot has passed, the student may book that assignment again.
 
-3.3. На один слот записывается не более одного студента.
+3.3. At most one student books a slot.
 
-3.4. Самостоятельная запись возможна, если до начала слота осталось не менее 2 часов (ровно за 2 часа — можно).
+3.4. Self-booking is possible if at least 2 hours remain before the slot starts (exactly 2 hours before is allowed).
 
-3.5. Студент, у которого в курсе две или более неявки, не может записываться самостоятельно. Его записывает преподаватель.
+3.5. A student with two or more no-shows in the course cannot book by themselves. A teacher books them.
 
-## §4. Отмена записи
+## §4. Cancelling a booking
 
-4.1. Студент может отменить свою активную запись, если до начала слота осталось не менее 2 часов (ровно за 2 часа — можно).
+4.1. A student may cancel their own active booking if at least 2 hours remain before the slot starts (exactly 2 hours before is allowed).
 
-4.2. Если до начала слота осталось меньше 2 часов, самостоятельная отмена недоступна. Студент обращается к принимающему или преподавателю.
+4.2. If less than 2 hours remain before the slot starts, self-cancellation is not available. The student contacts the host or the teacher.
 
-4.3. Принимающий своего окна и преподаватель могут отменить любую запись в любой момент, указав причину. Такая отмена не считается неявкой.
+4.3. The host of the window and a teacher may cancel any booking at any time, stating a reason. Such a cancellation does not count as a no-show.
 
-## §5. Явка
+## §5. Attendance
 
-5.1. После начала слота принимающий отмечает явку: «пришёл» или «не пришёл».
+5.1. After the slot starts, the host marks attendance: "attended" or "no-show".
 
-5.2. Исправить отметку явки может преподаватель.
+5.2. Only a teacher can correct an attendance mark.
 
-5.3. Отметка «не пришёл» учитывается в счётчике неявок студента (п. 3.5). Отменённые записи в счётчик не входят.
+5.3. A "no-show" mark counts towards the student's no-show counter (clause 3.5). Cancelled bookings do not count.
 
-5.4. Преподаватель может снять ограничение п. 3.5, обнулив счётчик неявок студента.
+5.4. A teacher may lift the restriction of clause 3.5 by resetting the student's no-show counter to zero.
 
-## §6. Видимость записей
+## §6. Visibility of bookings
 
-6.1. Студент видит свои записи и занятость слотов (свободен или занят), но не видит, кто записан на чужой слот.
+6.1. A student sees their own bookings and slot occupancy (free or taken) but does not see who is booked for someone else's slot.
 
-6.2. Ассистент видит записи в окнах, где он принимающий.
+6.2. An assistant sees bookings in the windows where they are the host.
 
-6.3. Преподаватель видит все окна и записи курса.
+6.3. A teacher sees all windows and bookings of the course.
 
-## §7. Что регламент не регулирует
+## §7. What the reglament does not cover
 
-7.1. Перенос записи выполняется как отмена (§4) и новая запись (§3).
+7.1. Moving a booking is done as a cancellation (§4) and a new booking (§3).
 
-7.2. Оценки, сроки сдачи заданий и продление сроков регламент не регулирует. По этим вопросам студент обращается к преподавателю.
+7.2. The reglament does not cover grades, assignment deadlines or deadline extensions. Students ask the teacher about those.

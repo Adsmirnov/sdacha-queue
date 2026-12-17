@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Действующая редакция регламента — в одном месте.
+"""The reglament edition in force — in one place.
 
-Правило «редакцию выбирают по метаданным каталога (status: active, effective_from),
-а не по наибольшему номеру» должно жить в одном файле: пять копий поиска разъедутся.
-Только стандартная библиотека.
+The rule «the edition is chosen by the catalogue metadata (status: active, effective_from),
+not by the highest number» must live in one file: five copies of the lookup would drift.
+Standard library only.
 
-    python3 tools/reglament.py     # печатает, какая редакция действует
+    python3 tools/reglament.py     # prints which edition is in force
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ POINT = re.compile(r"^(\d+\.\d+)\.\s", re.M)
 def active_path() -> Path:
     active = [f for f in sorted(REG_DIR.glob("REG-*.md")) if ACTIVE.search(f.read_text(encoding="utf-8"))]
     if len(active) != 1:
-        raise SystemExit(f"ОШИБКА: действующих редакций {len(active)}, ожидается ровно одна")
+        raise SystemExit(f"ERROR: {len(active)} editions in force, exactly one expected")
     return active[0]
 
 
@@ -39,5 +39,5 @@ def points(text: str) -> set[str]:
 
 if __name__ == "__main__":
     name, body = active_text()
-    print(f"{name}: пунктов {len(points(body))}")
+    print(f"{name}: clauses {len(points(body))}")
     sys.exit(0)

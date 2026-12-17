@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Не могу записаться: «слишком много неявок»
+title: I cannot book: "too many no-shows"
 ---
 
-# Не могу записаться: «слишком много неявок»
+# I cannot book: "too many no-shows"
 
-Это ограничение за две и более неявки: самостоятельная запись закрыта, записать вас может преподаватель [§3.5]. Снять ограничение может только преподаватель, обнулив счётчик неявок [§5.4].
+This is the restriction for two or more no-shows: self-booking is closed, a teacher can book you [§3.5]. Only a teacher can lift the restriction by resetting the no-show counter [§5.4].

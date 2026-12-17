@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Один прогон MCP-сервера без MCP-клиента.
+"""A single run of the MCP server without an MCP client.
 
     python3 tools/mcp/selftest.py
 
-Запускает server.py отдельным процессом и проходит тот же путь, что клиент:
+Starts server.py as a separate process and walks the same path as a client:
 initialize → resources/list → resources/read → tools/list → tools/call.
-Печатает короткий отчёт и возвращает 1, если сервер ответил не так, как ожидается.
+Prints a short report and returns 1 if the server answered otherwise than expected.
 """
 from __future__ import annotations
 
@@ -45,37 +45,37 @@ def main() -> int:
     read = call(proc, {"jsonrpc": "2.0", "id": 3, "method": "resources/read",
                        "params": {"uri": uri}})
     text = read["result"]["contents"][0]["text"]
-    print(f"resources/read {uri}: {len(text)} символов")
+    print(f"resources/read {uri}: {len(text)} chars")
     bad += 0 if len(text) > 1000 else 1
 
     tools = call(proc, {"jsonrpc": "2.0", "id": 4, "method": "tools/list"})["result"]["tools"]
     print(f"tools/list: {', '.join(t['name'] for t in tools)}")
 
     for i, (name, args) in enumerate([
-        ("search_reglament", {"query": "сколько часов до начала самостоятельной записи"}),
-        ("task_context", {"issue_text": "Право записи — §3.3–3.5, как во флаге Slot.bookable."}),
+        ("search_reglament", {"query": "book at least 2 hours before the slot starts"}),
+        ("task_context", {"issue_text": "Booking right — §3.3–3.5, as in the Slot.bookable flag."}),
         ("check_refs", {}),
     ], start=5):
         ans = call(proc, {"jsonrpc": "2.0", "id": i, "method": "tools/call",
                           "params": {"name": name, "arguments": args}})
         if "result" not in ans:
-            print(f"tools/call {name}: ОШИБКА {ans.get('error')}")
+            print(f"tools/call {name}: ERROR {ans.get('error')}")
             bad += 1
             continue
         out = ans["result"]["content"][0]["text"]
         bad += 1 if ans["result"].get("isError") else 0
-        print(f"tools/call {name}: {len(out)} символов")
+        print(f"tools/call {name}: {len(out)} chars")
         print("  " + out.strip().splitlines()[0][:110])
 
     unknown = call(proc, {"jsonrpc": "2.0", "id": 9, "method": "resources/read",
                           "params": {"uri": "reglament://REG-QUEUE-3"}})
-    print(f"resources/read reglament://REG-QUEUE-3: ошибка {unknown['error']['code']} — "
+    print(f"resources/read reglament://REG-QUEUE-3: error {unknown['error']['code']} — "
           f"{unknown['error']['message']}")
     bad += 0 if "error" in unknown else 1
 
     proc.stdin.close()
     proc.wait(timeout=5)
-    print("итог:", "OK" if bad == 0 else f"проблем: {bad}")
+    print("result:", "OK" if bad == 0 else f"problems: {bad}")
     return 1 if bad else 0
 
 

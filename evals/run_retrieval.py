@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
-"""Оценка retrieval бота поддержки на evals/golden.yaml.
+"""Retrieval evaluation of the support bot on evals/golden.yaml.
 
-    uv run --with pyyaml evals/run_retrieval.py              # сводка трёх конфигураций → evals/results/
-    uv run --with pyyaml evals/run_retrieval.py --gate       # регрессионный гейт для CI (конфигурация «c»)
+    uv run --with pyyaml evals/run_retrieval.py              # summary of three configurations -> evals/results/
+    uv run --with pyyaml evals/run_retrieval.py --gate       # regression gate for CI (configuration "c")
 
-Конфигурации (эксперимент «как ломается RAG»):
-  a  без фильтра применимости, чанки = пункты       (архив и черновик участвуют в ранжировании)
-  b  с фильтром, чанки фиксированной длины (окна)   (пункт режется и склеивается с соседями)
-  c  с фильтром, чанки = пункты регламента          (рабочая конфигурация)
+Configurations (the "how RAG breaks" experiment):
+  a  no applicability filter, chunks = clauses     (the archived and draft editions take part in ranking)
+  b  with the filter, fixed-length chunks (windows)  (a clause is cut and glued to its neighbours)
+  c  with the filter, chunks = reglament clauses    (the working configuration)
 
-Метрики (k = 3):
-  recall@k  — доля вопросов answer/escalate, где в top-k есть чанк действующей редакции,
-              покрывающий ожидаемый пункт;
-  MRR       — средняя обратная позиция первого такого чанка (0, если нет);
-  leak@k    — доля вопросов, где в top-k попал чанк архивной или черновой редакции;
-  refuse ok — доля вопросов refuse, на которых поиск отказал;
-  false ref — доля вопросов answer/escalate, на которых поиск ошибочно отказал;
-  behaviour — доля вопросов, где поведение поиска правильное целиком:
-              для answer/escalate — нет отказа и есть попадание в top-k; для refuse — отказ.
-Порог отказа подбирается ТОЛЬКО на dev и для каждой конфигурации отдельно.
-test видели при отладке (первый прогон печатал сводку по всем частям) — честная оценка только holdout:
-он дописан после первого прогона и до любых правок поиска, на нём ничего не подбирается.
+Metrics (k = 3):
+  recall@k  — the share of answer/escalate questions where the top-k holds a chunk of the edition
+              in force covering an expected clause;
+  MRR       — the mean reciprocal rank of the first such chunk (0 if none);
+  leak@k    — the share of questions where a chunk of an archived or draft edition got into top-k;
+  refuse ok — the share of refuse questions on which the search refused;
+  false ref — the share of answer/escalate questions on which the search refused by mistake;
+  behaviour — the share of questions where the search behaviour is right as a whole:
+              for answer/escalate — no refusal and a top-k hit; for refuse — a refusal.
+The refusal threshold is tuned ONLY on dev and separately for each configuration.
+test was seen during debugging (the first run printed the summary for all parts) — the only honest
+evaluation is holdout: it was added after the first run and before any search changes, and nothing
+is tuned on it.
 """
 
 from __future__ import annotations
@@ -38,9 +39,9 @@ from retrieve import Retriever  # noqa: E402
 K = 3
 DATE = "2026-12-01"
 CONFIGS = {
-    "a": dict(mode="points", use_filter=False, label="без фильтра применимости, пункты"),
-    "b": dict(mode="fixed", use_filter=True, label="с фильтром, окна по 45 слов"),
-    "c": dict(mode="points", use_filter=True, label="с фильтром, пункты (рабочая)"),
+    "a": dict(mode="points", use_filter=False, label="no applicability filter, clauses"),
+    "b": dict(mode="fixed", use_filter=True, label="with the filter, 45-word windows"),
+    "c": dict(mode="points", use_filter=True, label="with the filter, clauses (working)"),
 }
 THRESHOLDS = [round(0.1 * i, 1) for i in range(31)]
 GATE_FILE = ROOT / "evals" / "gate.yaml"
@@ -94,11 +95,11 @@ def metrics(rows):
 
 
 def tune(retr, dev):
-    """Порог отказа по dev: максимум behaviour, при равенстве — максимум сбалансированной точности
-    решения «отказать / отвечать» (среднее refuse ok и 1 − false ref), затем меньший порог.
+    """The refusal threshold on dev: maximum behaviour; on a tie - maximum balanced accuracy of the
+    "refuse / answer" decision (the mean of refuse ok and 1 - false ref); then the lower threshold.
 
-    Первая версия при равенстве тянулась к 1.0 «по привычке» и на плато 0.1…0.9 выбрала 0.9 —
-    половина ответимых вопросов holdout получила ложный отказ (evals/results/run2-tiebreak-1.0.md).
+    The first version broke ties towards 1.0 "out of habit" and on the plateau 0.1...0.9 picked 0.9 -
+    half of the answerable holdout questions got a false refusal (evals/results/run2-tiebreak-1.0.md).
     """
 
     def key(t):
@@ -116,18 +117,18 @@ def fmt(m):
 
 
 def detail_line(r):
-    parts = ["отказ"] if r["refused"] else []
-    parts.append(f"ранг {r['rank'] or '—'}")
+    parts = ["refused"] if r["refused"] else []
+    parts.append(f"rank {r['rank'] or '-'}")
     if r["leak"]:
-        parts.append("утечка")
-    parts.append(f"сила {r['strength']}")
+        parts.append("leak")
+    parts.append(f"strength {r['strength']}")
     top = ", ".join(r["top"]) or "—"
     return f"- {r['id']} ({r['expect']}): " + "; ".join(parts) + f"; top-3: {top}"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--gate", action="store_true", help="сравнить конфигурацию c с порогами evals/gate.yaml")
+    ap.add_argument("--gate", action="store_true", help="compare configuration c against the thresholds in evals/gate.yaml")
     a = ap.parse_args()
     golden = load_golden()
     dev = [g for g in golden if g["split"] == "dev"]
@@ -137,8 +138,8 @@ def main() -> int:
     out = ROOT / "evals" / "results"
     out.mkdir(exist_ok=True)
     lines = [
-        f"# Retrieval: golden {len(golden)} вопросов (dev {len(dev)}, test {len(test)}, "
-        f"holdout {len(holdout)}), k={K}, дата {DATE}\n"
+        f"# Retrieval: golden {len(golden)} questions (dev {len(dev)}, test {len(test)}, "
+        f"holdout {len(holdout)}), k={K}, date {DATE}\n"
     ]
     detail = []
     results = {}
@@ -149,9 +150,9 @@ def main() -> int:
             rows = evaluate(retr, items, thr)
             m = metrics(rows)
             results[(key, part)] = m
-            lines.append(f"{key} · {cfg['label']} · порог {thr:.1f} · {part}: {fmt(m)}")
+            lines.append(f"{key} · {cfg['label']} · threshold {thr:.1f} · {part}: {fmt(m)}")
             if part == "all":
-                detail.append(f"\n## Конфигурация {key}: {cfg['label']}, порог {thr:.1f}\n")
+                detail.append(f"\n## Configuration {key}: {cfg['label']}, threshold {thr:.1f}\n")
                 detail.extend(detail_line(r) for r in rows)
     (out / "retrieval.md").write_text("\n".join(lines) + "\n" + "\n".join(detail) + "\n", encoding="utf-8")
     print("\n".join(lines))
@@ -167,9 +168,9 @@ def main() -> int:
             if m[name] > bound:
                 failed.append(f"{name} = {m[name]:.2f} > {bound}")
         if failed:
-            print("\nГЕЙТ НЕ ПРОЙДЕН (конфигурация c, весь набор):\n  " + "\n  ".join(failed))
+            print("\nGATE FAILED (configuration c, the whole set):\n  " + "\n  ".join(failed))
             return 1
-        print("\nгейт пройден")
+        print("\ngate passed")
     return 0
 
 

@@ -27,12 +27,12 @@ The system MUST reject a window whose length is not a multiple of the slot lengt
 - **THEN** the response is `422 WINDOW_NOT_DIVISIBLE`
 
 ### Requirement: Cancelling a window
-The system SHALL, when a teacher cancels a window, cancel all of its active bookings with the reason «окно отменено»; these cancellations MUST NOT count as no-shows (REG-QUEUE-2 §2.5).
+The system SHALL, when a teacher cancels a window, cancel all of its active bookings with the reason "window cancelled"; these cancellations MUST NOT count as no-shows (REG-QUEUE-2 §2.5).
 
 #### Scenario: A window with three bookings
 - **GIVEN** a window with three active bookings
 - **WHEN** the teacher cancels the window
-- **THEN** the window is `cancelled`, the three bookings are `cancelled` with the reason «окно отменено», and the no-show counters are unchanged
+- **THEN** the window is `cancelled`, the three bookings are `cancelled` with the reason "window cancelled", and the no-show counters are unchanged
 
 #### Scenario: Booking a cancelled window
 - **GIVEN** the window is cancelled

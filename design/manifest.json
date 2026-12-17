@@ -1,7 +1,7 @@
 {
   "schemaVersion": "od-design-system-project/v1",
   "id": "sdacha-queue",
-  "name": "Очередь на сдачу",
+  "name": "Sdacha Queue",
   "category": "Productivity & SaaS",
   "description": "Design system for a course hand-in queue: students book 15-minute slots, hosts mark attendance. Paper-and-ink, one accent, state shown by outline, hatch, icon and label, not colour alone.",
   "source": {

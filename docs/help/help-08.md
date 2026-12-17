@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Окно приёма отменили
+title: The window was cancelled
 ---
 
-# Окно приёма отменили
+# The window was cancelled
 
-Преподаватель может отменить окно приёма; все активные записи в нём отменяются с причиной «окно отменено» [§2.5]. Неявкой это не считается [§2.5]. Запишитесь в другое окно по общим правилам [§3.1].
+A teacher may cancel a window; all active bookings in it are cancelled with the reason "window cancelled" [§2.5]. That does not count as a no-show [§2.5]. Book another window under the general rules [§3.1].

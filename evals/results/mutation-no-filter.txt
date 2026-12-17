@@ -1,19 +1,19 @@
-# Retrieval: golden 48 вопросов (dev 19, test 19, holdout 10), k=3, дата 2026-12-01
+# Retrieval: golden 48 questions (dev 19, test 19, holdout 10), k=3, date 2026-12-01
 
-a · без фильтра применимости, пункты · порог 0.8 · dev: recall@3 0.75, MRR 0.57, leak@3 0.16, refuse ok 1.00, false ref 0.25, behaviour 0.68
-a · без фильтра применимости, пункты · порог 0.8 · test: recall@3 0.76, MRR 0.74, leak@3 0.32, refuse ok 0.50, false ref 0.29, behaviour 0.58
-a · без фильтра применимости, пункты · порог 0.8 · holdout: recall@3 0.50, MRR 0.42, leak@3 0.20, refuse ok 0.50, false ref 0.75, behaviour 0.30
-a · без фильтра применимости, пункты · порог 0.8 · all: recall@3 0.71, MRR 0.61, leak@3 0.23, refuse ok 0.71, false ref 0.37, behaviour 0.56
-b · с фильтром, окна по 45 слов · порог 0.4 · dev: recall@3 0.75, MRR 0.66, leak@3 0.16, refuse ok 0.67, false ref 0.06, behaviour 0.68
-b · с фильтром, окна по 45 слов · порог 0.4 · test: recall@3 0.82, MRR 0.75, leak@3 0.26, refuse ok 0.50, false ref 0.06, behaviour 0.79
-b · с фильтром, окна по 45 слов · порог 0.4 · holdout: recall@3 0.62, MRR 0.50, leak@3 0.20, refuse ok 0.50, false ref 0.25, behaviour 0.40
-b · с фильтром, окна по 45 слов · порог 0.4 · all: recall@3 0.76, MRR 0.67, leak@3 0.21, refuse ok 0.57, false ref 0.10, behaviour 0.67
-c · с фильтром, пункты (рабочая) · порог 0.8 · dev: recall@3 0.75, MRR 0.57, leak@3 0.16, refuse ok 1.00, false ref 0.25, behaviour 0.68
-c · с фильтром, пункты (рабочая) · порог 0.8 · test: recall@3 0.76, MRR 0.74, leak@3 0.32, refuse ok 0.50, false ref 0.29, behaviour 0.58
-c · с фильтром, пункты (рабочая) · порог 0.8 · holdout: recall@3 0.50, MRR 0.42, leak@3 0.20, refuse ok 0.50, false ref 0.75, behaviour 0.30
-c · с фильтром, пункты (рабочая) · порог 0.8 · all: recall@3 0.71, MRR 0.61, leak@3 0.23, refuse ok 0.71, false ref 0.37, behaviour 0.56
+a · no applicability filter, clauses · threshold 0.8 · dev: recall@3 0.75, MRR 0.57, leak@3 0.16, refuse ok 1.00, false ref 0.25, behaviour 0.68
+a · no applicability filter, clauses · threshold 0.8 · test: recall@3 0.76, MRR 0.74, leak@3 0.32, refuse ok 0.50, false ref 0.29, behaviour 0.58
+a · no applicability filter, clauses · threshold 0.8 · holdout: recall@3 0.50, MRR 0.42, leak@3 0.20, refuse ok 0.50, false ref 0.75, behaviour 0.30
+a · no applicability filter, clauses · threshold 0.8 · all: recall@3 0.71, MRR 0.61, leak@3 0.23, refuse ok 0.71, false ref 0.37, behaviour 0.56
+b · with the filter, 45-word windows · threshold 0.4 · dev: recall@3 0.75, MRR 0.66, leak@3 0.16, refuse ok 0.67, false ref 0.06, behaviour 0.68
+b · with the filter, 45-word windows · threshold 0.4 · test: recall@3 0.82, MRR 0.75, leak@3 0.26, refuse ok 0.50, false ref 0.06, behaviour 0.79
+b · with the filter, 45-word windows · threshold 0.4 · holdout: recall@3 0.62, MRR 0.50, leak@3 0.20, refuse ok 0.50, false ref 0.25, behaviour 0.40
+b · with the filter, 45-word windows · threshold 0.4 · all: recall@3 0.76, MRR 0.67, leak@3 0.21, refuse ok 0.57, false ref 0.10, behaviour 0.67
+c · with the filter, clauses (working) · threshold 0.8 · dev: recall@3 0.75, MRR 0.57, leak@3 0.16, refuse ok 1.00, false ref 0.25, behaviour 0.68
+c · with the filter, clauses (working) · threshold 0.8 · test: recall@3 0.76, MRR 0.74, leak@3 0.32, refuse ok 0.50, false ref 0.29, behaviour 0.58
+c · with the filter, clauses (working) · threshold 0.8 · holdout: recall@3 0.50, MRR 0.42, leak@3 0.20, refuse ok 0.50, false ref 0.75, behaviour 0.30
+c · with the filter, clauses (working) · threshold 0.8 · all: recall@3 0.71, MRR 0.61, leak@3 0.23, refuse ok 0.71, false ref 0.37, behaviour 0.56
 
-ГЕЙТ НЕ ПРОЙДЕН (конфигурация c, весь набор):
+GATE FAILED (configuration c, the whole set):
   MRR = 0.61 < 0.62
   refuse ok = 0.71 < 0.95
   leak@3 = 0.23 > 0.0

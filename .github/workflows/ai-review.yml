@@ -1,7 +1,7 @@
 name: ai-review
 
-# Сначала детерминированные проверки (без модели), потом AI-черновик ревью.
-# AI-шаг не блокирует слияние: он пишет один комментарий, решение принимает человек.
+# Deterministic checks first (no model), then an AI draft of the review.
+# An AI step does not block the merge: it writes one comment, a human makes the decision.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: ai-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true   # новый push отменяет ревью устаревшей ревизии
+  cancel-in-progress: true   # a new push cancels the review of a stale revision
 
 jobs:
   checks:
@@ -22,14 +22,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Трассировка регламент → спеки → контракт
+      - name: Trace reglament → specs → contract
         id: refs
         continue-on-error: true
         run: |
           set -o pipefail
           { echo '### check_refs'; echo '```'; python3 tools/check_refs.py 2>&1; echo '```'; } | tee refs.md
 
-      - name: Ломающие изменения контракта (oasdiff)
+      - name: Breaking contract changes (oasdiff)
         run: |
           git show "origin/${{ github.base_ref }}:api/openapi.yaml" > base-openapi.yaml
           docker pull -q tufin/oasdiff >/dev/null
@@ -37,14 +37,14 @@ jobs:
             --fail-on ERR > breaking.txt 2>&1 || true
           cat breaking.txt
 
-      - name: Порядок «спецификация → контракт → код», версия контракта, сгенерированное
+      - name: Order «spec → contract → code», contract version, generated code
         id: pr
         continue-on-error: true
         run: |
           python3 tools/ai/pr_checks.py --base "origin/${{ github.base_ref }}" --head HEAD \
             --breaking breaking.txt --out pr_checks.md
 
-      - name: Отчёт в summary
+      - name: Report to the summary
         if: always()
         run: cat pr_checks.md refs.md >> "$GITHUB_STEP_SUMMARY" || true
 
@@ -57,10 +57,10 @@ jobs:
             refs.md
             breaking.txt
 
-      - name: Красные детерминированные проверки роняют job
+      - name: Red deterministic checks fail the job
         if: steps.pr.outcome == 'failure' || steps.refs.outcome == 'failure'
         run: |
-          echo "::error::Детерминированные проверки PR не прошли — см. summary"
+          echo "::error::Deterministic PR checks failed — see the summary"
           exit 1
 
   ai-review:
@@ -76,23 +76,23 @@ jobs:
         with:
           name: deterministic-checks
 
-      - name: Контекст — только то, что нужно ревью
+      - name: Context — only what the review needs
         run: |
           cat pr_checks.md refs.md > checks.md
           python3 tools/ai/context.py review --base "origin/${{ github.base_ref }}" --head HEAD \
             --checks checks.md > context.md
           wc -c context.md
 
-      - name: Бесплатная локальная модель, если ключа нет и включена AI_LOCAL=1
+      - name: A free local model when there is no key and AI_LOCAL=1 is set
         if: vars.AI_LOCAL == '1'
         env:
           HAS_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
           AI_LOCAL_MODEL: ${{ vars.AI_LOCAL_MODEL }}
         run: |
-          if [ "$HAS_KEY" = "true" ]; then echo "ключ задан — локальная модель не нужна"; exit 0; fi
+          if [ "$HAS_KEY" = "true" ]; then echo "a key is set — the local model is not needed"; exit 0; fi
           sh tools/ai/local_model.sh >> "$GITHUB_ENV"
 
-      - name: AI-шаг (любой OpenAI-совместимый провайдер из секретов)
+      - name: AI step (any OpenAI-compatible provider from the secrets)
         if: env.OPENAI_BASE_URL == ''
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -103,7 +103,7 @@ jobs:
             --out review.md --artifacts .ai/review
           cat review.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: AI-шаг (локальная модель в раннере)
+      - name: AI step (a local model in the runner)
         if: env.OPENAI_BASE_URL != ''
         run: |
           python3 tools/ai/llm_step.py --task review --context context.md \
@@ -119,11 +119,11 @@ jobs:
             review.md
             .ai/review/
 
-      - name: Один комментарий в PR (обновляется, а не плодится)
+      - name: One comment on the PR (edited, not piled up)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           { cat checks.md; echo; cat review.md; echo; \
-            echo "<sub>Ревизия ${{ github.event.pull_request.head.sha }}. Вход и ответ модели — в артефакте ai-review-call.</sub>"; } > comment.md
+            echo "<sub>Revision ${{ github.event.pull_request.head.sha }}. The model input and answer are in the ai-review-call artifact.</sub>"; } > comment.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md \
             --edit-last --create-if-none

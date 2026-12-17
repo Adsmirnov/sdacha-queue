@@ -1,6 +1,6 @@
-"""Сценарии openspec/specs/booking/spec.md — по одному тесту на сценарий.
+"""Scenarios of openspec/specs/booking/spec.md — one test per scenario.
 
-Время в сценариях спецификации: серверное 12:00:00Z, слот 14:00:00Z и т. п.
+The times in the spec scenarios: server time 12:00:00Z, slot 14:00:00Z, and so on.
 """
 
 from conftest import ANNA, ASSIST, ASSIST2, BORIS, TEACHER
@@ -80,7 +80,7 @@ def test_booking__no_shows__second_no_show_closes(api):
 def test_booking__no_shows__teacher_books(api):
     _two_no_shows(api)
     w = api.window("2026-12-03T15:00:00Z", "2026-12-03T16:00:00Z")
-    api.at("2026-12-03T12:00:00Z")  # свободный слот через 3 часа, как в сценарии
+    api.at("2026-12-03T12:00:00Z")  # a free slot in 3 hours, as in the scenario
     assert api.book(TEACHER, w["slots"][0]["id"], "hw-3", student=ANNA).status_code == 201
 
 
@@ -113,24 +113,24 @@ def test_booking__staff_cancel__no_reason(api):
 def test_booking__staff_cancel__foreign_window(api):
     thu = api.window(*THU, host=ASSIST)
     b = api.book(ANNA, thu["slots"][0]["id"]).json()
-    r = api.cancel(ASSIST2, b["id"], "не моё окно")
+    r = api.cancel(ASSIST2, b["id"], "not my window")
     assert r.status_code == 403 and r.json()["code"] == "FORBIDDEN"
 
 
 def test_booking__staff_cancel__repeated(api):
     thu = api.window(*THU, host=ASSIST)
     b = api.book(ANNA, thu["slots"][0]["id"]).json()
-    assert api.cancel(ASSIST, b["id"], "студент заболел").status_code == 200
-    for user, reason in ((ANNA, None), (ASSIST, "ещё раз")):
+    assert api.cancel(ASSIST, b["id"], "the student is ill").status_code == 200
+    for user, reason in ((ANNA, None), (ASSIST, "once more")):
         r = api.cancel(user, b["id"], reason)
         assert r.status_code == 409 and r.json()["code"] == "BOOKING_NOT_ACTIVE"
-    assert api.call("GET", "/api/bookings/my", ANNA).json()[0]["cancelReason"] == "студент заболел"
+    assert api.call("GET", "/api/bookings/my", ANNA).json()[0]["cancelReason"] == "the student is ill"
 
 
 def test_booking__staff_cancel__any_time_not_no_show(api):
-    """§4.3: принимающий отменяет и после порога; неявкой это не считается."""
+    """§4.3: the host cancels even past the threshold; that does not count as a no-show."""
     thu = api.window(*THU, host=ASSIST)
     b = api.book(ANNA, thu["slots"][0]["id"]).json()
     api.at("2026-12-03T13:59:00Z")
-    assert api.cancel(ASSIST, b["id"], "перенос").status_code == 200
+    assert api.cancel(ASSIST, b["id"], "rescheduled").status_code == 200
     assert api.no_shows(ANNA) == 0

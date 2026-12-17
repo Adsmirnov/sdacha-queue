@@ -1,4 +1,4 @@
-"""SQLite-хранилище. Моменты времени — строки UTC ``YYYY-MM-DDTHH:MM:SS.ffffffZ``."""
+"""SQLite storage. Moments in time are UTC strings ``YYYY-MM-DDTHH:MM:SS.ffffffZ``."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     attendance TEXT CHECK (attendance IN ('attended', 'no_show')),
     no_show_forgiven INTEGER NOT NULL DEFAULT 0
 );
--- §3.3: на слоте не более одной активной записи. Это последняя линия защиты от гонки.
+-- §3.3: at most one active booking per slot. This is the last line of defence against a race.
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_booking_per_slot
     ON bookings(slot_id) WHERE status = 'active';
 """
@@ -82,7 +82,7 @@ class Store:
 
     @contextmanager
     def write(self) -> Iterator[sqlite3.Connection]:
-        """Транзакция записи. ``BEGIN IMMEDIATE`` сериализует конкурентные записи (§3.3)."""
+        """A write transaction. ``BEGIN IMMEDIATE`` serialises concurrent writes (§3.3)."""
         conn = self.connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
@@ -100,34 +100,34 @@ class Store:
 
 
 USERS = [
-    ("u-te-1", "Егор Куликов", "teacher"),
-    ("u-as-1", "Мария Орлова", "assistant"),
-    ("u-as-2", "Илья Петров", "assistant"),
-    ("u-st-1", "Анна Смирнова", "student"),
-    ("u-st-2", "Борис Ким", "student"),
-    ("u-st-3", "Вера Лебедева", "student"),
-    ("u-st-4", "Глеб Соколов", "student"),
+    ("u-te-1", "Egor Kulikov", "teacher"),
+    ("u-as-1", "Maria Orlova", "assistant"),
+    ("u-as-2", "Ilya Petrov", "assistant"),
+    ("u-st-1", "Anna Smirnova", "student"),
+    ("u-st-2", "Boris Kim", "student"),
+    ("u-st-3", "Vera Lebedeva", "student"),
+    ("u-st-4", "Gleb Sokolov", "student"),
 ]
 
 ASSIGNMENTS = [
-    ("hw-1", "ДЗ-1. Погрешности"),
-    ("hw-2", "ДЗ-2. Нелинейные уравнения"),
-    ("hw-3", "ДЗ-3. Интерполяция"),
-    ("lab-1", "Лабораторная 1"),
-    ("lab-2", "Лабораторная 2"),
+    ("hw-1", "HW-1. Numerical errors"),
+    ("hw-2", "HW-2. Nonlinear equations"),
+    ("hw-3", "HW-3. Interpolation"),
+    ("lab-1", "Lab 1"),
+    ("lab-2", "Lab 2"),
 ]
 
 
 def seed_reference(store: Store) -> None:
-    """Пользователи и задания курса — без окон."""
+    """Course users and assignments — without windows."""
     with store.write() as c:
         c.executemany("INSERT INTO users VALUES (?, ?, ?)", USERS)
         c.executemany("INSERT INTO assignments VALUES (?, ?)", ASSIGNMENTS)
 
 
 def seed_demo(store: Store, now: datetime) -> None:
-    """Демо-данные: два окна на завтра (Москва), несколько записей, одна неявка в прошлом."""
-    from app import service  # локальный импорт: service зависит от db
+    """Demo data: two windows for tomorrow (Moscow), a few bookings, one no-show in the past."""
+    from app import service  # local import: service depends on db
 
     seed_reference(store)
     tomorrow = (now.astimezone(MOSCOW) + timedelta(days=1)).date()
@@ -141,15 +141,15 @@ def seed_demo(store: Store, now: datetime) -> None:
     svc.create_booking("u-st-2", w1["slots"][0]["id"], "hw-3", None)
     svc.create_booking("u-st-3", w1["slots"][1]["id"], "lab-2", None)
     svc.create_booking("u-st-2", w2["slots"][2]["id"], "lab-1", None)
-    # Прошлое окно с одной неявкой у u-st-4: виден счётчик неявок.
+    # A past window with one no-show for u-st-4: the no-show counter is visible.
     yesterday = (now.astimezone(MOSCOW) - timedelta(days=1)).date()
     past = svc.create_window("u-te-1", msk(15, day=yesterday), msk(16, day=yesterday), 15, "u-as-1")
-    # На начавшийся слот не записывает никто (D-21): записать «вчера утром», отметить сейчас.
+    # Nobody books a slot that has started (D-21): book from "yesterday morning", mark now.
     before = service.Service(store, msk(9, day=yesterday))
     b = before.create_booking("u-te-1", past["slots"][0]["id"], "hw-1", "u-st-4")
     svc.set_attendance("u-as-1", b["id"], "no_show")
-    # Окно «сегодня» 13:00–14:00 у преподавателя с записями, сделанными утром: список на день
-    # (и e2e) показывает начавшиеся слоты с записями — после D-21 их нельзя создать задним числом.
+    # The teacher's "today" window 13:00–14:00 with bookings made in the morning: the day
+    # schedule (and e2e) shows started slots with bookings — after D-21 they cannot be made backdated.
     today = now.astimezone(MOSCOW).date()
     tw = svc.create_window("u-te-1", msk(13, day=today), msk(14, day=today), 15, "u-te-1")
     morning = service.Service(store, msk(9, day=today))

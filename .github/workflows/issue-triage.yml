@@ -1,7 +1,7 @@
 name: issue-triage
 
-# Новая или изменённая issue: метки и проверка обязательных разделов делает скрипт,
-# модель только предлагает уточняющие вопросы. Берёт задачу в работу человек.
+# A new or edited issue: the script sets labels and checks the mandatory sections;
+# the model only proposes clarifying questions. A human takes the task into work.
 on:
   issues:
     types: [opened, edited]
@@ -17,15 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Issue в файл
+      - name: Issue to a file
         env:
           ISSUE: ${{ toJSON(github.event.issue) }}
         run: printf '%s' "$ISSUE" > issue.json
 
-      - name: Детерминированный триаж
+      - name: Deterministic triage
         run: python3 tools/ai/triage_check.py issue.json --out triage.json
 
-      - name: Метки
+      - name: Labels
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -34,7 +34,7 @@ jobs:
             gh issue edit "${{ github.event.issue.number }}" --add-label "$l"
           done
 
-      - name: AI-черновик уточняющих вопросов
+      - name: AI draft of clarifying questions
         if: github.event.action == 'opened'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -46,20 +46,20 @@ jobs:
           python3 tools/ai/llm_step.py --task triage --context context.md \
             --out questions.md --artifacts .ai/triage
 
-      - name: Комментарий
+      - name: Comment
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY' > comment.md
           import json, pathlib
           t = json.load(open("triage.json"))
-          print("### Триаж")
+          print("### Triage")
           print()
-          print("Метки: " + (", ".join(f"`{x}`" for x in t["add_labels"]) or "—"))
+          print("Labels: " + (", ".join(f"`{x}`" for x in t["add_labels"]) or "—"))
           for n in t["notes"]:
-              print(("- ℹ️ " if n.startswith("Предлагаемые") else "- ❌ ") + n)
+              print(("- ℹ️ " if n.startswith("Proposed clauses") else "- ❌ ") + n)
           if not t["notes"]:
-              print("- ✅ Обязательные разделы на месте.")
+              print("- ✅ The mandatory sections are in place.")
           q = pathlib.Path("questions.md")
           if q.exists():
               print()

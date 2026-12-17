@@ -1,13 +1,13 @@
-"""Корпус для поддержки: регламент и справка, разбиение на чанки, фильтр применимости.
+"""Support corpus: the reglament and the help pages, chunking, applicability filter.
 
-Только стандартная библиотека. Метаданные редакции регламента берутся из front matter файла
-(id, version, status, effective_from); у справки — тот же формат, status=active.
+Standard library only. Reglament edition metadata comes from the file's front matter
+(id, version, status, effective_from); the help pages use the same format, status=active.
 
-Режимы разбиения:
-  points — один чанк на пункт регламента «N.M.» (с заголовком раздела) и одна статья справки целиком;
-  fixed  — окна по WINDOW слов подряд по всему тексту документа, без учёта пунктов.
-Каждый чанк знает, какие пункты регламента он покрывает (`points`): для пункта — он сам,
-для окна — все пункты, слова которых попали в окно, для справки — пункты, на которые она ссылается.
+Chunking modes:
+  points — one chunk per reglament clause «N.M.» (with its section heading) and one whole help article;
+  fixed  — windows of WINDOW consecutive words over the whole document text, clauses ignored.
+Every chunk knows which reglament clauses it covers (`points`): for a clause — itself,
+for a window — all clauses whose words fell into the window, for a help page — the clauses it cites.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class Chunk:
     effective_from: str | None
     version: str | None
     text: str
-    points: set[str] = field(default_factory=set)  # пункты действующей редакции, которые покрывает чанк
+    points: set[str] = field(default_factory=set)  # clauses of the current edition the chunk covers
 
     @property
     def meta(self) -> str:
@@ -60,7 +60,7 @@ REF = re.compile(r"§(\d+\.\d+)")
 
 
 def _reg_lines(body: str):
-    """(номер пункта или None, текст строки, заголовок раздела) для строк регламента."""
+    """(clause number or None, line text, section heading) for the reglament lines."""
     section = ""
     for raw in body.splitlines():
         line = raw.strip()
@@ -111,5 +111,5 @@ def build(mode: str = "points") -> list[Chunk]:
 
 
 def applicable(chunk: Chunk, date: str) -> bool:
-    """Фильтр применимости — ДО ранжирования: только действующие и уже вступившие в силу."""
+    """Applicability filter — BEFORE ranking: only editions in force and already effective."""
     return chunk.status == "active" and chunk.effective_from is not None and chunk.effective_from <= date

@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Как записаться на сдачу
+title: How to book a submission slot
 ---
 
-# Как записаться на сдачу
+# How to book a submission slot
 
-Откройте список окон приёма, выберите свободный слот и укажите задание, которое будете сдавать [§3.1]. Запись на окно открывается сразу после того, как преподаватель его опубликовал [§2.4]. На один слот записывается только один студент: занятый слот выбрать нельзя [§3.3].
+Open the list of windows, pick a free slot and name the assignment you are going to submit [§3.1]. Booking a window opens immediately after the teacher has published it [§2.4]. Only one student books a slot: a taken slot cannot be selected [§3.3].

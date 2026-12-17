@@ -45,7 +45,7 @@ paths:
                 $ref: '#/components/schemas/User'
               example:
                 id: u-st-1
-                name: Анна Смирнова
+                name: Anna Smirnova
                 role: student
                 noShowCount: 0
         '401':
@@ -83,9 +83,9 @@ paths:
                   $ref: '#/components/schemas/Assignment'
               example:
                 - id: hw-3
-                  title: ДЗ-3. Интерполяция
+                  title: HW-3. Interpolation
                 - id: lab-2
-                  title: Лабораторная 2
+                  title: Lab 2
         '401':
           $ref: '#/components/responses/UnknownUser'
   /api/windows:
@@ -94,7 +94,7 @@ paths:
       operationId: listWindows
       summary: Windows for a period
       description: |
-        Windows with slots and occupancy. A student sees only «свободен / занят» and their
+        Windows with slots and occupancy. A student sees only «free / taken» and their
         own bookings, not other students' names (REG-QUEUE-2 §6.1).
       parameters:
         - name: from
@@ -164,8 +164,8 @@ paths:
       operationId: cancelWindow
       summary: Cancel a window
       description: |
-        Teacher only. The window's active bookings are cancelled with the reason «окно
-        отменено» and do not count as no-shows (REG-QUEUE-2 §2.5).
+        Teacher only. The window's active bookings are cancelled with the reason «window
+        cancelled» and do not count as no-shows (REG-QUEUE-2 §2.5).
       parameters:
         - $ref: '#/components/parameters/WindowId'
       requestBody:
@@ -175,7 +175,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CancelRequest'
             example:
-              reason: Преподаватель болен
+              reason: The lecturer is ill
       responses:
         '200':
           description: Window cancelled
@@ -243,7 +243,7 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 code: NO_SHOW_LIMIT
-                message: У вас две неявки. Записаться можно только через преподавателя.
+                message: You have two no-shows. Only a teacher can book you now.
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -258,7 +258,7 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 code: SLOT_TAKEN
-                message: Слот уже занят. Выберите другой.
+                message: The slot is already taken. Choose another one.
         '422':
           $ref: '#/components/responses/ValidationError'
   /api/bookings/my:
@@ -323,7 +323,7 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 code: TOO_LATE
-                message: До начала меньше 2 часов. Обратитесь к принимающему или преподавателю.
+                message: Less than 2 hours before the start. Contact the host or the teacher.
         '422':
           $ref: '#/components/responses/ValidationError'
   /api/bookings/{bookingId}/attendance:
@@ -367,7 +367,7 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 code: SLOT_NOT_STARTED
-                message: Слот ещё не начался.
+                message: The slot has not started yet.
         '422':
           $ref: '#/components/responses/ValidationError'
   /api/schedule/day:
@@ -467,7 +467,7 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             code: UNKNOWN_USER
-            message: Выберите пользователя.
+            message: Choose a user.
     Forbidden:
       description: '`FORBIDDEN` — the role does not allow the operation'
       content:
@@ -476,7 +476,7 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             code: FORBIDDEN
-            message: Недостаточно прав.
+            message: Not enough permissions.
     NotFound:
       description: '`NOT_FOUND` — window, slot, booking, assignment or user is not found'
       content:
@@ -485,7 +485,7 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             code: NOT_FOUND
-            message: Не найдено.
+            message: Not found.
     ValidationError:
       description: |
         `VALIDATION_ERROR` — invalid fields; `WINDOW_NOT_DIVISIBLE` — the window length is not
@@ -496,7 +496,7 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             code: WINDOW_NOT_DIVISIBLE
-            message: Длина окна должна быть кратна длине слота.
+            message: The window length must be a multiple of the slot length.
     InternalError:
       description: '`INTERNAL` — internal error'
       content:

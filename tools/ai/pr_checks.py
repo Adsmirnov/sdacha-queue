@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Детерминированные проверки PR — до любого AI-шага, без модели.
+"""Deterministic PR checks — before any AI step, with no model.
 
-1. Изменён api/openapi.yaml → в том же PR должен быть openspec/changes/<id>/
-   (или архив openspec/changes/archive/…). Порядок «спецификация → контракт → код», AGENTS.md.
-2. Версия контракта (info.version) поднята, если контракт изменён.
-3. Сгенерированный код не правится без изменения контракта.
-4. Отчёт oasdiff о ломающих изменениях (готовый файл передаётся через --breaking).
+1. api/openapi.yaml changed → the same PR must have openspec/changes/<id>/
+   (or the archive openspec/changes/archive/…). The order «spec → contract → code», AGENTS.md.
+2. The contract version (info.version) is bumped if the contract changed.
+3. Generated code is not edited without a contract change.
+4. An oasdiff report on breaking changes (a ready file is passed via --breaking).
 
-Пишет Markdown-отчёт в --out и возвращает 1, если есть ошибки (warnings не роняют).
+Writes a Markdown report to --out and returns 1 if there are errors (warnings do not fail).
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--head", default="HEAD")
-    ap.add_argument("--breaking", help="вывод oasdiff breaking (текст)")
+    ap.add_argument("--breaking", help="oasdiff breaking output (text)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -45,36 +45,36 @@ def main() -> int:
     errors, warnings, ok = [], [], []
 
     if contract and not spec_change:
-        errors.append("Изменён `api/openapi.yaml`, но в PR нет `openspec/changes/<id>/`. "
-                      "Порядок AGENTS.md: сначала изменение спецификации, потом контракт.")
+        errors.append("`api/openapi.yaml` changed, but the PR has no `openspec/changes/<id>/`. "
+                      "The AGENTS.md order: a spec change first, then the contract.")
     elif contract:
-        ok.append("Контракт изменён вместе с изменением OpenSpec.")
+        ok.append("The contract changed together with an OpenSpec change.")
     if contract:
         old, new = version_at(a.base), version_at(a.head)
         if old == new:
-            errors.append(f"Контракт изменён, а `info.version` осталась `{new}`.")
+            errors.append(f"The contract changed while `info.version` is still `{new}`.")
         else:
-            ok.append(f"Версия контракта: `{old}` → `{new}`.")
+            ok.append(f"Contract version: `{old}` → `{new}`.")
     if generated and not contract:
-        errors.append("Изменён сгенерированный код без изменения контракта: " + ", ".join(f"`{g}`" for g in generated)
-                      + ". Сгенерированное руками не правят (AGENTS.md).")
+        errors.append("Generated code changed without a contract change: " + ", ".join(f"`{g}`" for g in generated)
+                      + ". Generated files are never edited by hand (AGENTS.md).")
 
     breaking = ""
     if a.breaking and Path(a.breaking).exists():
         breaking = Path(a.breaking).read_text(encoding="utf-8").strip()
     if contract:
         if breaking and "error" in breaking.lower():
-            warnings.append("oasdiff нашёл ломающие изменения контракта — нужен раздел «Изменения API» "
-                            "в описании PR и перегенерация клиентов.")
+            warnings.append("oasdiff found breaking contract changes — the PR description needs "
+                            "an «API changes» section and the clients need regenerating.")
         elif breaking or a.breaking:
-            ok.append("oasdiff: ломающих изменений нет.")
+            ok.append("oasdiff: no breaking changes.")
 
-    lines = ["### Детерминированные проверки PR", "",
-             f"Изменено файлов: {len(files)}; контракт: {'да' if contract else 'нет'}; "
-             f"изменение OpenSpec: {'да' if spec_change else 'нет'}.", ""]
+    lines = ["### Deterministic PR checks", "",
+             f"Files changed: {len(files)}; contract: {'yes' if contract else 'no'}; "
+             f"OpenSpec change: {'yes' if spec_change else 'no'}.", ""]
     lines += [f"- ❌ {e}" for e in errors] + [f"- ⚠️ {w}" for w in warnings] + [f"- ✅ {o}" for o in ok]
     if not (errors or warnings or ok):
-        lines.append("- ✅ Контракт и сгенерированный код не затронуты.")
+        lines.append("- ✅ The contract and generated code are untouched.")
     if breaking and contract:
         lines += ["", "<details><summary>oasdiff breaking</summary>", "", "```", breaking[:6000], "```", "</details>"]
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")

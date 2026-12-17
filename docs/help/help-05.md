@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Как перенести запись на другое время
+title: How to move a booking to another time
 ---
 
-# Как перенести запись на другое время
+# How to move a booking to another time
 
-Отдельной операции переноса нет: перенос — это отмена записи [§4.1] и новая запись на другой слот [§3.1] по общим правилам [§7.1]. Поэтому перенести запись можно, только пока отмена ещё доступна — не менее чем за 2 часа до начала [§4.1].
+There is no separate reschedule operation: moving a booking means cancelling it [§4.1] and booking another slot [§3.1] under the general rules [§7.1]. So you can move a booking only while cancellation is still available — at least 2 hours before the start [§4.1].

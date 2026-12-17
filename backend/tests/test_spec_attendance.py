@@ -1,4 +1,4 @@
-"""Сценарии openspec/specs/attendance/spec.md — по одному тесту на сценарий."""
+"""Scenarios of openspec/specs/attendance/spec.md — one test per scenario."""
 
 from conftest import ANNA, ASSIST, TEACHER
 
@@ -52,7 +52,7 @@ def test_attendance__correction__teacher_can(api):
 
 def test_attendance__cancelled__not_counted(api):
     b = _booking(api)
-    api.cancel(ASSIST, b["id"], "перенос")
+    api.cancel(ASSIST, b["id"], "rescheduled")
     api.at("2026-12-03T14:05:00Z")
     r = api.attend(ASSIST, b["id"], "no_show")
     assert r.status_code == 409 and r.json()["code"] == "BOOKING_NOT_ACTIVE"

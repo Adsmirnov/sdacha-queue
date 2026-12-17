@@ -12,12 +12,12 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // Ручные типы API запрещены: типы берём только из сгенерированного schema.d.ts (AGENTS.md).
+      // Hand-written API types are forbidden: types come from the generated schema.d.ts only (AGENTS.md).
       "no-restricted-syntax": [
         "error",
         {
           selector: "TSInterfaceDeclaration[id.name=/^(Slot|Booking|Window|User|DayEntry|Assignment|Error)$/]",
-          message: "Типы API — только из src/api/schema.d.ts (npm run gen), не пишите их руками.",
+          message: "API types come from src/api/schema.d.ts (npm run gen) only — do not write them by hand.",
         },
       ],
     },

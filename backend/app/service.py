@@ -1,4 +1,4 @@
-"""Сценарии API поверх хранилища. Норма — в ``app.rules``; здесь — права, порядок проверок и данные."""
+"""API use cases over the storage. The norm is in ``app.rules``; here — permissions, check order and data."""
 
 from __future__ import annotations
 
@@ -11,22 +11,26 @@ from app.clock import Clock, FixedClock
 from app.db import MOSCOW, Store, from_db, to_db
 from app.errors import ApiError, forbidden, not_found, unknown_user, validation
 
-# Ответы на коды из rules.booking_block / rules.cancel_block: (статус, текст). Тексты — design/state-map.md.
+# Answers to codes from rules.booking_block / rules.cancel_block: (status, text).
+# Texts are in design/state-map.md.
 BOOKING_ERRORS = {
-    "FORBIDDEN": (403, "Записывать студентов может только преподаватель."),
-    "NO_SHOW_LIMIT": (403, "У вас две неявки. Записаться можно только через преподавателя."),
-    "WINDOW_CANCELLED": (409, "Окно отменено. Выберите другое окно."),
-    "SLOT_TAKEN": (409, "Слот уже занят. Выберите другой."),
-    "TOO_LATE": (409, "До начала меньше 2 часов или слот уже начался. Выберите другой слот."),
+    "FORBIDDEN": (403, "Only a teacher can book students."),
+    "NO_SHOW_LIMIT": (403, "You have two no-shows. Booking is possible through a teacher only."),
+    "WINDOW_CANCELLED": (409, "The window is cancelled. Choose another window."),
+    "SLOT_TAKEN": (409, "The slot is already taken. Choose another one."),
+    "TOO_LATE": (
+        409,
+        "Less than 2 hours before the start, or the slot has already started. Choose another slot.",
+    ),
 }
 CANCEL_ERRORS = {
-    "FORBIDDEN": (403, "Отменить чужую запись может только принимающий или преподаватель."),
-    "BOOKING_NOT_ACTIVE": (409, "Запись уже отменена."),
+    "FORBIDDEN": (403, "Only the host or a teacher can cancel someone else's booking."),
+    "BOOKING_NOT_ACTIVE": (409, "The booking is already cancelled."),
     "ATTENDANCE_ALREADY_SET": (
         409,
-        "Явка уже отмечена — запись не отменяется. Исправить отметку может преподаватель.",
+        "Attendance is already marked — the booking is not cancelled. A teacher can correct the mark.",
     ),
-    "TOO_LATE": (409, "До начала меньше 2 часов. Обратитесь к принимающему или преподавателю."),
+    "TOO_LATE": (409, "Less than 2 hours before the start. Contact the host or a teacher."),
 }
 
 
@@ -43,7 +47,7 @@ class Service:
     def now(self) -> datetime:
         return self.clock.now()
 
-    # ---- пользователи -------------------------------------------------------------------------
+    # ---- users -------------------------------------------------------------------------------
 
     def _user(self, c: sqlite3.Connection, user_id: str | None) -> sqlite3.Row:
         if not user_id:
@@ -55,8 +59,8 @@ class Service:
 
     @staticmethod
     def _no_show_count(c: sqlite3.Connection, student_id: str) -> int:
-        """§5.3: считаются итоговые отметки «не пришёл» по неотменённым записям;
-        §5.4: после сброса преподавателем прежние неявки не считаются."""
+        """§5.3: final no-show marks on non-cancelled bookings count;
+        §5.4: after a teacher's reset, earlier no-shows do not count."""
         return c.execute(
             "SELECT COUNT(*) FROM bookings WHERE student_id = ? AND status = 'active' "
             "AND attendance = 'no_show' AND no_show_forgiven = 0",
@@ -83,21 +87,21 @@ class Service:
             return [{"id": r["id"], "title": r["title"]} for r in rows]
 
     def reset_no_shows(self, user_id: str | None, student_id: str) -> dict[str, Any]:
-        """§5.4: только преподаватель обнуляет счётчик неявок."""
+        """§5.4: only a teacher resets the no-show counter."""
         with self.store.write() as c:
             me = self._user(c, user_id)
             if me["role"] != "teacher":
-                raise forbidden("Снять ограничение может только преподаватель.")
+                raise forbidden("Only a teacher can lift the restriction.")
             row = c.execute("SELECT * FROM users WHERE id = ?", (student_id,)).fetchone()
             if row is None:
-                raise not_found("пользователь")
+                raise not_found("user")
             c.execute(
                 "UPDATE bookings SET no_show_forgiven = 1 WHERE student_id = ? AND attendance = 'no_show'",
                 (student_id,),
             )
             return self._user_out(c, row)
 
-    # ---- окна ---------------------------------------------------------------------------------
+    # ---- windows -------------------------------------------------------------------------------
 
     def _window_out(
         self, c: sqlite3.Connection, w: sqlite3.Row, viewer: sqlite3.Row, now: datetime
@@ -155,22 +159,24 @@ class Service:
         slot_minutes: int | None,
         host_id: str,
     ) -> dict[str, Any]:
-        """§2.1–2.4: окно открывает преподаватель, принимающий — преподаватель или ассистент,
-        слоты без перерывов, длина окна кратна длине слота, запись открыта сразу."""
+        """§2.1–2.4: a teacher opens a window, the host is a teacher or an assistant,
+        slots with no gaps, the window length is a multiple of the slot length, booking is open at once."""
         slot_minutes = rules.DEFAULT_SLOT_MINUTES if slot_minutes is None else slot_minutes
         with self.store.write() as c:
             me = self._user(c, user_id)
             if me["role"] != "teacher":
-                raise forbidden("Окна приёма открывает только преподаватель.")
+                raise forbidden("Only a teacher opens windows.")
             host = c.execute("SELECT * FROM users WHERE id = ?", (host_id,)).fetchone()
             if host is None or host["role"] not in ("teacher", "assistant"):
-                raise validation("Принимающим может быть только преподаватель или ассистент.")
+                raise validation("The host can be a teacher or an assistant only.")
             if ends_at <= starts_at:
-                raise validation("Окно должно заканчиваться позже, чем начинается.")
+                raise validation("The window must end after it starts.")
             if ends_at - starts_at > rules.MAX_WINDOW:
-                raise validation("Окно не может быть длиннее 24 часов.")
+                raise validation("The window cannot be longer than 24 hours.")
             if not rules.window_divisible(starts_at, ends_at, slot_minutes):
-                raise ApiError(422, "WINDOW_NOT_DIVISIBLE", "Длина окна должна быть кратна длине слота.")
+                raise ApiError(
+                    422, "WINDOW_NOT_DIVISIBLE", "The window length must be a multiple of the slot length."
+                )
             cur = c.execute(
                 "INSERT INTO windows (id, starts_at, ends_at, slot_minutes, host_id, status) "
                 "VALUES ('tmp', ?, ?, ?, ?, 'open')",
@@ -191,14 +197,14 @@ class Service:
     def list_windows(
         self, user_id: str | None, date_from: date, date_to: date, now: datetime | None = None
     ) -> list[dict[str, Any]]:
-        """Окна, пересекающие период [from, to] по календарю Europe/Moscow (D-13).
+        """Windows overlapping the period [from, to] by the Europe/Moscow calendar (D-13).
 
-        Период с to < from пуст — ответ пустой список, а не ошибка: контракт такой запрос
-        допускает (журнал кейса, вне репозитория; эпизод «валидный запрос отклонён»)."""
+        A period with to < from is empty — the answer is an empty list, not an error: the contract
+        allows such a request (the case log, outside the repository; episode "a valid request refused")."""
         lo = datetime(date_from.year, date_from.month, date_from.day, tzinfo=MOSCOW)
         hi = datetime(date_to.year, date_to.month, date_to.day, tzinfo=MOSCOW) + timedelta(days=1)
         with self.store.read() as c:
-            me = self._user(c, user_id)  # сначала кто спрашивает, потом что (эпизод 4 журнала кейса)
+            me = self._user(c, user_id)  # first who asks, then what (episode 4 of the case log)
             if date_to < date_from:
                 return []
             rows = c.execute(
@@ -209,14 +215,15 @@ class Service:
             return [self._window_out(c, w, me, now) for w in rows]
 
     def cancel_window(self, user_id: str | None, window_id: str) -> dict[str, Any]:
-        """§2.5: отмена окна отменяет активные записи с причиной «окно отменено»; не неявка."""
+        """§2.5: cancelling a window cancels its active bookings with the reason
+        "window cancelled"; that is not a no-show."""
         with self.store.write() as c:
             me = self._user(c, user_id)
             if me["role"] != "teacher":
-                raise forbidden("Отменить окно может только преподаватель.")
+                raise forbidden("Only a teacher can cancel a window.")
             w = c.execute("SELECT * FROM windows WHERE id = ?", (window_id,)).fetchone()
             if w is None:
-                raise not_found("окно")
+                raise not_found("window")
             c.execute("UPDATE windows SET status = 'cancelled' WHERE id = ?", (window_id,))
             c.execute(
                 "UPDATE bookings SET status = 'cancelled', cancel_reason = ? "
@@ -226,7 +233,7 @@ class Service:
             w = c.execute("SELECT * FROM windows WHERE id = ?", (window_id,)).fetchone()
             return self._window_out(c, w, me, self.now())
 
-    # ---- записи -------------------------------------------------------------------------------
+    # ---- bookings ------------------------------------------------------------------------------
 
     def _booking_out(self, row: sqlite3.Row, viewer: sqlite3.Row, now: datetime) -> dict[str, Any]:
         block = rules.cancel_block(
@@ -253,7 +260,7 @@ class Service:
 
     @staticmethod
     def _is_staff(viewer: sqlite3.Row, booking: sqlite3.Row) -> bool:
-        """§4.3: принимающий окна и преподаватель."""
+        """§4.3: the window host and a teacher."""
         return viewer["role"] == "teacher" or viewer["id"] == booking["host_id"]
 
     _BOOKING_SQL = (
@@ -264,29 +271,29 @@ class Service:
     def _booking(self, c: sqlite3.Connection, booking_id: str) -> sqlite3.Row:
         row = c.execute(self._BOOKING_SQL + "WHERE b.id = ?", (booking_id,)).fetchone()
         if row is None:
-            raise not_found("запись")
+            raise not_found("booking")
         return row
 
     def create_booking(
         self, user_id: str | None, slot_id: str, assignment_id: str, student_id: str | None
     ) -> dict[str, Any]:
-        """Порядок проверок зафиксирован в журнале кейса (вне репозитория; эпизод «порядок ошибок»)."""
+        """The check order is fixed in the case log (outside the repository; episode "order of errors")."""
         now = self.now()
         with self.store.write() as c:
             me = self._user(c, user_id)
             if me["role"] == "student":
                 if student_id not in (None, me["id"]):
-                    raise forbidden("Студент может записать только себя.")
+                    raise forbidden("A student can book only themselves.")
                 student = me
                 self_service = True
             elif me["role"] == "teacher":
                 if student_id is None:
-                    raise validation("Укажите studentId: кого записать.")
+                    raise validation("Specify studentId: whom to book.")
                 student = c.execute("SELECT * FROM users WHERE id = ?", (student_id,)).fetchone()
                 if student is None:
-                    raise not_found("студент")
+                    raise not_found("student")
                 if student["role"] != "student":
-                    raise validation("Записать можно только студента.")
+                    raise validation("Only a student can be booked.")
                 self_service = False
             else:
                 raise _error(BOOKING_ERRORS, "FORBIDDEN")
@@ -297,9 +304,9 @@ class Service:
                 (slot_id,),
             ).fetchone()
             if slot is None:
-                raise not_found("слот")
+                raise not_found("slot")
             if c.execute("SELECT 1 FROM assignments WHERE id = ?", (assignment_id,)).fetchone() is None:
-                raise not_found("задание")
+                raise not_found("assignment")
             starts_at = from_db(slot["starts_at"])
 
             block = rules.booking_block(
@@ -323,7 +330,9 @@ class Service:
             ):
                 if rules.blocks_new_booking_for_assignment(from_db(other["starts_at"]), now):
                     raise ApiError(
-                        409, "ASSIGNMENT_ALREADY_BOOKED", "На это задание у вас уже есть активная запись."
+                        409,
+                        "ASSIGNMENT_ALREADY_BOOKED",
+                        "You already have an active booking for this assignment.",
                     )
             try:
                 cur = c.execute(
@@ -331,8 +340,8 @@ class Service:
                     "VALUES (?, ?, ?, 'active')",
                     (slot_id, student["id"], assignment_id),
                 )
-            except sqlite3.IntegrityError as e:  # уникальный индекс одной активной записи на слот, §3.3
-                raise ApiError(409, "SLOT_TAKEN", "Слот уже занят. Выберите другой.") from e
+            except sqlite3.IntegrityError as e:  # unique index: one active booking per slot, §3.3
+                raise ApiError(409, "SLOT_TAKEN", "The slot is already taken. Choose another one.") from e
             bid = f"b-{cur.lastrowid}"
             c.execute("UPDATE bookings SET id = ? WHERE seq = ?", (bid, cur.lastrowid))
             return self._booking_out(self._booking(c, bid), me, now)
@@ -347,8 +356,8 @@ class Service:
             return [self._booking_out(r, me, now) for r in rows]
 
     def cancel_booking(self, user_id: str | None, booking_id: str, reason: str | None) -> dict[str, Any]:
-        """§4.1–4.3: студент — свою запись не позже чем за 2 часа; принимающий окна и
-        преподаватель — любую активную запись в любой момент, с причиной."""
+        """§4.1–4.3: a student — their own booking no later than 2 hours before; the window host
+        and a teacher — any active booking at any time, with a reason."""
         now = self.now()
         with self.store.write() as c:
             me = self._user(c, user_id)
@@ -366,7 +375,7 @@ class Service:
                 raise _error(CANCEL_ERRORS, block)
             if is_staff:
                 if not reason or not reason.strip():
-                    raise ApiError(422, "REASON_REQUIRED", "Укажите причину отмены.")
+                    raise ApiError(422, "REASON_REQUIRED", "Give a cancellation reason.")
                 stored_reason: str | None = reason.strip()
             else:
                 stored_reason = reason.strip() if reason and reason.strip() else None
@@ -377,37 +386,39 @@ class Service:
             return self._booking_out(self._booking(c, booking_id), me, now)
 
     def set_attendance(self, user_id: str | None, booking_id: str, attendance: str) -> dict[str, Any]:
-        """§5.1–5.3: отметка после начала слота принимающим; исправляет — преподаватель."""
+        """§5.1–5.3: the host marks attendance after the slot starts; a teacher corrects it."""
         now = self.now()
         with self.store.write() as c:
             me = self._user(c, user_id)
             b = self._booking(c, booking_id)
             is_teacher = me["role"] == "teacher"
             if not (is_teacher or me["id"] == b["host_id"]):
-                raise forbidden("Отмечать явку может принимающий этого окна или преподаватель.")
+                raise forbidden("Attendance is marked by this window's host or a teacher.")
             if b["status"] != "active":
-                raise ApiError(409, "BOOKING_NOT_ACTIVE", "Запись отменена — явку не отмечаем.")
+                raise ApiError(
+                    409, "BOOKING_NOT_ACTIVE", "The booking is cancelled; no attendance is marked."
+                )
             if not rules.slot_started(from_db(b["slot_starts_at"]), now):
-                raise ApiError(409, "SLOT_NOT_STARTED", "Слот ещё не начался.")
+                raise ApiError(409, "SLOT_NOT_STARTED", "The slot has not started yet.")
             if b["attendance"] is not None and not is_teacher:
-                raise ApiError(409, "ATTENDANCE_ALREADY_SET", "Исправить отметку может только преподаватель.")
+                raise ApiError(409, "ATTENDANCE_ALREADY_SET", "Only a teacher can correct the mark.")
             c.execute(
                 "UPDATE bookings SET attendance = ?, no_show_forgiven = 0 WHERE id = ?",
                 (attendance, booking_id),
             )
             return self._booking_out(self._booking(c, booking_id), me, now)
 
-    # ---- список на день -----------------------------------------------------------------------
+    # ---- day schedule --------------------------------------------------------------------------
 
     def day_schedule(self, user_id: str | None, day: date, now: datetime | None = None) -> dict[str, Any]:
-        """§6.2–6.3: ассистент — свои окна, преподаватель — все; день по Europe/Moscow (D-13)."""
+        """§6.2–6.3: an assistant — their own windows, a teacher — all; the day is by Europe/Moscow (D-13)."""
         lo = datetime(day.year, day.month, day.day, tzinfo=MOSCOW)
         hi = lo + timedelta(days=1)
         now = now or self.now()
         with self.store.read() as c:
             me = self._user(c, user_id)
             if me["role"] == "student":
-                raise forbidden("Список на день доступен принимающим и преподавателю.")
+                raise forbidden("The day schedule is available to hosts and a teacher.")
             sql = (
                 "SELECT s.*, w.host_id FROM slots s JOIN windows w ON w.id = s.window_id "
                 "WHERE w.status = 'open' AND s.starts_at >= ? AND s.starts_at < ?"

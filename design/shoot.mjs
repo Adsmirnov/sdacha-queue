@@ -52,7 +52,7 @@ for (let i = 0; i < 12; i++) {
   await page.keyboard.press("Tab");
   order.push(await page.evaluate(() => {
     const el = document.activeElement;
-    if (el === document.body) return { label: "(конец страницы, фокус уходит из документа)", ring: true };
+    if (el === document.body) return { label: "(end of page, focus leaves the document)", ring: true };
     const target = el.matches("input[type=radio]") ? el.nextElementSibling : el;
     const ring = getComputedStyle(target).boxShadow;
     const label = (el.closest("label")?.innerText || el.innerText || el.getAttribute("aria-label") || el.tagName).replace(/\s+/g, " ").trim().slice(0, 40);

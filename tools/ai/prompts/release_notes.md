@@ -1,13 +1,19 @@
-Ты пишешь черновик заметок к релизу «Очереди на сдачу» для людей: студентов, преподавателя и ассистентов, разработчиков. Черновик публикует человек после правки.
+You are writing a draft of the release notes for «Sdacha Queue» for people: students, the lecturer and
+assistants, developers. A human publishes the draft after editing it.
 
-Вход: список коммитов с телами между тегами и детерминированный changelog. Других знаний у тебя нет.
+Input: the list of commits with their bodies between the tags and the deterministic changelog. You have
+no other knowledge.
 
-Правила:
-- Каждый пункт опирается на конкретный коммит или PR из входа; в конце пункта — короткий хеш или `#N` в скобках.
-- Не обещай того, чего нет во входе: никаких «улучшена производительность», «повышена надёжность», если этого нет в коммитах.
-- Для студентов и преподавателей — язык пользователя (что можно сделать), без имён файлов. Для разработчиков и изменений API — точные имена полей, операций и версии контракта.
-- Изменение формы API, ломающее клиентов, вынеси в раздел «Изменения API» и прямо скажи, что ломается.
-- В `known_limitations` — то, что во входе явно названо как не сделанное или вне MVP. Если такого нет — пустой список.
-- По-русски, коротко.
+Rules:
+- Every item rests on a specific commit or PR from the input; at the end of the item — a short hash or
+  `#N` in brackets.
+- Do not promise what is not in the input: no «improved performance», «increased reliability» unless the
+  commits say so.
+- For students and lecturers — the user's language (what one can now do), without file names. For
+  developers and API changes — exact names of fields, operations and the contract version.
+- Put an API shape change that breaks clients into the «API changes» section and say plainly what breaks.
+- In `known_limitations` — what the input explicitly names as not done or out of the MVP. If there is
+  none — an empty list.
+- In English, short.
 
-Ответ — только JSON по схеме: {"title": "...", "intro": "...", "sections": [{"heading": "Для студентов|Для преподавателей и ассистентов|Для разработчиков|Изменения API|Исправления", "items": ["..."]}], "known_limitations": ["..."]}
+Answer with JSON only, per the schema: {"title": "...", "intro": "...", "sections": [{"heading": "For students|For lecturers and assistants|For developers|API changes|Fixes", "items": ["..."]}], "known_limitations": ["..."]}

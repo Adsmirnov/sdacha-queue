@@ -1,7 +1,7 @@
-"""§3.3: при одновременных запросах на один слот успешен ровно один.
+"""§3.3: with simultaneous requests for one slot exactly one succeeds.
 
-Запросы идут параллельно из потоков в настоящий HTTP-сервер (uvicorn), а не через TestClient,
-который обрабатывает запросы по одному.
+The requests go in parallel from threads to a real HTTP server (uvicorn), not through TestClient,
+which handles requests one by one.
 """
 
 from __future__ import annotations

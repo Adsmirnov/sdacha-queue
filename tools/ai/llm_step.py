@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Один AI-шаг CI: промпт + контекст → OpenAI-совместимая модель → JSON по схеме → Markdown.
+"""One CI AI step: prompt + context → OpenAI-compatible model → JSON by schema → Markdown.
 
-Правила шага (см. docs/process/WORKFLOW.md):
-* Провайдер любой OpenAI-совместимый: OPENAI_BASE_URL, OPENAI_API_KEY, AI_MODEL.
-* Нет ключа — шаг пропускается с кодом 0 и честной строкой в выводе.
-* Ошибка провайдера (429, 5xx, таймаут) не роняет CI: в выводе видна причина.
-* Ответ модели — данные, а не команды. Он обязан пройти JSON-схему; невалидный ответ
-  отклоняется и не публикуется. Пункт без цитаты-доказательства отбрасывается.
-* Каждый вызов сохраняется как артефакт: вход, ответ, токены, статус.
+Rules of the step (see docs/process/WORKFLOW.md):
+* Any OpenAI-compatible provider: OPENAI_BASE_URL, OPENAI_API_KEY, AI_MODEL.
+* No key — the step is skipped with exit code 0 and an honest line in the output.
+* A provider error (429, 5xx, timeout) does not fail CI: the reason is visible in the output.
+* The model's answer is data, not commands. It must pass the JSON schema; an invalid answer
+  is rejected and not published. A finding without a quote as evidence is dropped.
+* Every call is stored as an artifact: input, answer, tokens, status.
 
-Запуск:
+Run:
   python3 tools/ai/llm_step.py --task review --context ctx.md --out out.md --artifacts .ai/review
-Только стандартная библиотека Python.
+Standard library Python only.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ MARKER = {
 }
 
 
-# ---------------------------------------------------------------- JSON Schema (подмножество)
+# ---------------------------------------------------------------- JSON Schema (subset)
 SUPPORTED = {
     "type", "required", "properties", "additionalProperties", "enum", "items",
     "minItems", "maxItems", "minLength", "maxLength",
@@ -49,15 +49,15 @@ SUPPORTED = {
 
 
 def validate(value, schema, path="$"):
-    """Проверка по подмножеству JSON Schema: type, required, properties,
+    """Validation against a subset of JSON Schema: type, required, properties,
     additionalProperties=false, enum, items, minItems/maxItems, minLength/maxLength.
 
-    Незнакомое ключевое слово — ошибка, а не тишина: молча пропущенное `pattern` или
-    `oneOf` создаёт видимость проверки, которой нет.
+    An unknown keyword is an error, not silence: a silently skipped `pattern` or
+    `oneOf` creates the illusion of a check that does not exist.
     """
     unknown = sorted(set(schema) - SUPPORTED)
     if unknown:
-        raise ValueError(f"{path}: валидатор не знает ключевых слов JSON Schema: {', '.join(unknown)}")
+        raise ValueError(f"{path}: the validator does not know these JSON Schema keywords: {', '.join(unknown)}")
     errors = []
     t = schema.get("type")
     types = t if isinstance(t, list) else [t] if t else []
@@ -69,40 +69,40 @@ def validate(value, schema, path="$"):
         isinstance(value, pytypes[x]) and not (x in ("integer", "number") and isinstance(value, bool))
         for x in types
     ):
-        return [f"{path}: ожидался тип {t}, получено {type(value).__name__}"]
+        return [f"{path}: expected type {t}, got {type(value).__name__}"]
     if "enum" in schema and value not in schema["enum"]:
-        errors.append(f"{path}: значение {value!r} не из {schema['enum']}")
+        errors.append(f"{path}: value {value!r} is not from {schema['enum']}")
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
-            errors.append(f"{path}: строка короче {schema['minLength']}")
+            errors.append(f"{path}: string is shorter than {schema['minLength']}")
         if "maxLength" in schema and len(value) > schema["maxLength"]:
-            errors.append(f"{path}: строка длиннее {schema['maxLength']}")
+            errors.append(f"{path}: string is longer than {schema['maxLength']}")
     if isinstance(value, list):
         if len(value) < schema.get("minItems", 0):
-            errors.append(f"{path}: элементов меньше {schema['minItems']}")
+            errors.append(f"{path}: fewer items than {schema['minItems']}")
         if "maxItems" in schema and len(value) > schema["maxItems"]:
-            errors.append(f"{path}: элементов больше {schema['maxItems']}")
+            errors.append(f"{path}: more items than {schema['maxItems']}")
         for i, item in enumerate(value):
             errors += validate(item, schema.get("items", {}), f"{path}[{i}]")
     if isinstance(value, dict):
         props = schema.get("properties", {})
         for key in schema.get("required", []):
             if key not in value:
-                errors.append(f"{path}: нет обязательного поля {key!r}")
+                errors.append(f"{path}: missing required field {key!r}")
         if schema.get("additionalProperties") is False:
             for key in value:
                 if key not in props:
-                    errors.append(f"{path}: лишнее поле {key!r}")
+                    errors.append(f"{path}: unexpected field {key!r}")
         for key, sub in props.items():
             if key in value:
                 errors += validate(value[key], sub, f"{path}.{key}")
     return errors
 
 
-# ---------------------------------------------------------------- провайдер
+# ---------------------------------------------------------------- provider
 def call_provider(messages, model, base_url, api_key, timeout=180, schema=None):
     body = {"model": model, "messages": messages, "response_format": {"type": "json_object"}}
-    if schema is not None:  # AI_STRUCTURED=1: провайдер сам держит форму ответа (Ollama, OpenAI)
+    if schema is not None:  # AI_STRUCTURED=1: the provider enforces the answer shape (Ollama, OpenAI)
         body["response_format"] = {"type": "json_schema",
                                    "json_schema": {"name": "answer", "schema": schema, "strict": False}}
     req = urllib.request.Request(
@@ -118,46 +118,46 @@ def call_provider(messages, model, base_url, api_key, timeout=180, schema=None):
     except urllib.error.HTTPError as e:
         return {"ok": False, "status": e.code, "error": e.read().decode("utf-8", "replace")[:2000],
                 "seconds": round(time.time() - t0, 1)}
-    except Exception as e:  # сеть, таймаут
+    except Exception as e:  # network, timeout
         return {"ok": False, "status": None, "error": repr(e), "seconds": round(time.time() - t0, 1)}
     try:
         data = json.loads(raw)
         text = data["choices"][0]["message"]["content"]
     except Exception:
-        return {"ok": False, "status": status, "error": f"ответ не в формате Chat Completions: {raw[:500]}",
+        return {"ok": False, "status": status, "error": f"answer is not in the Chat Completions format: {raw[:500]}",
                 "seconds": round(time.time() - t0, 1)}
     return {"ok": True, "status": status, "text": text, "usage": data.get("usage", {}),
             "model": data.get("model", model), "seconds": round(time.time() - t0, 1)}
 
 
-# ---------------------------------------------------------------- рендеринг
+# ---------------------------------------------------------------- rendering
 def _who(meta):
-    return f"_AI-шаг `{meta['task']}` · модель `{meta['model']}` · черновик для человека, не решение._"
+    return f"_AI step `{meta['task']}` · model `{meta['model']}` · a draft for a human, not a decision._"
 
 
 def render_review(d, meta):
-    icon = {"ok": "Замечаний, блокирующих слияние, не найдено",
-            "changes_requested": "Есть замечания, которые стоит исправить до слияния",
-            "needs_human": "Нужно решение человека"}[d["verdict"]]
-    out = [MARKER["review"], f"### AI-ревью: {icon}", "", _who(meta), "", d["summary"], ""]
+    icon = {"ok": "No findings blocking the merge",
+            "changes_requested": "There are findings worth fixing before the merge",
+            "needs_human": "A human decision is needed"}[d["verdict"]]
+    out = [MARKER["review"], f"### AI review: {icon}", "", _who(meta), "", d["summary"], ""]
     if d["findings"]:
-        out += ["| Серьёзность | Где | Что | Основание |", "|---|---|---|---|"]
+        out += ["| Severity | Where | What | Basis |", "|---|---|---|---|"]
         for f in d["findings"]:
             where = f"`{f['file']}`" + (f":{f['line']}" if f.get("line") else "")
-            what = f["problem"].replace("|", "\\|") + "<br>Цитата: «" + f["evidence"].replace("|", "\\|") + "»"
+            what = f["problem"].replace("|", "\\|") + "<br>Quote: «" + f["evidence"].replace("|", "\\|") + "»"
             if f.get("suggestion"):
-                what += "<br>Предложение: " + f["suggestion"].replace("|", "\\|")
+                what += "<br>Suggestion: " + f["suggestion"].replace("|", "\\|")
             out.append(f"| {f['severity']} | {where} | {what} | {f['basis']} |")
         out.append("")
     if d.get("not_checked"):
-        out += ["**Не проверялось:** " + "; ".join(d["not_checked"]), ""]
+        out += ["**Not checked:** " + "; ".join(d["not_checked"]), ""]
     return "\n".join(out)
 
 
 def render_findings(d, meta):
-    out = [MARKER["docs-drift"], "### Расхождения документации (AI-часть)", "", _who(meta), "", d["summary"], ""]
+    out = [MARKER["docs-drift"], "### Documentation discrepancies (AI part)", "", _who(meta), "", d["summary"], ""]
     for f in d["findings"]:
-        out.append(f"- **{f['file']}** — {f['problem']} Цитата: «{f['evidence']}». Источник: {f['basis']}.")
+        out.append(f"- **{f['file']}** — {f['problem']} Quote: «{f['evidence']}». Source: {f['basis']}.")
     return "\n".join(out) + "\n"
 
 
@@ -168,16 +168,16 @@ def render_release(d, meta):
         out += [f"- {item}" for item in sec["items"]]
         out.append("")
     if d.get("known_limitations"):
-        out += ["### Ограничения", *[f"- {x}" for x in d["known_limitations"]], ""]
+        out += ["### Known limitations", *[f"- {x}" for x in d["known_limitations"]], ""]
     out += ["---", _who(meta)]
     return "\n".join(out) + "\n"
 
 
 def render_triage(d, meta):
-    out = [MARKER["triage"], "### Уточняющие вопросы (AI-черновик)", "", _who(meta), ""]
+    out = [MARKER["triage"], "### Clarifying questions (AI draft)", "", _who(meta), ""]
     out += [f"{i}. {q}" for i, q in enumerate(d["questions"], 1)]
     if d.get("regulation_refs"):
-        out += ["", "Связанные пункты регламента: " + ", ".join(d["regulation_refs"])]
+        out += ["", "Related reglament clauses: " + ", ".join(d["regulation_refs"])]
     return "\n".join(out) + "\n"
 
 
@@ -186,10 +186,10 @@ def _norm(s: str) -> str:
 
 
 def drop_unsupported(d, task, context):
-    """Пункт без цитаты или с цитатой, которой нет во входе, не публикуется.
+    """A finding without a quote, or with a quote absent from the input, is not published.
 
-    Это правило кода, а не просьба к модели: выдуманная «цитата» отсекается сравнением
-    с контекстом (пробелы нормализуются, ведущие +/- диффа игнорируются)."""
+    This is a rule of the code, not a request to the model: an invented "quote" is cut off by
+    comparison with the context (whitespace is normalised, leading +/- of the diff ignored)."""
     if task not in ("review", "docs-drift"):
         return d, 0
     haystack = _norm("\n".join(line[1:] if line[:1] in "+-" else line for line in context.splitlines()))
@@ -206,7 +206,7 @@ def drop_unsupported(d, task, context):
     dropped = len(d["findings"]) - len(kept)
     d = {**d, "findings": kept}
     if dropped and not kept and d.get("verdict") == "changes_requested":
-        # вердикт держался только на неподтверждённых пунктах — решает человек
+        # the verdict rested only on unconfirmed findings — a human decides
         d["verdict"] = "needs_human"
     return d, dropped
 
@@ -215,11 +215,11 @@ def drop_unsupported(d, task, context):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True, choices=sorted(TASKS))
-    ap.add_argument("--context", required=True, help="файл с контекстом (собирает tools/ai/context.py)")
-    ap.add_argument("--out", required=True, help="Markdown для комментария, релиза или summary")
-    ap.add_argument("--artifacts", required=True, help="каталог для входа, ответа и статуса")
-    ap.add_argument("--response", help="готовый JSON-ответ (replay или ручное выполнение); провайдер не вызывается")
-    ap.add_argument("--responder", default=None, help="кто выполнил шаг при --response")
+    ap.add_argument("--context", required=True, help="context file (assembled by tools/ai/context.py)")
+    ap.add_argument("--out", required=True, help="Markdown for a comment, a release or a summary")
+    ap.add_argument("--artifacts", required=True, help="directory for the input, the answer and the status")
+    ap.add_argument("--response", help="a ready JSON answer (replay or manual run); the provider is not called")
+    ap.add_argument("--responder", default=None, help="who ran the step with --response")
     args = ap.parse_args()
 
     prompt_rel, schema_rel, renderer = TASKS[args.task]
@@ -228,7 +228,7 @@ def main():
     context = pathlib.Path(args.context).read_text(encoding="utf-8")
     truncated = len(context) > MAX_CONTEXT_CHARS
     if truncated:
-        context = context[:MAX_CONTEXT_CHARS] + "\n\n[КОНТЕКСТ ОБРЕЗАН: превышен AI_MAX_CONTEXT_CHARS]\n"
+        context = context[:MAX_CONTEXT_CHARS] + "\n\n[CONTEXT TRUNCATED: AI_MAX_CONTEXT_CHARS exceeded]\n"
 
     art = pathlib.Path(args.artifacts)
     art.mkdir(parents=True, exist_ok=True)
@@ -253,9 +253,9 @@ def main():
     else:
         api_key = os.environ.get("OPENAI_API_KEY", "").strip()
         if not api_key:
-            finish("skipped", f"{MARKER[args.task]}\n_AI-шаг `{args.task}` пропущен: нет ключа "
-                   "(секреты OPENAI_API_KEY, OPENAI_BASE_URL, AI_MODEL не заданы). "
-                   "Детерминированные проверки выше выполнены._\n")
+            finish("skipped", f"{MARKER[args.task]}\n_AI step `{args.task}` skipped: no key "
+                   "(the secrets OPENAI_API_KEY, OPENAI_BASE_URL, AI_MODEL are not set). "
+                   "The deterministic checks above have run._\n")
         base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
         structured = os.environ.get("AI_STRUCTURED", "").strip() in ("1", "true", "yes")
         status["structured"] = structured
@@ -265,15 +265,15 @@ def main():
         (art / "response.raw.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
         if not res["ok"]:
             reason = res["error"]
-            try:  # OpenAI-совместимая ошибка: {"error": {"message", "code"}}
+            try:  # OpenAI-compatible error: {"error": {"message", "code"}}
                 err = json.loads(reason)["error"]
                 reason = f"{err.get('code') or err.get('type')}: {err.get('message')}"
             except Exception:
                 reason = " ".join(reason.split())
             status["error"] = reason[:300]
-            finish("provider_error", f"{MARKER[args.task]}\n_AI-шаг `{args.task}` не выполнен: провайдер ответил "
-                   f"`{res['status']}` — {reason[:300]}. Детерминированные проверки выполнены; "
-                   "AI-шаг слияние не блокирует._\n")
+            finish("provider_error", f"{MARKER[args.task]}\n_AI step `{args.task}` did not run: the provider answered "
+                   f"`{res['status']}` — {reason[:300]}. The deterministic checks have run; "
+                   "an AI step does not block the merge._\n")
         raw_text = res["text"]
         status["model"] = model = res["model"]
 
@@ -281,22 +281,22 @@ def main():
     try:
         data = json.loads(raw_text)
     except json.JSONDecodeError as e:
-        status["errors"] = [f"не JSON: {e}"]
-        finish("rejected", f"{MARKER[args.task]}\n_AI-шаг `{args.task}`: ответ модели не JSON — отклонён, "
-               "не опубликован. Ответ сохранён в артефактах._\n")
+        status["errors"] = [f"not JSON: {e}"]
+        finish("rejected", f"{MARKER[args.task]}\n_AI step `{args.task}`: the model answer is not JSON — rejected, "
+               "not published. The answer is saved in the artifacts._\n")
     errors = validate(data, schema)
     if errors:
         status["errors"] = errors[:20]
-        finish("rejected", f"{MARKER[args.task]}\n_AI-шаг `{args.task}`: ответ модели не прошёл схему "
-               f"`{schema_rel}` ({len(errors)} ошибок, первая: {errors[0]}) — отклонён, не опубликован._\n")
+        finish("rejected", f"{MARKER[args.task]}\n_AI step `{args.task}`: the model answer failed the schema "
+               f"`{schema_rel}` ({len(errors)} errors, first: {errors[0]}) — rejected, not published._\n")
     data, dropped = drop_unsupported(data, args.task, context)
     status["dropped_without_evidence"] = dropped
     text = globals()[renderer](data, {"task": args.task, "model": model})
     if dropped:
-        text += f"\n_Отброшено пунктов без цитаты или с цитатой, которой нет во входе: {dropped}._\n"
+        text += f"\n_Findings dropped: no quote, or a quote absent from the input: {dropped}._\n"
     if truncated:
-        text += (f"\n_Контекст обрезан до {MAX_CONTEXT_CHARS} символов: ревью неполное, "
-                 "часть спецификаций или регламента модель не видела._\n")
+        text += (f"\n_Context truncated to {MAX_CONTEXT_CHARS} characters: the review is incomplete, "
+                 "the model did not see part of the specs or the reglament._\n")
     finish("published", text)
 
 

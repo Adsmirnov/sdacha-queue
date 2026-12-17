@@ -1,5 +1,5 @@
 # The owner's original idea
 
-Verbatim, as received from the lecturer (the input of the «идея → требования» step):
+Verbatim, as received from the lecturer (the input of the "idea → requirements" step):
 
-> Хочу сервис, где студенты записываются ко мне на сдачу домашек и лаб. Сейчас это гугл-таблица, в которую все пишут одновременно, затирают друг друга, кто-то записывается на три слота сразу, кто-то не приходит. Я открываю окна приёма — например, четверг 15:00–18:00, по 15 минут на человека, — студенты выбирают слот. Нельзя занимать больше одного слота на одно задание, отменить можно, но не в последний момент, и я хочу видеть список на день. Ассистенты тоже принимают.
+> I want a service where students book slots to submit homework and labs to me. Right now it is a shared spreadsheet everyone writes to at the same time, people overwrite each other, someone grabs three slots at once, someone does not turn up. I open submission windows — say Thursday 15:00–18:00, 15 minutes per person — and students pick a slot. No more than one slot per assignment, cancelling is allowed but not at the last moment, and I want to see the day schedule. Assistants host too.

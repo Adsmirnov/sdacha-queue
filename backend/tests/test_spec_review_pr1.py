@@ -1,7 +1,7 @@
-"""Изменение openspec/changes/fix-review-pr1: ответ на ревью PR #1 (решения владельца D-20, D-21).
+"""Change openspec/changes/fix-review-pr1: the response to the review of PR #1 (owner decisions D-20, D-21).
 
-Имя теста = спецификация__требование__сценарий. Ожидания записаны кодами и числами из спеки,
-а не вызовом app.rules.
+The test name = spec__requirement__scenario. The expectations are written as codes and numbers from the
+spec, not by calling app.rules.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -21,7 +21,7 @@ def _attended_booking(api, value: str) -> dict:
     return b
 
 
-# ---- booking: Запись с отмеченной явкой не отменяется (§5.2, D-20) ---------------------------
+# ---- booking: a booking with attendance marked cannot be cancelled (§5.2, D-20) --------------
 
 
 @pytest.mark.parametrize("who", [ASSIST, TEACHER])
@@ -29,7 +29,7 @@ def _attended_booking(api, value: str) -> dict:
 def test_booking__attendance_set_not_cancellable__staff_cancel(api, who, value):
     b = _attended_booking(api, value)
     before = api.no_shows(ANNA)
-    r = api.cancel(who, b["id"], "передумал")
+    r = api.cancel(who, b["id"], "changed their mind")
     assert r.status_code == 409 and r.json()["code"] == "ATTENDANCE_ALREADY_SET", r.text
     assert api.no_shows(ANNA) == before
 
@@ -44,7 +44,7 @@ def test_booking__attendance_set_not_cancellable__flag(api):
     )
 
 
-# ---- booking: Запись на начавшийся слот (D-21) -----------------------------------------------
+# ---- booking: booking onto a started slot (D-21) ---------------------------------------------
 
 
 @pytest.mark.parametrize(("lead", "ok"), [(60, True), (0, False), (-60, False)])

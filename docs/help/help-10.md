@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Кто записан на соседние слоты
+title: Who is booked for the neighbouring slots
 ---
 
-# Кто записан на соседние слоты
+# Who is booked for the neighbouring slots
 
-Студент видит свои записи и только занятость слотов — свободен или занят; кто записан на чужой слот, не показывается [§6.1].
+A student sees their own bookings and only the slot occupancy — free or taken; who is booked for someone else's slot is not shown [§6.1].

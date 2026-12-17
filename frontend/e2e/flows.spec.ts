@@ -1,12 +1,12 @@
 /**
- * Сквозные сценарии: настоящий UI → настоящий HTTP → настоящий backend с фиксированными часами
- * (SERVER_NOW = 13:30 МСК 3 декабря). Демо-данные backend: окна на 4 декабря; свои окна на
- * «сегодня» тест создаёт через API, как преподаватель.
+ * End-to-end scenarios: the real UI → real HTTP → the real backend with a pinned clock
+ * (SERVER_NOW = 13:30 MSK, 3 December). Backend demo data: windows for 4 December; the test
+ * creates its own "today" windows through the API, as a teacher would.
  */
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const API = "http://127.0.0.1:8010";
-const SHOTS = "test-results/shots"; // путь от frontend/; test-results/ в .gitignore
+const SHOTS = "test-results/shots"; // relative to frontend/; test-results/ is in .gitignore
 
 async function asTeacher(request: APIRequestContext, path: string, data: unknown) {
   const r = await request.post(`${API}${path}`, { data, headers: { "X-User-Id": "u-te-1" } });
@@ -19,8 +19,8 @@ async function login(page: Page, name: string) {
   await page.getByRole("button", { name: new RegExp(`^${name} ·`) }).click();
 }
 
-test("студент: запись, отказ «уже записан на задание», отмена", async ({ page, request }) => {
-  // Окно «сегодня» 15:00–16:00 МСК: при 13:30 слот 15:00 закрыт (1,5 ч), 15:30 — ровно 2 ч, открыт (§3.4).
+test("student: booking, «already booked for the assignment» refusal, cancellation", async ({ page, request }) => {
+  // The "today" window 15:00–16:00 MSK: at 13:30 the 15:00 slot is closed (1.5 h), 15:30 is exactly 2 h — open (§3.4).
   const today = await asTeacher(request, "/api/windows", {
     startsAt: "2026-12-03T12:00:00Z",
     endsAt: "2026-12-03T13:00:00Z",
@@ -28,73 +28,73 @@ test("студент: запись, отказ «уже записан на за
     hostId: "u-as-1",
   });
 
-  await login(page, "Анна Смирнова");
+  await login(page, "Anna Smirnova");
   await expect(page.getByTestId("server-time")).toContainText("13:30");
 
-  // Флаги сервера на экране: закрыт / ровно на границе — открыт.
+  // Server flags on screen: closed / exactly at the boundary — open.
   await expect(page.getByTestId(`slot-${today.id}-1500`)).toHaveAttribute("data-variant", "closed");
   await expect(page.getByTestId(`slot-${today.id}-1530`)).toHaveAttribute("data-variant", "free");
 
-  // 1. Запись на 4 декабря 15:30, ДЗ-3.
+  // 1. Booking for 4 December 15:30, HW-3.
   await page.getByTestId("slot-w-1-1530").click();
-  await page.getByLabel("Задание").selectOption({ label: "ДЗ-3. Интерполяция" });
+  await page.getByLabel("Assignment").selectOption({ label: "HW-3. Interpolation" });
   const created = page.waitForResponse((r) => r.url().endsWith("/api/bookings") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Записаться на 15:30" }).click();
+  await page.getByRole("button", { name: "Book 15:30" }).click();
   const ok = await created;
   expect(ok.status()).toBe(201);
   expect(ok.request().headers()["x-user-id"]).toBe("u-st-1");
   const booking = await ok.json();
-  await expect(page.getByTestId("banner")).toContainText("Вы записаны");
+  await expect(page.getByTestId("banner")).toContainText("You are booked");
   await expect(page.getByTestId("slot-w-1-1530")).toHaveAttribute("data-variant", "mine");
   await expect(page.getByTestId(`booking-${booking.id}`)).toHaveAttribute("data-variant", "active");
 
-  // 2. Второй слот на то же задание → 409 ASSIGNMENT_ALREADY_BOOKED (§3.2).
+  // 2. A second slot for the same assignment → 409 ASSIGNMENT_ALREADY_BOOKED (§3.2).
   await page.getByTestId("slot-w-1-1600").click();
-  await page.getByLabel("Задание").selectOption({ label: "ДЗ-3. Интерполяция" });
+  await page.getByLabel("Assignment").selectOption({ label: "HW-3. Interpolation" });
   const refused = page.waitForResponse((r) => r.url().endsWith("/api/bookings") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Записаться на 16:00" }).click();
+  await page.getByRole("button", { name: "Book 16:00" }).click();
   const no = await refused;
   expect(no.status()).toBe(409);
   expect((await no.json()).code).toBe("ASSIGNMENT_ALREADY_BOOKED");
   const banner = page.getByTestId("banner");
-  await expect(banner).toContainText("На «ДЗ-3. Интерполяция» вы уже записаны");
-  await expect(banner).toContainText("ASSIGNMENT_ALREADY_BOOKED · регламент §3.2");
+  await expect(banner).toContainText("You are already booked for “HW-3. Interpolation”");
+  await expect(banner).toContainText("ASSIGNMENT_ALREADY_BOOKED · reglament §3.2");
   await page.screenshot({ path: `${SHOTS}/student-409.png`, fullPage: true, animations: "disabled" });
 
-  // «Перейти к записи» переводит фокус на карточку существующей записи.
-  await banner.getByRole("button", { name: "Перейти к записи на 15:30" }).click();
+  // «Go to the booking» moves the focus to the existing booking card.
+  await banner.getByRole("button", { name: "Go to the booking at 15:30" }).click();
   const card = page.getByTestId(`booking-${booking.id}`);
   await expect(card).toBeFocused();
 
-  // 3. Отмена через подтверждение в карточке.
-  await card.getByRole("button", { name: "Отменить запись" }).click();
+  // 3. Cancellation through the confirmation inside the card.
+  await card.getByRole("button", { name: "Cancel booking" }).click();
   const cancelled = page.waitForResponse((r) => r.url().endsWith(`/api/bookings/${booking.id}/cancel`));
-  await card.getByRole("button", { name: "Да, отменить" }).click();
+  await card.getByRole("button", { name: "Yes, cancel" }).click();
   expect((await cancelled).status()).toBe(200);
   await expect(card).toHaveAttribute("data-variant", "cancelled");
-  await expect(card).toContainText("Вы отменили запись");
+  await expect(card).toContainText("You cancelled the booking");
   await expect(page.getByTestId("slot-w-1-1530")).toHaveAttribute("data-variant", "free");
-  // Баннер «сначала отмените запись на 15:30» после отмены устарел и должен исчезнуть.
+  // The banner «cancel the booking at 15:30 first» is stale after the cancellation and must disappear.
   await expect(page.getByTestId("banner")).toHaveCount(0);
-  // Теперь та же запись на 16:00 проходит.
+  // Now the same booking at 16:00 goes through.
   const again = page.waitForResponse((r) => r.url().endsWith("/api/bookings") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Записаться на 16:00" }).click();
+  await page.getByRole("button", { name: "Book 16:00" }).click();
   expect((await again).status()).toBe(201);
   await expect(page.getByTestId("slot-w-1-1600")).toHaveAttribute("data-variant", "mine");
   await page.screenshot({ path: `${SHOTS}/student-after-cancel.png`, fullPage: true, animations: "disabled" });
 });
 
-test("преподаватель: отметка неявки в списке на день", async ({ page, request }) => {
-  // Окно «сегодня» 13:00–14:00 МСК с тремя записями — из демо-данных backend (app/db.py seed_demo):
-  // записи сделаны утром. Задним числом на начавшийся слот не записывает никто (D-21).
+test("teacher: marking a no-show in the day schedule", async ({ page, request }) => {
+  // The "today" window 13:00–14:00 MSK with three bookings — from the backend demo data (app/db.py seed_demo):
+  // the bookings were made in the morning. Nobody books a started slot retroactively (D-21).
   const r = await request.get(`${API}/api/windows?from=2026-12-03&to=2026-12-03`, { headers: { "X-User-Id": "u-te-1" } });
   expect(r.ok()).toBeTruthy();
   const w = (await r.json()).find((x: { hostId: string; startsAt: string }) => x.hostId === "u-te-1" && x.startsAt === "2026-12-03T10:00:00Z");
-  expect(w, "демо-окно на сегодня 13:00 МСК").toBeTruthy();
+  expect(w, "demo window for today 13:00 MSK").toBeTruthy();
 
-  await login(page, "Егор Куликов");
-  await expect(page.getByRole("heading", { name: "Список на день" })).toBeVisible();
-  await expect(page.getByLabel("Дата")).toHaveValue("2026-12-03");
+  await login(page, "Egor Kulikov");
+  await expect(page.getByRole("heading", { name: "Day schedule" })).toBeVisible();
+  await expect(page.getByLabel("Date")).toHaveValue("2026-12-03");
 
   const row = page.getByTestId(`row-${w.id}-1315`);
   await expect(row).toHaveAttribute("data-variant", "due");
@@ -102,14 +102,14 @@ test("преподаватель: отметка неявки в списке н
   await expect(page.getByTestId(`row-${w.id}-1345`)).toHaveAttribute("data-variant", "empty");
 
   const put = page.waitForResponse((r) => r.url().includes("/attendance") && r.request().method() === "PUT");
-  // Прозрачный input сегмента лежит поверх подписи (design/components.css .seg input) — клик пользователя
-  // попадает в него. Так же делаем и в тесте: радиокнопка по доступному имени.
-  await row.getByRole("radio", { name: "Не пришёл" }).click();
+  // The segment's transparent input lies above the label (design/components.css .seg input) — a user click
+  // lands on it. The test does the same: the radio button by its accessible name.
+  await row.getByRole("radio", { name: "No-show" }).click();
   const res = await put;
   expect(res.status()).toBe(200);
   expect(res.request().postDataJSON()).toEqual({ attendance: "no_show" });
   expect((await res.json()).attendance).toBe("no_show");
-  await expect(row.getByRole("radio", { name: "Не пришёл" })).toBeChecked();
-  await expect(page.locator("section", { has: row }).getByText(/не пришли 1/)).toBeVisible();
+  await expect(row.getByRole("radio", { name: "No-show" })).toBeChecked();
+  await expect(page.locator("section", { has: row }).getByText(/no-shows 1/)).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/teacher-no-show.png`, fullPage: true, animations: "disabled" });
 });

@@ -25,18 +25,18 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 
-      - name: Зависимости (по uv.lock)
+      - name: Dependencies (from uv.lock)
         run: uv sync --locked
 
-      - name: Трассировка регламент → спеки → контракт
+      - name: Trace reglament → specs → contract
         working-directory: .
         run: python3 tools/check_refs.py
 
-      - name: Модели из контракта перегенерированы и закоммичены
+      - name: Models regenerated from the contract and committed
         run: |
           sh scripts/gen.sh
           git diff --exit-code -- app/generated || {
-            echo "::error::app/generated расходится с api/openapi.yaml — запустите backend/scripts/gen.sh и закоммитьте результат";
+            echo "::error::app/generated differs from api/openapi.yaml — run backend/scripts/gen.sh and commit the result";
             exit 1;
           }
 
@@ -45,5 +45,5 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
 
-      - name: pytest (сценарии OpenSpec, границы, гонка, контракт schemathesis)
+      - name: pytest (OpenSpec scenarios, boundaries, race, schemathesis contract)
         run: uv run pytest -q -p no:cacheprovider

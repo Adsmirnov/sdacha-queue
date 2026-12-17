@@ -3,9 +3,9 @@
 ## Why
 
 Found during the design step (`design/state-map.md` §5; the case log lives outside the repository).
-The mockups show a slot «Запись закрыта» and a booking «Поздно отменять — обратитесь к принимающему»,
+The mockups show a slot "Booking closed" and a booking "Too late to cancel — contact the host",
 but contract v0.1.0 does not expose those states: `Slot` has only `taken` and `mine`, `Booking` only
-`status`. To draw those states in advance the client would have to compute `startsAt − now ≥ 2 ч` from
+`status`. To draw those states in advance the client would have to compute `startsAt − now ≥ 2 h` from
 the browser clock itself. The reglament forbids that: the moment of the check is the server time
 (REG-QUEUE-2 §1.2), and `AGENTS.md` requires the UI to take the right to book and cancel from the
 server response. Without this change the only option left is the worst one: the slot looks free, and

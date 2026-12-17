@@ -1,15 +1,15 @@
 #!/bin/sh
-# Бесплатный провайдер без ключа: Ollama прямо в раннере GitHub Actions (или у себя на ноутбуке).
-# Ставит Ollama, поднимает сервер, скачивает модель и печатает переменные для llm_step.py:
-#   OPENAI_BASE_URL=http://localhost:11434/v1  OPENAI_API_KEY=ollama  AI_MODEL=<модель>  AI_STRUCTURED=1
-# В workflow вывод добавляется в $GITHUB_ENV. Модель — переменная репозитория AI_LOCAL_MODEL
-# (по умолчанию qwen2.5:7b-instruct: ~4.7 ГБ, ~1–2 минуты на ответ на CPU раннера).
+# A free provider without a key: Ollama right inside the GitHub Actions runner (or on your laptop).
+# Installs Ollama, starts the server, pulls the model and prints the variables for llm_step.py:
+#   OPENAI_BASE_URL=http://localhost:11434/v1  OPENAI_API_KEY=ollama  AI_MODEL=<model>  AI_STRUCTURED=1
+# In a workflow the output is appended to $GITHUB_ENV. The model is the repository variable
+# AI_LOCAL_MODEL (default qwen2.5:7b-instruct: ~4.7 GB, ~1–2 minutes per answer on a runner CPU).
 set -eu
 MODEL="${1:-${AI_LOCAL_MODEL:-qwen2.5:7b-instruct}}"
 if ! command -v ollama >/dev/null 2>&1; then
-  # Ставим из официального архива выпуска, а не исполняем скрипт с сети (curl | sh):
-  # установщик — код, который выполнится до какой-либо проверки; архив распаковывает tar.
-  # Всё диагностическое — в stderr: stdout этого скрипта уходит в $GITHUB_ENV.
+  # Install from the official release archive instead of running a script from the network (curl | sh):
+  # an installer is code that runs before any check; an archive is unpacked by tar.
+  # Everything diagnostic goes to stderr: this script's stdout is appended to $GITHUB_ENV.
   command -v zstd >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq zstd) >&2
   curl -fsSL -o /tmp/ollama.tar.zst \
     "https://github.com/ollama/ollama/releases/latest/download/ollama-linux-amd64.tar.zst"

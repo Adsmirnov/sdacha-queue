@@ -1,6 +1,6 @@
 /**
- * Тесты «ответ API → вариант компонента». Одна проверка — одна строка design/state-map.md;
- * в имени теста — раздел и условие из карты. Данные собираются из типов контракта.
+ * Tests of "API response → component variant". One check — one row of design/state-map.md;
+ * the test name carries the map section and condition. Data is built from the contract types.
  */
 import { describe, expect, it } from "vitest";
 import type { Booking, DayEntry, Slot } from "./api/client";
@@ -40,131 +40,131 @@ const entry = (b: Booking | null): DayEntry => ({
   endsAt: "2026-12-03T12:15:00Z",
   hostId: "u-as-1",
   booking: b,
-  studentName: b ? "Анна Смирнова" : null,
-  assignmentTitle: b ? "ДЗ-3. Интерполяция" : null,
+  studentName: b ? "Anna Smirnova" : null,
+  assignmentTitle: b ? "HW-3. Interpolation" : null,
 });
 
 const BEFORE = new Date("2026-12-03T11:00:00Z");
 const DURING = new Date("2026-12-03T12:05:00Z");
 const AFTER = new Date("2026-12-03T12:30:00Z");
 
-describe("state-map §1 слоты", () => {
-  it("taken=false, bookable=true → free «Свободен»", () => {
-    expect(slotView(slot())).toEqual({ variant: "free", label: "Свободен", selectable: true });
+describe("state-map §1 slots", () => {
+  it("taken=false, bookable=true → free “Free”", () => {
+    expect(slotView(slot())).toEqual({ variant: "free", label: "Free", selectable: true });
   });
-  it("выбран пользователем → selected", () => {
+  it("selected by the user → selected", () => {
     expect(slotView(slot(), { selectedId: "w-1-1500" }).variant).toBe("selected");
   });
-  it("taken=true, mine=false → taken, недоступен", () => {
+  it("taken=true, mine=false → taken, not selectable", () => {
     expect(slotView(slot({ taken: true, bookable: false, blockReason: "SLOT_TAKEN" }))).toMatchObject({ variant: "taken", selectable: false });
   });
-  it("mine=true → mine «Ваша: …»", () => {
-    expect(slotView(slot({ taken: true, mine: true, bookable: false }), { mineTitle: "ДЗ-3" }).label).toBe("Ваша: ДЗ-3");
+  it("mine=true → mine “Yours: …”", () => {
+    expect(slotView(slot({ taken: true, mine: true, bookable: false }), { mineTitle: "HW-3" }).label).toBe("Yours: HW-3");
   });
-  it("taken=false, bookable=false → closed «Запись закрыта» (флаг сервера, не часы браузера)", () => {
-    expect(slotView(slot({ bookable: false, blockReason: "TOO_LATE" }))).toMatchObject({ variant: "closed", label: "Запись закрыта", selectable: false });
+  it("taken=false, bookable=false → closed “Booking closed” (server flag, not the browser clock)", () => {
+    expect(slotView(slot({ bookable: false, blockReason: "TOO_LATE" }))).toMatchObject({ variant: "closed", label: "Booking closed", selectable: false });
   });
-  it("после 409 SLOT_TAKEN на этом слоте → lost «Только что заняли»", () => {
+  it("after 409 SLOT_TAKEN on this slot → lost “Just taken”", () => {
     expect(slotView(slot({ taken: true }), { lostId: "w-1-1500" }).variant).toBe("lost");
   });
 });
 
-describe("state-map §2 мои записи", () => {
-  it("active, cancellable=true → active, «можно до HH:MM» = startsAt − 2 ч по МСК", () => {
+describe("state-map §2 my bookings", () => {
+  it("active, cancellable=true → active, “cancel until HH:MM” = startsAt − 2 h in MSK", () => {
     const v = bookingView(booking(), { serverNow: BEFORE });
     expect(v.variant).toBe("active");
     expect(v.canCancel).toBe(true);
-    expect(v.note).toBe("Отменить самостоятельно можно до 13:00.");
+    expect(v.note).toBe("You can cancel on your own until 13:00.");
   });
-  it("active, cancellable=false, слот не начался → active-late, кнопка недоступна, текст §4.2", () => {
-    const v = bookingView(booking({ cancellable: false, cancelBlockReason: "TOO_LATE" }), { serverNow: BEFORE, host: "Мария Орлова" });
+  it("active, cancellable=false, slot has not started → active-late, the button is disabled, §4.2 text", () => {
+    const v = bookingView(booking({ cancellable: false, cancelBlockReason: "TOO_LATE" }), { serverNow: BEFORE, host: "Maria Orlova" });
     expect(v.variant).toBe("active-late");
     expect(v.canCancel).toBe(false);
-    expect(v.note).toContain("Обратитесь к принимающему (Мария Орлова)");
+    expect(v.note).toContain("Contact the host (Maria Orlova)");
   });
-  it("status=cancelled → cancelled с причиной и «неявкой не считается»", () => {
-    const v = bookingView(booking({ status: "cancelled", cancellable: false, cancelReason: "окно отменено" }), { serverNow: BEFORE });
+  it("status=cancelled → cancelled with the reason and “does not count as a no-show”", () => {
+    const v = bookingView(booking({ status: "cancelled", cancellable: false, cancelReason: "window cancelled" }), { serverNow: BEFORE });
     expect(v.variant).toBe("cancelled");
-    expect(v.note).toBe("Отменена: «окно отменено». Неявкой не считается.");
+    expect(v.note).toBe("Cancelled: “window cancelled”. It does not count as a no-show.");
   });
-  it("status=cancelled, cancelReason=null (самостоятельная отмена) → «Вы отменили запись», без «без причины»", () => {
+  it("status=cancelled, cancelReason=null (self-cancellation) → “You cancelled the booking”, no “no reason”", () => {
     const v = bookingView(booking({ status: "cancelled", cancellable: false, cancelReason: null }), { serverNow: BEFORE });
-    expect(v.note).toBe("Вы отменили запись. Неявкой не считается.");
+    expect(v.note).toBe("You cancelled the booking. It does not count as a no-show.");
   });
-  it("слот прошёл, attendance=no_show → past «Не пришёл» и счётчик неявок", () => {
+  it("slot has passed, attendance=no_show → past “No-show” and the no-show counter", () => {
     const v = bookingView(booking({ attendance: "no_show", cancellable: false }), { serverNow: AFTER, noShowCount: 1 });
-    expect(v.tag.text).toBe("Не пришёл");
-    expect(v.note).toContain("1 из 2");
+    expect(v.tag.text).toBe("No-show");
+    expect(v.note).toContain("1 of 2");
   });
-  it("слот прошёл, attendance=null → past «Ждёт отметки принимающего»", () => {
-    expect(bookingView(booking({ cancellable: false }), { serverNow: AFTER }).note).toBe("Ждёт отметки принимающего");
+  it("slot has passed, attendance=null → past “Awaiting the host's mark”", () => {
+    expect(bookingView(booking({ cancellable: false }), { serverNow: AFTER }).note).toBe("Awaiting the host's mark");
   });
-  it("cancellable решает сервер: флаг true при любом времени браузера → можно отменить", () => {
-    // Время браузера в тесте вообще не используется; флаг сервера — единственный источник права.
+  it("the server decides cancellable: flag true at any browser time → can cancel", () => {
+    // The browser clock is not used in the test at all; the server flag is the only source of the right.
     expect(bookingView(booking({ cancellable: true }), { serverNow: BEFORE }).canCancel).toBe(true);
     expect(bookingView(booking({ cancellable: false }), { serverNow: BEFORE }).canCancel).toBe(false);
   });
 });
 
-describe("state-map §3 список на день", () => {
-  it("booking=null → empty «Свободно»", () => {
+describe("state-map §3 day schedule", () => {
+  it("booking=null → empty “Free”", () => {
     expect(dayRowView(entry(null), { role: "assistant", serverNow: BEFORE }).variant).toBe("empty");
   });
-  it("booking.status=cancelled → cancelled «… · не неявка»", () => {
-    const v = dayRowView(entry(booking({ status: "cancelled", cancelReason: "Попросил перенести" })), { role: "assistant", serverNow: BEFORE });
-    expect(v).toMatchObject({ variant: "cancelled", hint: "Попросил перенести · не неявка", markable: false });
+  it("booking.status=cancelled → cancelled “… · not a no-show”", () => {
+    const v = dayRowView(entry(booking({ status: "cancelled", cancelReason: "Asked to reschedule" })), { role: "assistant", serverNow: BEFORE });
+    expect(v).toMatchObject({ variant: "cancelled", hint: "Asked to reschedule · not a no-show", markable: false });
   });
-  it("активна, слот не начался → upcoming, отметка недоступна, можно отменить", () => {
+  it("active, slot has not started → upcoming, marking disabled, can cancel", () => {
     expect(dayRowView(entry(booking()), { role: "assistant", serverNow: BEFORE })).toMatchObject({ variant: "upcoming", markable: false, cancellable: true });
   });
-  it("активна, слот идёт → now, можно отметить", () => {
+  it("active, slot is running → now, can mark", () => {
     expect(dayRowView(entry(booking()), { role: "assistant", serverNow: DURING })).toMatchObject({ variant: "now", markable: true });
   });
-  it("активна, слот прошёл, attendance=null → due, можно отметить", () => {
+  it("active, slot has passed, attendance=null → due, can mark", () => {
     expect(dayRowView(entry(booking()), { role: "assistant", serverNow: AFTER })).toMatchObject({ variant: "due", markable: true });
   });
-  it("attendance≠null, ассистент → read-only с подсказкой §5.2", () => {
+  it("attendance≠null, assistant → read-only with the §5.2 hint", () => {
     const v = dayRowView(entry(booking({ attendance: "attended" })), { role: "assistant", serverNow: AFTER });
     expect(v).toMatchObject({ variant: "marked-readonly", markable: false });
   });
-  it("attendance≠null, преподаватель → может исправить", () => {
+  it("attendance≠null, teacher → can correct", () => {
     expect(dayRowView(entry(booking({ attendance: "no_show" })), { role: "teacher", serverNow: AFTER })).toMatchObject({ variant: "marked", markable: true });
   });
 });
 
-describe("state-map §4 ошибки → Banner", () => {
-  it("409 ASSIGNMENT_ALREADY_BOOKED → warn, «Перейти к записи», код и §3.2", () => {
+describe("state-map §4 errors → Banner", () => {
+  it("409 ASSIGNMENT_ALREADY_BOOKED → warn, “Go to the booking”, code and §3.2", () => {
     const v = errorView("ASSIGNMENT_ALREADY_BOOKED", {
       place: "booking",
       slotStartsAt: "2026-12-03T12:30:00Z",
-      assignmentTitle: "ДЗ-3. Интерполяция",
+      assignmentTitle: "HW-3. Interpolation",
       existing: booking({ startsAt: "2026-12-03T14:00:00Z" }),
     });
     expect(v.kind).toBe("warn");
-    expect(v.title).toBe("На «ДЗ-3. Интерполяция» вы уже записаны");
-    expect(v.body).toContain("Чтобы сдать в 15:30, сначала отмените запись на 17:00.");
+    expect(v.title).toBe("You are already booked for “HW-3. Interpolation”");
+    expect(v.body).toContain("To submit at 15:30, cancel the booking at 17:00 first.");
     expect(v.then).toBe("goto-booking");
-    expect(v.reference).toBe("ASSIGNMENT_ALREADY_BOOKED · регламент §3.2");
+    expect(v.reference).toBe("ASSIGNMENT_ALREADY_BOOKED · reglament §3.2");
   });
-  it("409 SLOT_TAKEN → слот помечается lost и окно перечитывается", () => {
-    expect(errorView("SLOT_TAKEN", { place: "booking", slotStartsAt: "2026-12-03T12:30:00Z" })).toMatchObject({ then: "mark-lost", title: "Слот 15:30 только что заняли" });
+  it("409 SLOT_TAKEN → the slot is marked lost and the window is re-read", () => {
+    expect(errorView("SLOT_TAKEN", { place: "booking", slotStartsAt: "2026-12-03T12:30:00Z" })).toMatchObject({ then: "mark-lost", title: "Slot 15:30 was just taken" });
   });
-  it("409 ATTENDANCE_ALREADY_SET при отмене — запись с отметкой явки не отменяется (§5.2, D-20)", () => {
+  it("409 ATTENDANCE_ALREADY_SET on cancellation — a marked booking is not cancelled (§5.2, D-20)", () => {
     const v = errorView("ATTENDANCE_ALREADY_SET", { place: "cancel" });
-    expect(v.title).toBe("Явка уже отмечена — запись не отменяется");
-    expect(v.reference).toBe("ATTENDANCE_ALREADY_SET · регламент §5.2");
+    expect(v.title).toBe("Attendance is marked — the booking is not cancelled");
+    expect(v.reference).toBe("ATTENDANCE_ALREADY_SET · reglament §5.2");
   });
 
-  it("409 TOO_LATE при записи и при отмене — разные тексты и пункты (§3.4 / §4.2)", () => {
-    expect(errorView("TOO_LATE", { place: "booking" }).reference).toBe("TOO_LATE · регламент §3.4");
-    const c = errorView("TOO_LATE", { place: "cancel", host: "Мария Орлова" });
-    expect(c.reference).toBe("TOO_LATE · регламент §4.2");
-    expect(c.title).toBe("Отменить самостоятельно уже нельзя");
+  it("409 TOO_LATE on booking and on cancellation — different texts and clauses (§3.4 / §4.2)", () => {
+    expect(errorView("TOO_LATE", { place: "booking" }).reference).toBe("TOO_LATE · reglament §3.4");
+    const c = errorView("TOO_LATE", { place: "cancel", host: "Maria Orlova" });
+    expect(c.reference).toBe("TOO_LATE · reglament §4.2");
+    expect(c.title).toBe("You can no longer cancel on your own");
   });
-  it("401 UNKNOWN_USER → на экран выбора пользователя", () => {
+  it("401 UNKNOWN_USER → back to the user selection screen", () => {
     expect(errorView("UNKNOWN_USER", { place: "any" }).then).toBe("relogin");
   });
-  it("у каждого кода контракта есть строка карты (switch исчерпывающий)", () => {
+  it("every contract code has a row in the map (the switch is exhaustive)", () => {
     const codes = [
       "UNKNOWN_USER", "FORBIDDEN", "NOT_FOUND", "VALIDATION_ERROR", "WINDOW_NOT_DIVISIBLE", "REASON_REQUIRED",
       "SLOT_TAKEN", "ASSIGNMENT_ALREADY_BOOKED", "TOO_LATE", "NO_SHOW_LIMIT", "WINDOW_CANCELLED",
@@ -172,22 +172,22 @@ describe("state-map §4 ошибки → Banner", () => {
     ] as const;
     for (const code of codes) expect(errorView(code, { place: "any" }).title, code).toBeTruthy();
   });
-  it("500 INTERNAL → выбор сохраняется, баннер с кнопкой «Повторить»", () => {
+  it("500 INTERNAL → the choice is kept, banner with a “Try again” button", () => {
     expect(errorView("INTERNAL", { place: "booking" })).toMatchObject({
       kind: "error",
       then: "none",
       retry: true,
-      body: "Сервер не ответил. Ваш выбор сохранён на экране — повторите попытку.",
+      body: "The server did not respond. Your choice is kept on screen — try again.",
     });
   });
 });
 
-describe("state-map §6 загрузка данных", () => {
-  it("отказ загрузки — свой текст у каждой поверхности, повтор доступен", () => {
-    expect(loadErrorView("users").body).toContain("список пользователей");
-    expect(loadErrorView("assignments").body).toContain("задания курса");
-    expect(loadErrorView("windows").body).toContain("окна приёма и ваши записи");
-    expect(loadErrorView("day").body).toContain("список на день");
-    expect(loadErrorView("windows")).toMatchObject({ kind: "error", title: "Сервер не ответил", retry: true });
+describe("state-map §6 data loading", () => {
+  it("load failure — its own text per surface, retry available", () => {
+    expect(loadErrorView("users").body).toContain("user list");
+    expect(loadErrorView("assignments").body).toContain("course assignments");
+    expect(loadErrorView("windows").body).toContain("windows and your bookings");
+    expect(loadErrorView("day").body).toContain("day schedule");
+    expect(loadErrorView("windows")).toMatchObject({ kind: "error", title: "The server did not respond", retry: true });
   });
 });

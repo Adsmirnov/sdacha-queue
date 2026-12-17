@@ -1,7 +1,7 @@
 [project]
 name = "sdacha-queue-backend"
 version = "0.2.1"
-description = "Очередь на сдачу — backend (FastAPI + SQLite) по контракту api/openapi.yaml"
+description = "Sdacha Queue — backend (FastAPI + SQLite) using the contract api/openapi.yaml"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
@@ -26,7 +26,7 @@ extend-exclude = ["app/generated"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.flake8-bugbear]
-# FastAPI объявляет зависимости вызовом в значении по умолчанию — это идиома фреймворка.
+# FastAPI declares dependencies as a call in a default value — that is the framework idiom.
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "app.main._date_param"]
 
 [tool.pytest.ini_options]

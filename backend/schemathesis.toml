@@ -1,8 +1,8 @@
-# Контрактные тесты (tests/test_contract.py). Каждое отступление от умолчаний — с причиной.
+# Contract tests (tests/test_contract.py). Every departure from the defaults comes with a reason.
 
 [checks.positive_data_acceptance]
-# Запрос, валидный по схеме, может быть отклонён правилом регламента или роли, которое схемой
-# не выражается: принимающий не преподаватель и не ассистент (§2.3), преподаватель не указал
-# studentId. Контракт документирует такой отказ как 422 VALIDATION_ERROR — это не дефект.
-# Остальные статусы — значения schemathesis по умолчанию.
+# A request valid by the schema may be refused by a reglament rule or a rule of the role that the
+# schema cannot express: a host who is neither a teacher nor an assistant (§2.3), a teacher who gave
+# no studentId. The contract documents such a refusal as 422 VALIDATION_ERROR — that is not a defect.
+# The other statuses are schemathesis defaults.
 expected-statuses = ["2xx", "3xx", "401", "403", "404", "409", "422", "429", "5xx"]

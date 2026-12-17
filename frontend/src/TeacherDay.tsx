@@ -10,7 +10,7 @@ interface Props {
   onServerTime: (t: Date | null) => void;
 }
 
-/** Список на день — design/screens/teacher-day.html. */
+/** The day schedule — design/screens/teacher-day.html. */
 export function TeacherDay({ me, users, onServerTime }: Props) {
   const [day, setDay] = useState<string | null>(null);
   const [entries, setEntries] = useState<DayEntry[]>([]);
@@ -27,8 +27,8 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
   const load = useCallback(
     async (d: string | null) => {
       try {
-        // Первый запрос без даты нельзя: дату по умолчанию берём из X-Server-Time ответа /api/bookings/my.
-        // После setDay эффект перезапустится с датой — второй раз список не грузим.
+        // The first request cannot go without a date: the default date comes from X-Server-Time in /api/bookings/my.
+        // After setDay the effect re-runs with the date — the list is not loaded twice.
         if (!d) {
           const probe = await api.GET("/api/bookings/my");
           const now = serverTimeOf(probe.response);
@@ -57,7 +57,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
   );
 
   useEffect(() => {
-    // Загрузка с сервера — внешняя система; setState вызывается после await, не синхронно.
+    // Loading from the server is an external system; setState runs after await, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load(day);
   }, [load, day]);
@@ -98,7 +98,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
     if (error) {
       const err = asApiError(error);
       if (err.code === "REASON_REQUIRED") {
-        setReasonError("Укажите причину — её увидит студент.");
+        setReasonError("Give a reason — the student will see it.");
         return;
       }
       setBanner({ view: errorView(err.code, { place: "cancel" }), retry: () => void cancel(e) });
@@ -114,9 +114,9 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
   return (
     <main id="content" className="page">
       <div className="page__head">
-        <h1>Список на день</h1>
+        <h1>Day schedule</h1>
         <div className="field" style={{ gridAutoFlow: "column", alignItems: "center", gap: "var(--space-3)" }}>
-          <label htmlFor="day">Дата</label>
+          <label htmlFor="day">Date</label>
           <input id="day" type="date" value={day ?? ""} onChange={(ev) => ev.target.value && setDay(ev.target.value)} />
         </div>
       </div>
@@ -125,13 +125,13 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
         <Banner view={banner.view}>
           {banner.retry && (
             <button type="button" className="btn btn--secondary" onClick={banner.retry}>
-              Повторить
+              Try again
             </button>
           )}
         </Banner>
       )}
       {loadState === "loading" && (
-        <p className="muted" aria-busy="true">Загружаем список на день…</p>
+        <p className="muted" aria-busy="true">Loading the day schedule…</p>
       )}
       {loadState === "error" && (
         <Banner view={loadErrorView("day")}>
@@ -143,11 +143,11 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
               void load(day);
             }}
           >
-            Повторить
+            Try again
           </button>
         </Banner>
       )}
-      {loadState === "ready" && groups.length === 0 && <p className="muted">На этот день окон приёма нет.</p>}
+      {loadState === "ready" && groups.length === 0 && <p className="muted">No windows on this day.</p>}
 
       {groups.map(([windowId, rows]) => {
         const start = rows[0].startsAt;
@@ -161,21 +161,21 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
               <h2 id={`${windowId}-title`} className="window-header__date">{fmtDay(start)}</h2>
               <span className="window-header__time">{fmtTime(start)}–{fmtTime(end)}</span>
               <span className="window-header__meta">
-                {rows[0].hostId === me.id ? "ваше окно" : `принимает ${hostName(rows[0].hostId)}`}
+                {rows[0].hostId === me.id ? "your window" : `hosted by ${hostName(rows[0].hostId)}`}
               </span>
               <span className="window-header__stats">
-                записано {booked.length} · пришли {came} · не пришли {missed}
+                booked {booked.length} · attended {came} · no-shows {missed}
               </span>
             </div>
             <table className="day-table">
-              <caption className="visually-hidden">Записи окна {fmtTime(start)}–{fmtTime(end)}</caption>
+              <caption className="visually-hidden">Bookings of the window {fmtTime(start)}–{fmtTime(end)}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Время</th>
-                  <th scope="col">Студент</th>
-                  <th scope="col">Задание</th>
-                  <th scope="col">Статус</th>
-                  <th scope="col">Явка</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Student</th>
+                  <th scope="col">Assignment</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Attendance</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,7 +186,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                     return (
                       <tr key={e.slotId} className="row--empty" data-testid={`row-${e.slotId}`} data-variant={v.variant}>
                         <th scope="row">{t}</th>
-                        <td className="cell-who" colSpan={4}>Свободно</td>
+                        <td className="cell-who" colSpan={4}>Free</td>
                       </tr>
                     );
                   const att = e.booking?.attendance ?? null;
@@ -210,7 +210,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                                 void cancel(e);
                               }}
                             >
-                              <label htmlFor={`reason-${e.slotId}`} className="small">Причина отмены</label>
+                              <label htmlFor={`reason-${e.slotId}`} className="small">Cancellation reason</label>
                               <input
                                 id={`reason-${e.slotId}`}
                                 value={reason}
@@ -220,7 +220,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                               />
                               {reasonError && <span className="field__error" id={`reason-err-${e.slotId}`}>{reasonError}</span>}
                               <button className="btn btn--danger-quiet" type="submit" disabled={pending}>
-                                Отменить запись
+                                Cancel booking
                               </button>
                             </form>
                           ) : (
@@ -233,12 +233,12 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                                 setReasonError(null);
                               }}
                             >
-                              Отменить…
+                              Cancel…
                             </button>
                           )
                         ) : v.variant === "cancelled" ? (
                           <>
-                            <span className="status-tag status-tag--muted">Отменена</span> <span className="small muted">{v.hint}</span>
+                            <span className="status-tag status-tag--muted">Cancelled</span> <span className="small muted">{v.hint}</span>
                           </>
                         ) : (
                           <span className="muted">{v.status}</span>
@@ -253,7 +253,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                           <div
                             className="seg"
                             role="radiogroup"
-                            aria-label={`Явка: ${e.studentName}, ${t}`}
+                            aria-label={`Attendance: ${e.studentName}, ${t}`}
                             title={v.hint ?? undefined}
                           >
                             <label>
@@ -265,7 +265,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                                 disabled={!v.markable || pending}
                                 onChange={() => void mark(e, "attended")}
                               />
-                              <span><Icon id="check" />Пришёл</span>
+                              <span><Icon id="check" />Attended</span>
                             </label>
                             <label>
                               <input
@@ -276,7 +276,7 @@ export function TeacherDay({ me, users, onServerTime }: Props) {
                                 disabled={!v.markable || pending}
                                 onChange={() => void mark(e, "no_show")}
                               />
-                              <span><Icon id="x" />Не пришёл</span>
+                              <span><Icon id="x" />No-show</span>
                             </label>
                           </div>
                         )}

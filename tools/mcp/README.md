@@ -35,9 +35,9 @@ takes the single entry `python3 tools/mcp/server.py` from there.
 ## Things to try by hand
 
 - `resources/read {"uri": "spec://windows"}` — what the server hands an agent about windows and slots.
-- `tools/call {"name": "search_reglament", "arguments": {"query": "сколько часов до начала записи"}}`
+- `tools/call {"name": "search_reglament", "arguments": {"query": "book at least 2 hours before the slot"}}`
   — the search returns clause `REG-QUEUE-2 §3.4`, not a paraphrase in its own words.
-- `tools/call {"name": "task_context", "arguments": {"issue_text": "Право записи — §3.3–3.5"}}`
+- `tools/call {"name": "task_context", "arguments": {"issue_text": "Booking right — §3.3–3.5"}}`
   — only the quoted clauses make it into the context.
 - `resources/read {"uri": "reglament://REG-QUEUE-3"}` — the draft is not served: that is an error
-  «неизвестная редакция (действующая — REG-QUEUE-2)».
+  `unknown edition: reglament://REG-QUEUE-3 (the one in force is REG-QUEUE-2)`.

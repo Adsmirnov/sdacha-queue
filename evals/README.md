@@ -7,7 +7,7 @@ threshold), no models and no embeddings.
 ```sh
 uv run --python 3.12 --with pyyaml evals/run_retrieval.py          # summary → evals/results/retrieval.md
 uv run --python 3.12 --with pyyaml evals/run_retrieval.py --gate   # regression gate (as in CI)
-python3 tools/support/ask.py "можно отменить запись за час?" --date 2026-12-01
+python3 tools/support/ask.py "can I cancel a booking an hour before?" --date 2026-12-01
 python3 tools/support/ask.py "..." --llm --model <model>           # needs OPENAI_API_KEY / OPENAI_BASE_URL
 ```
 

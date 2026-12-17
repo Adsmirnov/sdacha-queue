@@ -1,8 +1,8 @@
-"""BM25 Okapi без внешних зависимостей + грубая нормализация русских слов.
+"""BM25 Okapi with no external dependencies + crude token normalisation for English text.
 
-Без моделей и эмбеддингов: детерминированно, воспроизводимо, объяснимо на лекции.
-Стемминг — отсечение одного частого окончания и обрезка до PREFIX букв («префиксный стемминг»).
-Это не морфология, а дешёвый способ, чтобы «записаться», «запись», «неявок», «неявки» совпали.
+No models, no embeddings: deterministic, reproducible, explainable in a lecture.
+Stemming trims one frequent ending and cuts the word down to PREFIX letters ("prefix stemming").
+That is not morphology; it is a cheap way to make "book", "books", "booking", "booked" match.
 """
 from __future__ import annotations
 
@@ -11,19 +11,34 @@ import re
 from collections import Counter
 
 STOP = set(
-    ["и", "в", "во", "не", "что", "он", "на", "я", "с", "со", "как", "а", "то", "все", "она", "так", "его", "но", "да", "ты", "к", "у", "же", "вы", "за", "бы", "по", "только", "ее", "мне", "было", "вот", "от", "меня", "еще", "нет", "о", "из", "ему", "теперь", "когда", "даже", "ну", "вдруг", "ли", "если", "уже", "или", "ни", "быть", "был", "него", "до", "вас", "нибудь", "опять", "уж", "вам", "ведь", "там", "потом", "себя", "ничего", "ей", "может", "они", "тут", "где", "есть", "надо", "ней", "для", "мы", "тебя", "их", "чем", "была", "сам", "чтобы", "без", "будто", "чего", "раз", "тоже", "себе", "под", "будет", "ж", "тогда", "кто", "этот", "того", "потому", "этого", "какой", "совсем", "ним", "здесь", "этом", "один", "почти", "мой", "тем", "чтобы", "нее", "сейчас", "были", "куда", "зачем", "всех", "никогда", "можно", "при", "наконец", "два", "об", "другой", "хоть", "после", "над", "больше", "тот", "через", "эти", "нас", "про", "всего", "них", "какая", "много", "разве", "три", "эту", "моя", "впрочем", "хорошо", "свою", "этой", "перед", "иногда", "лучше", "чуть", "том", "нельзя", "такой", "им", "более", "всегда", "конечно", "всю", "между", "это", "а", "ещё", "мой", "меня", "мне", "привет", "здравствуйте", "подскажите", "пожалуйста", "скажите", "вопрос"]
+    [
+        "a", "an", "the", "and", "or", "but", "if", "of", "to", "in", "on", "at", "by", "for",
+        "from", "with", "without", "about", "as", "is", "are", "was", "were", "be", "been", "am",
+        "do", "does", "did", "have", "has", "had", "will", "would", "shall", "should", "can",
+        "could", "may", "might", "must", "not", "no", "yes", "i", "me", "my", "we", "us", "our",
+        "you", "your", "he", "him", "his", "she", "her", "it", "its", "they", "them", "their",
+        "this", "that", "these", "those", "there", "here", "what", "when", "where", "who", "whom",
+        "whose", "why", "how", "which", "so", "than", "then", "too", "very", "just", "also",
+        "still", "already", "only", "even", "up", "out", "off", "over", "under", "again", "any",
+        "some", "all", "each", "other", "such", "own", "same", "both", "more", "most", "much",
+        "many", "few", "one", "two", "please", "hello", "hi", "thanks", "thank", "tell", "say",
+        "question", "help", "possible", "allowed", "cant", "cannot", "dont", "doesnt", "im", "ive",
+        "id", "ill", "whats", "hows", "lets", "get", "got", "make", "need",
+    ]
 )
-# «можно»/«нельзя» намеренно в стоп-словах: они есть почти в каждом вопросе и не различают пункты.
+# "can"/"allowed" are deliberately in the stop list: they sit in almost every question and do not
+# tell clauses apart.
 PREFIX = 4
 ENDINGS = sorted(
-    ["ами", "ями", "ого", "его", "ому", "ему", "ыми", "ими", "ых", "их", "ая", "яя", "ое", "ее", "ые", "ие", "ой", "ей", "ий", "ый", "ую", "юю", "ом", "ем", "ам", "ям", "ах", "ях", "ться", "тся", "ешь", "ет", "ют", "ут", "ем", "ит", "ят", "ишь", "ть", "ла", "ло", "ли", "л", "ся", "сь", "ов", "ев", "ок", "ек", "а", "я", "о", "е", "ы", "и", "у", "ю", "ь", "й"],
+    ["ations", "ation", "ments", "ment", "ings", "ing", "edly", "ies", "ied", "ies", "es", "ed",
+     "ly", "ers", "er", "s", "y", "e"],
     key=len, reverse=True,
 )
 
 
 def stem(word: str) -> str:
-    w = word.lower().replace("ё", "е")
-    if not re.fullmatch(r"[а-я]+", w):
+    w = word.lower()
+    if not re.fullmatch(r"[a-z]+", w):
         return w
     for end in ENDINGS:
         if len(w) - len(end) >= 3 and w.endswith(end):
@@ -33,7 +48,7 @@ def stem(word: str) -> str:
 
 
 def tokens(text: str) -> list[str]:
-    raw = re.findall(r"[a-zа-яё0-9]+", text.lower())
+    raw = re.findall(r"[a-z0-9]+", text.lower())
     return [stem(t) for t in raw if t not in STOP and len(t) > 1]
 
 
@@ -60,9 +75,10 @@ class BM25:
         return out
 
     def coverage(self, query: str) -> float:
-        """Доля idf-массы запроса, которая вообще встречается в корпусе (0…1).
+        """Share of the query's idf mass that actually occurs in the corpus (0…1).
 
-        Используется для отказа: если слов вопроса в корпусе почти нет, источника нет.
+        Used for refusal: if the question's words are almost absent from the corpus, there is no
+        source.
         """
         q = set(tokens(query))
         if not q:

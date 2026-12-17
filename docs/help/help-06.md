@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Что будет, если не прийти
+title: What happens if I do not come
 ---
 
-# Что будет, если не прийти
+# What happens if I do not come
 
-После начала слота принимающий отмечает явку: «пришёл» или «не пришёл» [§5.1]. Отметка «не пришёл» увеличивает счётчик неявок [§5.3]. При двух и более неявках записаться самостоятельно нельзя — записывает только преподаватель [§3.5]. Отменённая запись неявкой не считается [§5.3].
+After the slot starts the host marks attendance: "attended" or "no-show" [§5.1]. A "no-show" mark increases the no-show counter [§5.3]. With two or more no-shows you cannot book by yourself — only a teacher books you [§3.5]. A cancelled booking does not count as a no-show [§5.3].

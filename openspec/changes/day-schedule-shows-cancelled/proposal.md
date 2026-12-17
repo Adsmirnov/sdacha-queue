@@ -6,13 +6,13 @@
 ## Why
 
 `design/state-map.md` §3 and the mockup `design/screens/teacher-day.html` show a cancelled booking row
-in the day schedule: «Олег Зуев — Отменена · «Попросил перенести» · не неявка». The host needs it to
+in the day schedule: "Oleg Zuev — Cancelled · 'Asked to reschedule' · not a no-show". The host needs it to
 stop waiting for a student who cancelled and to see the reason (REG-QUEUE-2 §4.3, §6.2–6.3).
 
 The contract neither promises nor forbids it: `DayEntry.booking` has type `Booking | null`, and
 `Booking.status` allows `cancelled`. The backend returns active bookings only (`service.day_schedule`:
 `b.status = 'active'`), so the state-map row «`booking.status = cancelled`» is unreachable: after a
-cancellation the slot looks «Свободно». Checked against a live backend: after `cancelBooking` for
+cancellation the slot looks "Free". Checked against a live backend: after `cancelBooking` for
 `w-1-1600`, `getDaySchedule` returns `booking = null`.
 
 ## What Changes

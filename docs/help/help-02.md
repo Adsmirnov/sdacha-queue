@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: До какого момента можно записаться
+title: How late can I book
 ---
 
-# До какого момента можно записаться
+# How late can I book
 
-Записаться самостоятельно можно, если до начала слота осталось не менее 2 часов; ровно за 2 часа — можно [§3.4]. Время сравнивается без округления, поэтому на секунду меньше двух часов — уже нельзя [§1.2].
+You can book by yourself if at least 2 hours remain before the slot starts; exactly 2 hours before is allowed [§3.4]. Time is compared without rounding, so one second short of two hours is already too late [§1.2].

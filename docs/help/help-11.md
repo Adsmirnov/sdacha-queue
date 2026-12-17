@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Кто принимает сдачу
+title: Who hosts a submission
 ---
 
-# Кто принимает сдачу
+# Who hosts a submission
 
-У каждого окна есть принимающий — преподаватель или ассистент курса [§2.3]. Окна открывает преподаватель и указывает принимающего [§2.1].
+Every window has a host — a teacher or a course assistant [§2.3]. A teacher opens windows and names the host [§2.1].

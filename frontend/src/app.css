@@ -1,6 +1,6 @@
-/* Только то, чего нет в design/components.css. Цвета — исключительно токены design/tokens.css. */
+/* Only what design/components.css does not have. Colours come from design/tokens.css tokens alone. */
 
-/* «Сменить пользователя» в прототипе — ссылка; в приложении это действие, поэтому кнопка с видом ссылки. */
+/* «Switch user» is a link in the mockup; in the app it is an action, hence a button styled as a link. */
 .link-button {
   background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
   color: var(--accent); text-decoration: underline; text-underline-offset: 2px;

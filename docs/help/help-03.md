@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Сколько записей можно иметь на одно задание
+title: How many bookings I can have for one assignment
 ---
 
-# Сколько записей можно иметь на одно задание
+# How many bookings I can have for one assignment
 
-На одно задание у вас может быть не больше одной активной записи [§3.2]. На разные задания можно записаться в одно окно — это разные записи на разные слоты [§3.2]. Снова записаться на то же задание можно после отмены записи или после прошедшего слота [§3.2]; прошедшим считается слот, который уже начался (решение владельца D-19).
+You may have at most one active booking per assignment [§3.2]. You can book different assignments in the same window — those are different bookings for different slots [§3.2]. You can book the same assignment again after the booking is cancelled or after the slot has passed [§3.2]; a slot counts as passed once it has started (owner decision D-19).

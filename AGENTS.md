@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Sdacha Queue («Очередь на сдачу»): students book slots to submit homework and labs to a teacher or
+Sdacha Queue (a submission queue): students book slots to submit homework and labs to a teacher or
 an assistant. Backend: Python 3.12, FastAPI, SQLite. Frontend: React, TypeScript, Vite. Auth is a
 stub: the user id comes in the `X-User-Id` header.
 
@@ -59,8 +59,8 @@ pick one yourself — stop and describe the discrepancy in the issue or PR.
   first.
 - Only the server owns time: UTC, no rounding. The UI does not compute bookability or cancellability
   — it reads `Slot.bookable` and `Booking.cancellable` from the response.
-- Code, identifiers and developer docs (README, AGENTS.md, skills, process docs) in English;
-  user-facing text — UI copy, `message` strings, reglament, specs, product docs — stays in Russian.
+- Everything in the repository is in English: code, identifiers, docs, UI copy, `message`
+  strings, reglament, specs, product docs. Example data is English too (names, assignments).
 - Do not add out-of-MVP features (waitlist, notifications, grades, auth) — see `docs/product/PRD.md`
   §6. Exception: issues labelled `practice` or `homework`, where the task and acceptance criteria are
   given in the issue text.

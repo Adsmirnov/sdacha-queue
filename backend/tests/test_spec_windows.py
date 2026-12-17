@@ -1,10 +1,10 @@
-"""Сценарии openspec/specs/windows/spec.md — по одному тесту на сценарий."""
+"""Scenarios of openspec/specs/windows/spec.md — one test per scenario."""
 
 from conftest import ANNA, ASSIST, BORIS, TEACHER
 
 
 def window_body(**over: object) -> dict:
-    """Тело POST /api/windows: окно 12:00–15:00Z слотами по 15 минут, принимающий — ассистент."""
+    """The body of POST /api/windows: a 12:00–15:00Z window with 15-minute slots, the host is an assistant."""
     body = {
         "startsAt": "2026-12-03T12:00:00Z",
         "endsAt": "2026-12-03T15:00:00Z",
@@ -41,20 +41,20 @@ def test_windows__cancel__three_bookings(api):
         for u, s in zip(["u-st-1", "u-st-2", "u-st-3"], w["slots"], strict=False)
     ]
     before = [api.no_shows(u) for u in ("u-st-1", "u-st-2", "u-st-3")]
-    r = api.call("POST", f"/api/windows/{w['id']}/cancel", TEACHER, json={"reason": "Преподаватель болен"})
+    r = api.call("POST", f"/api/windows/{w['id']}/cancel", TEACHER, json={"reason": "the lecturer is ill"})
     assert r.status_code == 200 and r.json()["status"] == "cancelled"
     for u in ("u-st-1", "u-st-2", "u-st-3"):
         mine = {b["id"]: b for b in api.call("GET", "/api/bookings/my", u).json()}
         for bid in ids:
             if bid in mine:
                 assert mine[bid]["status"] == "cancelled"
-                assert mine[bid]["cancelReason"] == "окно отменено"
+                assert mine[bid]["cancelReason"] == "window cancelled"
     assert [api.no_shows(u) for u in ("u-st-1", "u-st-2", "u-st-3")] == before
 
 
 def test_windows__cancel__booking_into_cancelled_window(api):
     w = api.window("2026-12-04T12:00:00Z", "2026-12-04T13:00:00Z")
-    api.call("POST", f"/api/windows/{w['id']}/cancel", TEACHER, json={"reason": "перенос пары"})
+    api.call("POST", f"/api/windows/{w['id']}/cancel", TEACHER, json={"reason": "the session was moved"})
     r = api.book(ANNA, w["slots"][0]["id"])
     assert r.status_code == 409
     assert r.json()["code"] == "WINDOW_CANCELLED"

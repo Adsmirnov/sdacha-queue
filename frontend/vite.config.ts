@@ -6,12 +6,12 @@ const backend = process.env.SDACHA_BACKEND ?? "http://127.0.0.1:8000";
 
 export default defineConfig({
   plugins: [react()],
-  // vitest — только юнит-тесты карты состояний; e2e/ запускает Playwright.
+  // vitest — unit tests of the state map only; e2e/ is run by Playwright.
   test: { include: ["src/**/*.test.ts"] },
   server: {
     port: 5173,
     strictPort: true,
-    // design/ лежит уровнем выше frontend/: стили берём оттуда без копирования.
+    // design/ sits one level above frontend/: styles are taken from there without copying.
     fs: { allow: [".."] },
     proxy: { "/api": { target: backend, changeOrigin: false } },
   },

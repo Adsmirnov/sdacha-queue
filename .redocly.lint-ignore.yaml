@@ -1,8 +1,8 @@
-# Осознанные исключения из правил линта. Каждое — с причиной.
+# Deliberate exceptions to lint rules. Each one with a reason.
 api/openapi.yaml:
   operation-4xx-response:
-    # GET /api/users — открытый справочник для учебного входа (D-12): у операции нет
-    # входных данных и проверки роли, поэтому клиентской ошибки 4xx не бывает.
-    # Выдумывать 4xx (например, 429) ради линтера — значит добавить в контракт поведение,
-    # которого нет в регламенте и в коде.
+    # GET /api/users is an open directory for the course sign-in (D-12): the operation has no
+    # input and no role check, so a client-side 4xx never happens.
+    # Inventing a 4xx (say, 429) for the linter would add behaviour to the contract
+    # that is in neither the reglament nor the code.
     - '#/paths/~1api~1users/get/responses'

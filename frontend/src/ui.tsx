@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { BannerView } from "./view";
 
-/** Иконки дизайн-кита (design/screens/*.html), одной SVG-спрайтой. */
+/** Design-kit icons (design/screens/*.html), in a single SVG sprite. */
 export function IconSprite() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">

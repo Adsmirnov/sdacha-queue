@@ -1,31 +1,31 @@
-name: Ошибка
-description: Продукт ведёт себя не так, как требует регламент, спецификация или контракт.
+name: Bug
+description: The product behaves otherwise than the reglament, the spec or the contract requires.
 title: "[bug] "
 labels: ["bug"]
 body:
   - type: textarea
     id: steps
     attributes:
-      label: Шаги
-      description: Пользователь, время сервера (SDACHA_NOW), запросы или клики.
+      label: Steps
+      description: The user, the server time (SDACHA_NOW), the requests or the clicks.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Ожидалось
-      description: С ссылкой на §N.M, сценарий OpenSpec или поле контракта.
+      label: Expected
+      description: With a §N.M reference, an OpenSpec scenario or a contract field.
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Получено
-      description: Фактический ответ (код, тело) или скриншот.
+      label: Actual
+      description: The actual response (status, body) or a screenshot.
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Версия
-      description: Коммит, тег или версия контракта.
+      label: Version
+      description: The commit, the tag or the contract version.

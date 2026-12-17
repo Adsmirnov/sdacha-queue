@@ -1,7 +1,7 @@
-"""Граничные тесты порогов: ровно на границе, на секунду раньше и на секунду позже.
+"""Boundary tests for thresholds: exactly at the boundary, one second before and one second after.
 
-Ожидания записаны числами из регламента (REG-QUEUE-2 §3.4, §4.1, §5.1), а не вызовом функций
-из app.rules: тест не должен считать ответ той же функцией, которую проверяет.
+The expectations are written as numbers from the reglament (REG-QUEUE-2 §3.4, §4.1, §5.1), not by
+calling functions from app.rules: a test must not compute the answer with the function it checks.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -12,7 +12,7 @@ from conftest import ANNA, ASSIST
 SLOT = "2026-12-03T14:00:00Z"
 SLOT_T = datetime(2026, 12, 3, 14, 0, 0, tzinfo=UTC)
 
-# (секунд до начала слота, ожидаемый статус)
+# (seconds until the slot starts, expected status)
 LEAD_CASES = [(7201, 201), (7200, 201), (7199, 409)]
 
 
@@ -45,7 +45,7 @@ def test_boundary__attendance_slot_start(api, offset, status):
 
 @pytest.mark.parametrize(("offset", "status"), [(-1, 409), (0, 201), (1, 201)])
 def test_boundary__assignment_block_releases_at_slot_start(api, offset, status):
-    """D-19: запись на задание перестаёт блокировать новую с момента начала слота."""
+    """D-19: a booking stops blocking a new one for the assignment once the slot has started."""
     w = api.window("2026-12-03T14:00:00Z", "2026-12-03T15:00:00Z")
     fri = api.window("2026-12-04T14:00:00Z", "2026-12-04T15:00:00Z")
     api.book(ANNA, api.slot_at(w, SLOT), "hw-3")
@@ -54,7 +54,7 @@ def test_boundary__assignment_block_releases_at_slot_start(api, offset, status):
 
 
 def test_boundary__client_time_is_ignored(api):
-    """§1.2: сервер не принимает время клиента — заголовок Date не влияет на решение."""
+    """§1.2: the server ignores the client time — the Date header does not affect the decision."""
     w = api.window("2026-12-03T14:00:00Z", "2026-12-03T15:00:00Z")
     api.at("2026-12-03T12:00:01Z")
     r = api.client.post(

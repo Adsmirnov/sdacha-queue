@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Как отменить запись
+title: How to cancel a booking
 ---
 
-# Как отменить запись
+# How to cancel a booking
 
-Отменить свою активную запись можно, если до начала слота осталось не менее 2 часов; ровно за 2 часа — можно [§4.1]. Если до начала меньше 2 часов, кнопка отмены недоступна: напишите принимающему или преподавателю [§4.2].
+You can cancel your active booking if at least 2 hours remain before the slot starts; exactly 2 hours before is allowed [§4.1]. If less than 2 hours remain before the start, the cancel button is unavailable: write to the host or the teacher [§4.2].

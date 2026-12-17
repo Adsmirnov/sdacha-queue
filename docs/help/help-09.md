@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Мою запись отменил принимающий
+title: The host cancelled my booking
 ---
 
-# Мою запись отменил принимающий
+# The host cancelled my booking
 
-Принимающий своего окна и преподаватель могут отменить любую запись в любой момент, указав причину [§4.3]. Такая отмена не считается неявкой [§4.3].
+The host of the window and a teacher may cancel any booking at any time, stating a reason [§4.3]. Such a cancellation does not count as a no-show [§4.3].

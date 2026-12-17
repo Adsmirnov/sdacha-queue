@@ -1,4 +1,4 @@
-"""Ошибки API с машинным кодом из ``ErrorCode`` контракта."""
+"""API errors with a machine code from the contract's ``ErrorCode``."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ KNOWN_CODES = set(get_args(ErrorCode.model_fields["root"].annotation))
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str) -> None:
         if code not in KNOWN_CODES:
-            raise ValueError(f"Код {code} отсутствует в контракте api/openapi.yaml")
+            raise ValueError(f"Code {code} is missing in the contract api/openapi.yaml")
         super().__init__(message)
         self.status = status
         self.code = code
@@ -20,15 +20,15 @@ class ApiError(Exception):
 
 
 def unknown_user() -> ApiError:
-    return ApiError(401, "UNKNOWN_USER", "Выберите пользователя.")
+    return ApiError(401, "UNKNOWN_USER", "Select a user.")
 
 
-def forbidden(message: str = "Недостаточно прав.") -> ApiError:
+def forbidden(message: str = "Insufficient permissions.") -> ApiError:
     return ApiError(403, "FORBIDDEN", message)
 
 
 def not_found(what: str) -> ApiError:
-    return ApiError(404, "NOT_FOUND", f"Не найдено: {what}.")
+    return ApiError(404, "NOT_FOUND", f"Not found: {what}.")
 
 
 def validation(message: str) -> ApiError:

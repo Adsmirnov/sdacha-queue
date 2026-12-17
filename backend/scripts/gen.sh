@@ -1,6 +1,6 @@
 #!/bin/sh
-# Генерация Pydantic-моделей из единого контракта api/openapi.yaml.
-# Сгенерированное руками не правим: меняем контракт и перезапускаем этот скрипт.
+# Generates Pydantic models from the single contract api/openapi.yaml.
+# Never edit generated code by hand: change the contract and re-run this script.
 set -eu
 cd "$(dirname "$0")/.."
 uv run datamodel-codegen \

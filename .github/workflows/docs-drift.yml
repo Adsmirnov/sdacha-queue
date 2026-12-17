@@ -1,7 +1,7 @@
 name: docs-drift
 
-# Документация против контракта и регламента.
-# Детерминированная часть роняет job; AI-часть только дописывает смысловые расхождения в summary.
+# Documentation against the contract and the reglament.
+# The deterministic part fails the job; the AI part only adds semantic discrepancies to the summary.
 on:
   pull_request:
     paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**"]
@@ -9,7 +9,7 @@ on:
     branches: [main]
     paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**"]
   schedule:
-    - cron: "0 6 * * 1"   # раз в неделю: документация устаревает и без PR
+    - cron: "0 6 * * 1"   # once a week: documentation goes stale even without a PR
   workflow_dispatch:
 
 permissions:
@@ -21,12 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Детерминированная часть (пути, коды, §, пороги, ссылки)
+      - name: Deterministic part (paths, codes, §, thresholds, links)
         id: det
         continue-on-error: true
         run: python3 tools/ai/docs_check.py --out docs_check.md
 
-      - name: AI-часть — смысловые расхождения
+      - name: AI part — semantic discrepancies
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
@@ -50,6 +50,6 @@ jobs:
             context.md
             .ai/
 
-      - name: Красная детерминированная часть роняет job
+      - name: A red deterministic part fails the job
         if: steps.det.outcome == 'failure'
         run: exit 1

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Детерминированный триаж issue: метки по шаблону и проверка обязательных разделов.
+"""Deterministic issue triage: template labels and a check of the mandatory sections.
 
-Вход: JSON issue из GitHub (title, body, labels). Выход: JSON с метками для добавления
-и списком замечаний — workflow публикует их комментарием.
+Input: issue JSON from GitHub (title, body, labels). Output: JSON with labels to add and a list
+of notes — the workflow publishes them as a comment. Both the English and the legacy Russian
+template wording are recognised.
 
-Правила:
-* фича (метка enhancement или заголовок «[feature]») обязана иметь раздел «Критерии приёмки»
-  с хотя бы одним сценарием «Дано … Когда … Тогда …»;
-* фича ссылается на пункт регламента (§N.M) или явно пишет «требует изменения регламента»;
-* ссылки §N.M проверяются по действующей редакции;
-* bug обязан иметь «Шаги» и «Ожидалось / получено».
+Rules:
+* a feature (the enhancement label or a «[feature]» title) must have an Acceptance criteria
+  section with at least one «Given … When … Then …» scenario;
+* a feature references a reglament clause (§N.M) or explicitly says «requires a reglament change»;
+* §N.M references are checked against the edition in force;
+* a bug must have Steps and Expected / Actual sections.
 """
 from __future__ import annotations
 
@@ -43,35 +44,37 @@ def main() -> None:
             "question" if "question" in labels or title.lower().startswith("[question]") else None)
     if kind == "feature":
         add.add("enhancement")
-        ac = re.search(r"Критерии приёмки(.+?)(?:\n###|\Z)", body, re.S)
-        scen = len(re.findall(r"Дано.+?Когда.+?Тогда", ac.group(1), re.S)) if ac else 0
+        ac = re.search(r"Acceptance criteria(.+?)(?:\n###|\Z)", body, re.S)
+        scen = len(re.findall(r"Given.+?When.+?Then", ac.group(1), re.S)) if ac else 0
         if scen == 0:
-            notes.append("Нет критериев приёмки в форме «Дано … Когда … Тогда …» — задачу нельзя проверить.")
+            notes.append("No acceptance criteria in the «Given … When … Then …» form — the task cannot be verified.")
             add.add("needs-acceptance-criteria")
         refs = re.findall(r"§\s?(\d+\.\d+)", body)
-        proposes_change = "требует изменения регламента" in body.lower()
+        low = body.lower()
+        proposes_change = ("requires a reglament change" in low
+                           or "requires a regulation change" in low)
         bad = [r for r in refs if r not in points()]
         if bad and not proposes_change:
-            notes.append("Ссылки на несуществующие пункты регламента: " + ", ".join(f"§{r}" for r in bad))
+            notes.append("References to missing reglament clauses: " + ", ".join(f"§{r}" for r in bad))
         elif bad:
-            # Issue предлагает новый пункт — несуществующий номер ожидаем, это не ошибка автора.
-            notes.append("Предлагаемые пункты (в действующей редакции их нет): " + ", ".join(f"§{r}" for r in bad)
-                         + ". Нужно решение владельца.")
+            # The issue proposes a new clause — a missing number is expected, not the author's error.
+            notes.append("Proposed clauses (absent from the edition in force): " + ", ".join(f"§{r}" for r in bad)
+                         + ". An owner decision is needed.")
         if not refs and not proposes_change:
-            notes.append("Нет ссылки на пункт регламента и нет пометки «требует изменения регламента».")
+            notes.append("No reference to a reglament clause and no «requires a reglament change» mark.")
         if proposes_change:
             add.add("needs-reglament-change")
     elif kind == "bug":
         add.add("bug")
-        for section in ("Шаги", "Ожидалось", "Получено"):
+        for section in ("Steps", "Expected", "Actual"):
             if section not in body:
-                notes.append(f"Нет раздела «{section}».")
+                notes.append(f"No «{section}» section.")
     elif kind == "question":
         add.add("question")
     else:
-        notes.append("Issue создана не по шаблону: выберите feature, bug или question.")
+        notes.append("The issue was not created from a template: choose feature, bug or question.")
         add.add("needs-template")
-    # «Готово к работе» — только если нет замечаний и не ждём решения владельца по регламенту.
+    # «Ready for review» — only when there are no notes and no owner decision on the reglament is pending.
     if not notes and kind == "feature" and "needs-reglament-change" not in add:
         add.add("ready-for-review")
     Path(a.out).write_text(json.dumps({"kind": kind, "add_labels": sorted(add), "notes": notes},

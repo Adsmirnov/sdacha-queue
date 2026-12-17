@@ -1,7 +1,7 @@
 name: design
 
-# Дизайн-система как гейт: цвета и контуры берутся из tokens.css, пары проверяются по WCAG.
-# Макеты и аудит клавиатуры (design/shoot.mjs) требуют Playwright и идут вручную.
+# The design system as a gate: colours and outlines come from tokens.css, pairs are checked by WCAG.
+# Mockups and the keyboard audit (design/shoot.mjs) need Playwright and run by hand.
 on:
   push:
     branches: [main]
@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Контраст токенов (WCAG 2.x)
+      - name: Token contrast (WCAG 2.x)
         run: python3 design/check_contrast.py
 
-      - name: Зеркало токенов (tokens.css → tokens.json)
+      - name: Token mirror (tokens.css → tokens.json)
         run: python3 design/check_tokens.py

@@ -64,7 +64,7 @@ export interface paths {
         };
         /**
          * Windows for a period
-         * @description Windows with slots and occupancy. A student sees only «свободен / занят» and their
+         * @description Windows with slots and occupancy. A student sees only «free / taken» and their
          *     own bookings, not other students' names (REG-QUEUE-2 §6.1).
          */
         get: operations["listWindows"];
@@ -92,8 +92,8 @@ export interface paths {
         put?: never;
         /**
          * Cancel a window
-         * @description Teacher only. The window's active bookings are cancelled with the reason «окно
-         *     отменено» and do not count as no-shows (REG-QUEUE-2 §2.5).
+         * @description Teacher only. The window's active bookings are cancelled with the reason «window
+         *     cancelled» and do not count as no-shows (REG-QUEUE-2 §2.5).
          */
         post: operations["cancelWindow"];
         delete?: never;
@@ -395,7 +395,7 @@ export interface components {
                 /**
                  * @example {
                  *       "code": "UNKNOWN_USER",
-                 *       "message": "Выберите пользователя."
+                 *       "message": "Choose a user."
                  *     }
                  */
                 "application/json": components["schemas"]["Error"];
@@ -410,7 +410,7 @@ export interface components {
                 /**
                  * @example {
                  *       "code": "FORBIDDEN",
-                 *       "message": "Недостаточно прав."
+                 *       "message": "Not enough permissions."
                  *     }
                  */
                 "application/json": components["schemas"]["Error"];
@@ -425,7 +425,7 @@ export interface components {
                 /**
                  * @example {
                  *       "code": "NOT_FOUND",
-                 *       "message": "Не найдено."
+                 *       "message": "Not found."
                  *     }
                  */
                 "application/json": components["schemas"]["Error"];
@@ -443,7 +443,7 @@ export interface components {
                 /**
                  * @example {
                  *       "code": "WINDOW_NOT_DIVISIBLE",
-                 *       "message": "Длина окна должна быть кратна длине слота."
+                 *       "message": "The window length must be a multiple of the slot length."
                  *     }
                  */
                 "application/json": components["schemas"]["Error"];
@@ -495,7 +495,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "id": "u-st-1",
-                     *       "name": "Анна Смирнова",
+                     *       "name": "Anna Smirnova",
                      *       "role": "student",
                      *       "noShowCount": 0
                      *     }
@@ -546,11 +546,11 @@ export interface operations {
                      * @example [
                      *       {
                      *         "id": "hw-3",
-                     *         "title": "ДЗ-3. Интерполяция"
+                     *         "title": "HW-3. Interpolation"
                      *       },
                      *       {
                      *         "id": "lab-2",
-                     *         "title": "Лабораторная 2"
+                     *         "title": "Lab 2"
                      *       }
                      *     ]
                      */
@@ -636,7 +636,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "reason": "Преподаватель болен"
+                 *       "reason": "The lecturer is ill"
                  *     }
                  */
                 "application/json": components["schemas"]["CancelRequest"];
@@ -714,7 +714,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "code": "NO_SHOW_LIMIT",
-                     *       "message": "У вас две неявки. Записаться можно только через преподавателя."
+                     *       "message": "You have two no-shows. Only a teacher can book you now."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -735,7 +735,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "code": "SLOT_TAKEN",
-                     *       "message": "Слот уже занят. Выберите другой."
+                     *       "message": "The slot is already taken. Choose another one."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -806,7 +806,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "code": "TOO_LATE",
-                     *       "message": "До начала меньше 2 часов. Обратитесь к принимающему или преподавателю."
+                     *       "message": "Less than 2 hours before the start. Contact the host or the teacher."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -859,7 +859,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "code": "SLOT_NOT_STARTED",
-                     *       "message": "Слот ещё не начался."
+                     *       "message": "The slot has not started yet."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];

@@ -4,21 +4,21 @@ version: 3
 status: draft
 effective_from: null
 topic: queue
-title: Регламент записи на сдачу заданий курса (проект редакции 3)
+title: Reglament for booking submission slots (draft edition 3)
 ---
 
-# Проект редакции 3 (не действует)
+# Draft edition 3 (not in force)
 
-Предложения к обсуждению. Решение не принято.
+Proposals for discussion. No decision has been made.
 
-## §3. Запись
+## §3. Booking
 
-3.6. Предложение: если свободных слотов нет, студент может встать в лист ожидания на окно.
+3.6. Proposal: if there are no free slots, a student may join a waiting list for the window.
 
-## §4. Отмена записи
+## §4. Cancelling a booking
 
-4.1. Предложение: разрешить самостоятельную отмену, если до начала слота осталось не менее 1 часа.
+4.1. Proposal: allow self-cancellation if at least 1 hour remains before the slot starts.
 
-## §5. Явка
+## §5. Attendance
 
-5.5. Предложение: снимать одну неявку автоматически через 30 дней.
+5.5. Proposal: remove one no-show automatically after 30 days.

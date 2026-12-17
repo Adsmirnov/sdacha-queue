@@ -4,9 +4,9 @@ status: active
 effective_from: 2026-11-01T00:00:00Z
 based_on: REG-QUEUE-2
 audience: student
-title: Оценки, дедлайны и продление сроков
+title: Grades, deadlines and deadline extensions
 ---
 
-# Оценки, дедлайны и продление сроков
+# Grades, deadlines and deadline extensions
 
-Сервис ведёт запись на сдачу, отмену и отметку явки [§1.1]. Оценки, сроки сдачи заданий и продление сроков регламент не регулирует — по этим вопросам обращайтесь к преподавателю [§7.2].
+The service handles booking for submissions, cancellation and attendance marking [§1.1]. The reglament does not cover grades, assignment deadlines or deadline extensions — ask the teacher about those [§7.2].

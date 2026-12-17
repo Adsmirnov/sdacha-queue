@@ -9,10 +9,10 @@ from app.clock import FixedClock
 from app.db import Store, seed_reference
 from app.main import create_app
 
-# Серверное время по умолчанию: 09:00Z (12:00 МСК) — за 5 часов до слотов сценариев (14:00Z).
-# На границу в 2 часа тест выходит только явно, через api.at(...). Раньше здесь стояло 12:00Z, и подготовка
-# данных во всех тестах сидела ровно на границе: мутация «>= → >» красила 25 тестов из 43
-# (журнал кейса, вне репозитория; эпизод «шумный детектор»).
+# Default server time: 09:00Z (12:00 MSK) — 5 hours before the scenario slots (14:00Z).
+# A test reaches the 2-hour boundary only explicitly, via api.at(...). Earlier this was 12:00Z, and the
+# setup in every test sat exactly on the boundary: the mutation ">= → >" painted 25 of 43 tests red
+# (the case log, outside the repository; episode "a noisy detector").
 T0 = datetime(2026, 12, 3, 9, 0, 0, tzinfo=UTC)
 
 TEACHER, ASSIST, ASSIST2 = "u-te-1", "u-as-1", "u-as-2"
@@ -20,7 +20,7 @@ ANNA, BORIS, VERA = "u-st-1", "u-st-2", "u-st-3"
 
 
 class Api:
-    """Тонкая обёртка: запросы от имени пользователя + управление часами сервера."""
+    """A thin wrapper: requests as a user + control of the server clock."""
 
     def __init__(self, client: TestClient, clock: FixedClock) -> None:
         self.client = client
@@ -48,7 +48,7 @@ class Api:
         for s in window["slots"]:
             if datetime.fromisoformat(s["startsAt"].replace("Z", "+00:00")) == at:
                 return s["id"]
-        raise AssertionError(f"нет слота {iso}")
+        raise AssertionError(f"no slot {iso}")
 
     def book(self, user: str, slot: str, assignment: str = "hw-3", student: str | None = None):
         body = {"slotId": slot, "assignmentId": assignment}
@@ -71,10 +71,10 @@ class Api:
         return self.call("GET", "/api/me", user).json()["noShowCount"]
 
     def past_no_shows(self, student: str, assignments: list[str], host: str = ASSIST) -> None:
-        """Неявки в прошлом окне 02.12 — честным путём: записать до начала слота, отметить после.
+        """No-shows in a past window on 02.12 — the honest way: book before the slot starts, mark after.
 
-        На начавшийся слот не записывает никто, даже преподаватель (D-21), поэтому часы
-        переводятся назад на время записи и возвращаются в T0.
+        Nobody books a slot that has already started, a teacher included (D-21), so the clock
+        is moved back for the booking and returned to T0.
         """
         past = self.window("2026-12-02T09:00:00Z", "2026-12-02T10:00:00Z", host=host)
         self.at("2026-12-02T08:00:00Z")

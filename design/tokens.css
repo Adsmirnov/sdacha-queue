@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────────
- * design/tokens.css — «Очередь на сдачу»
+ * design/tokens.css — Sdacha Queue
  *
  * Canonical compiled tokens of the design system (Open Design package
  * contract: manifest.json + DESIGN.md + tokens.css). Shared schema tokens
@@ -15,7 +15,7 @@
   --bg:           #f8f7f3;   /* warm paper: the app is used for hours on a lab PC */
   --surface:      #ffffff;
   --fg:           #1c1f26;
-  --accent:       #1d5a86;   /* «чернила»: the only brand colour, primary action + selection */
+  --accent:       #1d5a86;   /* ink: the only brand colour, primary action + selection */
   --font-display: "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif;
   --font-body:    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 

@@ -1,4 +1,4 @@
-/* design/components.css — component styles of «Очередь на сдачу».
+/* design/components.css — component styles of Sdacha Queue.
  * Uses only var(--*) from tokens.css. No raw colours outside tokens.css.
  * Shared by kit.html and screens/*.html; the frontend ports these rules
  * into React components one-to-one (see DESIGN.md §5 and state-map.md). */
@@ -194,7 +194,7 @@ a:hover { color: var(--accent-hover); }
 .slot--closed .slot__time { font-weight: 400; }
 .slot--error .slot__face { border: 2px solid var(--slot-error-border); }
 
-/* Скелет загрузки (DESIGN.md §6). */
+/* Loading skeleton (DESIGN.md §6). */
 .slot--skeleton .slot__face { background: var(--surface-warm); border: 1px dashed var(--border-soft); }
 @media (prefers-reduced-motion: no-preference) {
   .slot--skeleton .slot__face { animation: skeleton-pulse 1.2s var(--ease-standard) infinite; }
@@ -228,7 +228,7 @@ a:hover { color: var(--accent-hover); }
 .day-table tbody tr + tr td, .day-table tbody tr + tr th { border-top: 1px solid var(--border-soft); }
 .day-table tbody th { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .row--now { background: var(--accent-tint); }
-.row--now th::after { content: " · сейчас"; font-family: var(--font-body); font-weight: 400; font-size: var(--text-xs); color: var(--accent-hover); }
+.row--now th::after { content: " · now"; font-family: var(--font-body); font-weight: 400; font-size: var(--text-xs); color: var(--accent-hover); }
 .row--empty td, .row--empty th { color: var(--muted); }
 .row--cancelled .who { text-decoration: line-through; color: var(--muted); }
 

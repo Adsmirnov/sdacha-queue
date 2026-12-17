@@ -1,7 +1,7 @@
-"""HTTP-слой: 12 операций контракта api/openapi.yaml.
+"""HTTP layer: 12 operations of the contract api/openapi.yaml.
 
-Модели запросов и ответов — сгенерированные из контракта (app/generated/models.py).
-Правила — в app/rules.py, сценарии — в app/service.py.
+Request and response models are generated from the contract (app/generated/models.py).
+Rules are in app/rules.py, use cases are in app/service.py.
 """
 
 from __future__ import annotations
@@ -39,10 +39,10 @@ CONTRACT = Path(__file__).resolve().parents[2] / "api" / "openapi.yaml"
 
 
 def contract_version() -> str:
-    """Версия — из api/openapi.yaml, а не из второго места, которое разъедется с контрактом."""
+    """The version comes from api/openapi.yaml, not from a second place that would drift."""
     m = re.search(r"^  version:\s*(\S+)$", CONTRACT.read_text(encoding="utf-8"), re.M)
     if m is None:
-        raise RuntimeError(f"в {CONTRACT} нет info.version")
+        raise RuntimeError(f"{CONTRACT} has no info.version")
     return m.group(1)
 
 
@@ -53,10 +53,10 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
         seed_demo(store, clock.now())
     service = Service(store, clock)
 
-    # Своя схема FastAPI отключена: единственный источник формы — api/openapi.yaml,
-    # его же читает schemathesis в tests/test_contract.py. Вторая схема — это второй источник.
+    # FastAPI's own schema is off: the only source of shape is api/openapi.yaml,
+    # which schemathesis reads in tests/test_contract.py. A second schema is a second source.
     app = FastAPI(
-        title="Очередь на сдачу",
+        title="Sdacha Queue",
         version=contract_version(),
         docs_url=None,
         redoc_url=None,
@@ -76,15 +76,16 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, e: StarletteHTTPException) -> JSONResponse:
-        """Тело любой ошибки — схема Error контракта. Нечитаемое тело — 422 VALIDATION_ERROR (не 400:
-        такого статуса в контракте нет). Для 405 заголовок Allow перечисляет все методы пути."""
+        """The body of any error is the contract's Error schema. An unreadable body is 422
+        VALIDATION_ERROR (not 400: the contract has no such status). For 405 the Allow header
+        lists every method of the path."""
         if e.status_code == 400:
             return JSONResponse(
-                {"code": "VALIDATION_ERROR", "message": "Тело запроса не разобрано как JSON."},
+                {"code": "VALIDATION_ERROR", "message": "The request body is not valid JSON."},
                 status_code=422,
             )
         if e.status_code == 404:
-            return JSONResponse({"code": "NOT_FOUND", "message": "Нет такого адреса API."}, status_code=404)
+            return JSONResponse({"code": "NOT_FOUND", "message": "No such API path."}, status_code=404)
         headers = dict(e.headers or {})
         if e.status_code == 405:
             methods: set[str] = set()
@@ -102,7 +103,7 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
         first = e.errors()[0] if e.errors() else {}
         where = ".".join(str(p) for p in first.get("loc", ()))
         return JSONResponse(
-            {"code": "VALIDATION_ERROR", "message": f"Некорректное поле {where}: {first.get('msg', '')}"},
+            {"code": "VALIDATION_ERROR", "message": f"Invalid field {where}: {first.get('msg', '')}"},
             status_code=422,
         )
 
@@ -124,7 +125,7 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
         return s.list_assignments(x_user_id)
 
     def server_time(s: Service, response: Response):
-        """Один момент времени на запрос: им вычислены флаги, он же — в заголовке X-Server-Time."""
+        """One moment in time per request: the flags are computed for it, it goes into X-Server-Time."""
         now = s.now()
         response.headers["X-Server-Time"] = now.isoformat().replace("+00:00", "Z")
         return now
@@ -189,10 +190,10 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
 
 
 def _date_param(name: str):
-    """Дата строго в формате YYYY-MM-DD (format: date в контракте).
+    """A date strictly as YYYY-MM-DD (format: date in the contract).
 
-    Pydantic в мягком режиме принимает ``date=0`` как 1970-01-01 (Unix-время) — это поймал schemathesis,
-    см. журнал кейса (вне репозитория). Поэтому разбираем строку сами.
+    In lax mode Pydantic accepts ``date=0`` as 1970-01-01 (Unix time) — schemathesis caught that,
+    see the case log (outside the repository). So we parse the string ourselves.
     """
     from fastapi import Query
 
@@ -202,11 +203,11 @@ def _date_param(name: str):
                 raise ValueError
             return date.fromisoformat(value)
         except ValueError as e:
-            raise ApiError(422, "VALIDATION_ERROR", f"Параметр {name}: ожидается дата ГГГГ-ММ-ДД.") from e
+            raise ApiError(422, "VALIDATION_ERROR", f"Parameter {name}: expected a YYYY-MM-DD date.") from e
 
     return dep
 
 
 def app_factory() -> FastAPI:
-    """Точка запуска: ``uv run uvicorn app.main:app_factory --factory``."""
+    """Entry point: ``uv run uvicorn app.main:app_factory --factory``."""
     return create_app(demo=os.environ.get("SDACHA_DEMO", "1") == "1")

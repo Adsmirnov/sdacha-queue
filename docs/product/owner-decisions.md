@@ -12,14 +12,14 @@ the course author.
 - **D-01. When do self-booking and self-cancellation close?** You can book and cancel if there are
   **at least 2 hours** before the slot starts. Exactly two hours — allowed. Later — only through a
   teacher or an assistant. Why: the student needs time to prepare and a freed slot should go to
-  someone else. The boundary is inclusive so that the rule reads as «не менее 2 часов».
+  someone else. The boundary is inclusive so that the rule reads as "at least 2 hours".
 - **D-02. How many no-shows before self-booking is closed?** Two or more no-shows in the course —
   self-booking is closed. A teacher can still book such a student. A no-show after the closing time
   does not close anything beyond what is already closed.
 - **D-03. What happens to the no-show counter after a reset?** After a teacher resets the counter the
   student can book themselves again. A repeated no-show starts the counter from one.
 - **D-04. Can a student hold two bookings in one window?** Yes, if they are for different assignments
-  — for example, ДЗ-3 and Лабораторная 2. One assignment — one active booking.
+  — for example, HW-3 and Lab 2. One assignment — one active booking.
 - **D-05. What takes priority: a new booking or a cancellation?** No conflict: a slot can hold one
   active booking. A student cannot book a slot they already hold; they cancel and book another.
 - **D-06. Slot length?** 15 minutes by default; the teacher can set another length when creating the
@@ -30,7 +30,7 @@ the course author.
   assistant sees only the windows where they are the host.
 - **D-09. Can a student see who booked a slot?** No. They see only that the slot is taken and their
   own bookings. Administrators see names.
-- **D-10. Does a student see a cancelled window?** Yes, marked «Окно отменено»: the record of the
+- **D-10. Does a student see a cancelled window?** Yes, marked "Window cancelled": the record of the
   cancellation stays — the student knows why the slot disappeared.
 - **D-11. Can a teacher cancel someone else's window?** Yes, any window: the teacher answers for the
   schedule.
@@ -41,7 +41,7 @@ the course author.
 - **D-14. Is there an appointment for retaking?** No, a retake goes through the same record: an
   assignment, a window and a slot opened at the regular hours.
 - **D-15. What if a student booked a slot and simply does not come?** After the slot starts, the host
-  marks «Не пришёл». The counter grows; at two no-shows self-booking is closed.
+  marks "No-show". The counter grows; at two no-shows self-booking is closed.
 - **D-16. Can a teacher come without a window?** No. Any appointment goes through a window opened in
   advance: the windows are the schedule that students see.
 - **D-17. Is there an automatic reminder?** No, a later release. A reminder without a notification

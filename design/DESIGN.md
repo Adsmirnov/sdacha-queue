@@ -38,12 +38,12 @@ screen (a button + the selected slot).
 **Slot states** (a C-extension `--slot-*`) differ on four channels at once — fill, outline, hatching,
 label — so colour is not the only signal (WCAG 1.4.1):
 
-- **Свободен** — paper fill, a solid `--border` outline, the label «Свободен».
-- **Выбран** — ink fill, no outline, the label «Выбран».
-- **Занят** — `--surface-warm` with diagonal hatching, a soft outline, the label «Занят».
-- **Ваша запись** — `--accent-tint`, a 2 px ink outline, a check icon and the label «Ваша: ДЗ-3».
-- **Запись закрыта (< 2 ч)** — background fill, a dashed outline, a lock icon and the label «Запись
-  закрыта».
+- **Free** — paper fill, a solid `--border` outline, the label “Free”.
+- **Selected** — ink fill, no outline, the label “Selected”.
+- **Taken** — `--surface-warm` with diagonal hatching, a soft outline, the label “Taken”.
+- **Yours** — `--accent-tint`, a 2 px ink outline, a check icon and the label “Yours: HW-3”.
+- **Booking closed (< 2 h)** — background fill, a dashed outline, a lock icon and the label “Booking
+  closed”.
 
 Why `--warn` rather than `--danger` for refusals by a rule: "someone just took the slot", "you are
 already booked", "too late" are normal operation, not a failure. Red marks only a no-show, the
@@ -58,7 +58,7 @@ no-show restriction and a technical error.
   stays straight, and the time stands out from the text.
 - A 1.2 scale from 16 px: 12 / 14 / 16 / 18 / 22 / 28 / 34 / 40. Body text 16 px, never below 14 px
   in the interface; 12 px only for uppercase labels with letter-spacing.
-- All dates and times are Moscow time, with an explicit «МСК» in the header (reglament §1.2; the
+- All dates and times are Moscow time, with an explicit “MSK” in the header (reglament §1.2; the
   server stores UTC).
 
 ## 4. Spacing, grid, sizes
@@ -91,7 +91,7 @@ All variants are in [`kit.html`](kit.html). Names match the future React compone
 Rules:
 - A slot is a native radio button inside a `<label>`; unavailable slots are `disabled`, but the label
   stays readable.
-- An unavailable «Отменить запись» button is `aria-disabled="true"` + `aria-describedby` pointing at
+- An unavailable “Cancel booking” button is `aria-disabled="true"` + `aria-describedby` pointing at
   the explanation: it is visible and reachable from the keyboard, so the reason can be read.
 - A destructive action (cancellation) is a quiet red button and a confirmation inside the card, with
   no modal.
@@ -101,10 +101,9 @@ Rules:
 By the Open Design `state-coverage` craft rule every surface has five states: loading, empty, error,
 data, edge case. For the MVP:
 
-- **Loading** — a skeleton of 12 grey slots; the booking button — «Записываем…» with a spinner and
-  `aria-busy`.
-- **Empty** — «На этой неделе окон нет. Преподаватель публикует окна заранее — загляните позже»; in
-  the day schedule — «На этот день окон приёма нет».
+- **Loading** — a skeleton of 12 grey slots with `aria-busy`; the booking button shows a spinner.
+- **Empty** — “No windows this week. A teacher publishes windows in advance — check back later”; in
+  the day schedule — “No windows on this day”.
 - **Error** — the banner answers three questions: what happened, why (a reglament clause), what to
   do. The user's choice survives an error. The text comes from [state-map.md](state-map.md) by
   `code`, not from the server's `message`: the interface does not depend on backend wording.
@@ -117,7 +116,7 @@ data, edge case. For the MVP:
   (21 pairs, all pass).
 - Focus: `--focus-ring` = 2 px of paper + 2 px of ink, visible on any background; for the attendance
   segment an inner 3 px ring.
-- Keyboard: the «К записи» link first; Tab order = reading order; slots form one radio group
+- Keyboard: the “Skip to content” link first; Tab order = reading order; slots form one radio group
   (arrows inside, Tab out).
 - Colour is never the only signal: labels, icons, hatching, strikethrough.
 - `prefers-reduced-motion` zeroes animation durations.
@@ -133,11 +132,11 @@ data, edge case. For the MVP:
 
 ## 9. Interface texts
 
-- Address the user as «вы»; button labels are verbs: «Записаться на 15:30», «Отменить запись», «Да,
-  отменить», «Оставить».
-- Numbers of a rule come from the reglament, no liberties: «не позже чем за 2 часа до начала слота»,
-  «меньше 2 часов» (the boundary is inclusive — §3.4, §4.1).
-- Not «Ошибка 409» but what happened and what to do. The machine code is small at the bottom of the
+- Address the user as “you”; button labels are verbs: “Book 15:30”, “Cancel booking”, “Yes, cancel”,
+  “Keep”.
+- Numbers of a rule come from the reglament, no liberties: “no later than 2 hours before the slot
+  starts”, “less than 2 hours” (the boundary is inclusive — §3.4, §4.1).
+- Not “Error 409” but what happened and what to do. The machine code is small at the bottom of the
   banner — for support and debugging.
 - Do not invent features outside the MVP: a waiting list, a one-button reschedule, notifications
   (PRD §6).

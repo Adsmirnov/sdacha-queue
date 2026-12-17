@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// Дизайн-система — единственный источник стилей. Импортируем прямо из design/, без копий:
-// правка токена у дизайнера сразу видна в приложении (design/DESIGN.md).
+// The design system is the only source of styles. Imported straight from design/, no copies:
+// a token changed by the designer is visible in the app at once (design/DESIGN.md).
 import "../../design/tokens.css";
 import "../../design/components.css";
 import "./app.css";

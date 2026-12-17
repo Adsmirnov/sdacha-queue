@@ -1,6 +1,6 @@
-"""Контрактные тесты: schemathesis генерирует запросы по api/openapi.yaml и проверяет,
-что каждый ответ приложения соответствует контракту: схема тела, задокументированный статус,
-нет 5xx, без X-User-Id — 401, а не данные.
+"""Contract tests: schemathesis generates requests from api/openapi.yaml and checks that every
+application response matches the contract: body schema, a documented status, no 5xx, and 401 rather
+than data when X-User-Id is missing.
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ from app.main import create_app
 BACKEND = Path(__file__).resolve().parents[1]
 CONTRACT = BACKEND.parent / "api" / "openapi.yaml"
 
-# Запросы идут от разных ролей: преподаватель, ассистент, студент, студент с неявкой,
-# неизвестный пользователь. Так задокументированные 401/403 тоже сверяются со схемой Error.
+# Requests go as different roles: a teacher, an assistant, a student, a student with a no-show,
+# an unknown user. That way the documented 401/403 are checked against the Error schema too.
 USERS = ["u-te-1", "u-as-1", "u-st-1", "u-st-4", "nobody"]
 
 
@@ -31,8 +31,8 @@ def contract_schema(tmp_path_factory):
     seed_demo(store, T0)
     app = create_app(store, FixedClock(T0))
     config = schemathesis.Config.from_path(str(BACKEND / "schemathesis.toml"))
-    # Схема — из файла контракта, а не сгенерированная FastAPI: проверяем приложение против
-    # договора, а не против его самоописания. Запросы идут прямо в ASGI-приложение.
+    # The schema comes from the contract file, not from FastAPI: we check the application against
+    # the agreement, not against its self-description. Requests go straight into the ASGI app.
     schema = schemathesis.openapi.from_path(CONTRACT, config=config)
     schema.app = app
 

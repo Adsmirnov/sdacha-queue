@@ -1,9 +1,9 @@
-"""Изменение openspec/changes/archive/2026-11-30-add-availability-flags: признаки доступности в ответах.
+"""Change openspec/changes/archive/2026-11-30-add-availability-flags: availability flags in responses.
 
-Сценарии — по одному тесту (имя = спецификация__требование__сценарий). Ожидания записаны числами
-регламента (7200 секунд, §3.4, §4.1), а не вызовом app.rules: тест не считает ответ той же функцией,
-которую проверяет. Последние тесты — согласованность: флаг GET совпадает с исходом POST
-в тот же момент серверного времени.
+Scenarios — one test each (name = spec__requirement__scenario). The expectations are written as
+numbers from the reglament (7200 seconds, §3.4, §4.1), not by calling app.rules: a test must not
+compute the answer with the function it checks. The last tests are consistency: the GET flag matches
+the POST outcome at the same moment of server time.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -23,7 +23,7 @@ def _slot(api, user: str, slot_id: str) -> tuple[dict, str]:
         for s in w["slots"]:
             if s["id"] == slot_id:
                 return s, r.headers.get("X-Server-Time", "")
-    raise AssertionError(f"нет слота {slot_id}")
+    raise AssertionError(f"no slot {slot_id}")
 
 
 def _my(api, user: str, booking_id: str) -> dict:
@@ -32,7 +32,7 @@ def _my(api, user: str, booking_id: str) -> dict:
     return next(b for b in r.json() if b["id"] == booking_id)
 
 
-# ---- windows: Доступность слота для записи ---------------------------------------------------
+# ---- windows: Slot booking availability -----------------------------------------------------
 
 
 def test_windows__availability__exactly_on_boundary(api):
@@ -85,7 +85,7 @@ def test_windows__availability__teacher_after_threshold(api):
 
 
 def test_windows__availability__assistant(api):
-    """Ассистент не записывает: флаг ложный, причина — тот же код, что ответит POST."""
+    """An assistant cannot book: the flag is false, the reason is the same code POST answers with."""
     w = api.window(*THU)
     sid = api.slot_at(w, SLOT)
     api.at("2026-12-03T12:00:00Z")
@@ -95,7 +95,7 @@ def test_windows__availability__assistant(api):
     assert (r.status_code, r.json()["code"]) == (403, "FORBIDDEN")
 
 
-# ---- booking: Признак возможности отмены -----------------------------------------------------
+# ---- booking: Cancellation availability flag -------------------------------------------------
 
 
 def test_booking__cancellable__exactly_two_hours(api):
@@ -128,10 +128,10 @@ def test_booking__cancellable__cancelled_booking(api):
     assert (got["cancellable"], got["cancelBlockReason"]) == (False, "BOOKING_NOT_ACTIVE")
 
 
-# ---- согласованность: флаг GET = исход POST в тот же момент -------------------------------
+# ---- consistency: the GET flag = the POST outcome at the same moment ----------------------
 
 
-# lead = 60 / 0 / -60 у преподавателя: запись в последнюю минуту — да, на начавшийся слот — нет (D-21).
+# lead = 60 / 0 / -60 for a teacher: booking in the last minute — yes, onto a started slot — no (D-21).
 @pytest.mark.parametrize("lead", [7201, 7200, 7199, 3600, 60, 0, -60])
 @pytest.mark.parametrize("user", [ANNA, TEACHER])
 def test_consistency__bookable_matches_create_booking(api, lead, user):

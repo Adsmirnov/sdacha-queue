@@ -6,12 +6,12 @@ import { TeacherDay } from "./TeacherDay";
 import { Banner, IconSprite } from "./ui";
 import { loadErrorView } from "./view";
 
-const ROLE_LABEL: Record<User["role"], string> = { student: "студент", assistant: "ассистент", teacher: "преподаватель" };
+const ROLE_LABEL: Record<User["role"], string> = { student: "student", assistant: "assistant", teacher: "teacher" };
 const STORAGE_KEY = "sdacha.userId";
 
 type LoadState = "loading" | "ready" | "error";
 
-/** Учебный вход (D-12): выбор пользователя из GET /api/users, без пароля. */
+/** Course sign-in (D-12): pick a user from GET /api/users, no password. */
 export function App() {
   const [users, setUsers] = useState<User[]>([]);
   const [usersState, setUsersState] = useState<LoadState>("loading");
@@ -63,7 +63,7 @@ export function App() {
   );
 
   useEffect(() => {
-    // Загрузка с сервера — внешняя система; setState вызывается после await, не синхронно.
+    // Loading from the server is an external system; setState runs after await, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadUsers().then((data) => {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -77,24 +77,24 @@ export function App() {
   return (
     <>
       <IconSprite />
-      <a className="skip-link" href="#content">К содержанию</a>
+      <a className="skip-link" href="#content">Skip to content</a>
       <header className="topbar">
         <div className="topbar__in">
           <div className="brand">
             <span className="brand__mark" aria-hidden="true" />
-            Очередь на сдачу
+            Sdacha Queue
           </div>
           {me && (
             <div className="whoami">
               {serverTime && (
                 <span className="server-time" data-testid="server-time">
-                  Время сервера: <span className="num">{fmtTime(serverTime)}</span> МСК
+                  Server time: <span className="num">{fmtTime(serverTime)}</span> MSK
                 </span>
               )}
               <span>{me.name}</span>
               <span className="role-tag">{ROLE_LABEL[me.role]}</span>
               <button type="button" className="small link-button" onClick={() => login(null)}>
-                Сменить пользователя
+                Switch user
               </button>
             </div>
           )}
@@ -104,11 +104,11 @@ export function App() {
       {!me && (
         <main id="content" className="page">
           <div className="page__head">
-            <h1>Кто вы?</h1>
-            <p className="muted">Учебный вход без пароля: выберите пользователя.</p>
+            <h1>Who are you?</h1>
+            <p className="muted">Course sign-in without a password: choose a user.</p>
           </div>
           {usersState === "loading" && (
-            <p className="muted" aria-busy="true">Загружаем список пользователей…</p>
+            <p className="muted" aria-busy="true">Loading the user list…</p>
           )}
           {usersState === "error" && (
             <Banner view={loadErrorView("users")}>
@@ -120,7 +120,7 @@ export function App() {
                   void loadUsers();
                 }}
               >
-                Повторить
+                Try again
               </button>
             </Banner>
           )}
@@ -140,21 +140,21 @@ export function App() {
         <>
           {assignmentsState === "loading" && (
             <main id="content" className="page">
-              <p className="muted" aria-busy="true">Загружаем задания курса…</p>
+              <p className="muted" aria-busy="true">Loading the course assignments…</p>
             </main>
           )}
           {assignmentsState === "error" && (
             <main id="content" className="page">
               <Banner view={loadErrorView("assignments")}>
                 <button type="button" className="btn btn--secondary" onClick={() => void loadAssignments()}>
-                  Повторить
+                  Try again
                 </button>
               </Banner>
             </main>
           )}
           {assignmentsState === "ready" && assignments.length === 0 && (
             <main id="content" className="page">
-              <p className="muted">В курсе пока нет заданий — записываться не на что. Загляните позже.</p>
+              <p className="muted">No assignments in the course yet — nothing to book. Check back later.</p>
             </main>
           )}
           {assignmentsState === "ready" && assignments.length > 0 && (

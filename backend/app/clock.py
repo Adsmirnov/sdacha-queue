@@ -1,8 +1,8 @@
-"""Часы сервера.
+"""Server clock.
 
-Правила регламента сравнивают моменты времени по часам сервера (REG-QUEUE-2 §1.2).
-Код правил никогда не вызывает ``datetime.now()`` сам: он получает часы как зависимость,
-поэтому тесты подменяют время и проверяют границы с точностью до секунды.
+Reglament rules compare moments in time by the server clock (REG-QUEUE-2 §1.2).
+The rules code never calls ``datetime.now()`` itself: it receives the clock as a dependency,
+so tests substitute the time and check boundaries to the second.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ class FixedClock:
 
     def set(self, at: datetime) -> None:
         if at.tzinfo is None:
-            raise ValueError("FixedClock ждёт время с часовым поясом")
+            raise ValueError("FixedClock expects a timezone-aware time")
         self._at = at.astimezone(UTC)
 
     def now(self) -> datetime:
@@ -35,7 +35,7 @@ class FixedClock:
 
 
 def clock_from_env() -> Clock:
-    """``SDACHA_NOW=2026-12-03T12:00:00Z`` фиксирует время для демонстрации."""
+    """``SDACHA_NOW=2026-12-03T12:00:00Z`` pins the time for a demo."""
     fixed = os.environ.get("SDACHA_NOW")
     if fixed:
         return FixedClock(datetime.fromisoformat(fixed.replace("Z", "+00:00")))

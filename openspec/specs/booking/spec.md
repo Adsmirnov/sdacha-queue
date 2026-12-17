@@ -17,28 +17,28 @@ The system SHALL allow at most one active booking per slot; when concurrent requ
 The system SHALL reject a student's booking for an assignment they already hold an active booking for on a slot that has not started — whether self-made or made by a teacher (REG-QUEUE-2 §3.2). A slot counts as past from its start time (owner decision D-19).
 
 #### Scenario: A teacher does not bypass the one-assignment rule
-- **GIVEN** the student has an active booking for ДЗ-3 on Thursday 14:00
-- **WHEN** the teacher books them with `studentId` for ДЗ-3 on Friday
+- **GIVEN** the student has an active booking for HW-3 on Thursday 14:00
+- **WHEN** the teacher books them with `studentId` for HW-3 on Friday
 - **THEN** the response is `409 ASSIGNMENT_ALREADY_BOOKED`
 
 #### Scenario: The slot has already started
-- **GIVEN** server time 14:05:00Z, an active booking for ДЗ-3 at 14:00:00Z, attendance not marked
-- **WHEN** the student books ДЗ-3 on a Friday slot
+- **GIVEN** server time 14:05:00Z, an active booking for HW-3 at 14:00:00Z, attendance not marked
+- **WHEN** the student books HW-3 on a Friday slot
 - **THEN** the response is `201`
 
 #### Scenario: A second booking for the same assignment
-- **GIVEN** the student has an active booking for ДЗ-3 on Thursday 14:00
-- **WHEN** they book ДЗ-3 on Friday
+- **GIVEN** the student has an active booking for HW-3 on Thursday 14:00
+- **WHEN** they book HW-3 on Friday
 - **THEN** the response is `409 ASSIGNMENT_ALREADY_BOOKED`, and no new booking is created
 
 #### Scenario: Booking after a cancellation
-- **GIVEN** the student's booking for ДЗ-3 is cancelled
-- **WHEN** they book ДЗ-3 on another slot
+- **GIVEN** the student's booking for HW-3 is cancelled
+- **WHEN** they book HW-3 on another slot
 - **THEN** the response is `201`
 
 #### Scenario: Another assignment in the same window
-- **GIVEN** the student has an active booking for ДЗ-3 in window `w-1`
-- **WHEN** they book Лабораторная 2 on another slot of the same window
+- **GIVEN** the student has an active booking for HW-3 in window `w-1`
+- **WHEN** they book Lab 2 on another slot of the same window
 - **THEN** the response is `201` (owner decision D-04)
 
 ### Requirement: Self-booking lead time

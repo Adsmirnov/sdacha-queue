@@ -4,27 +4,27 @@ version: 1
 status: archived
 effective_from: 2026-09-01T00:00:00Z
 topic: queue
-title: Порядок записи на сдачу (редакция 1, гугл-таблица)
+title: Booking procedure for submissions (edition 1, shared spreadsheet)
 ---
 
-# Порядок записи на сдачу (редакция 1)
+# Booking procedure for submissions (edition 1)
 
-## §1. Общие положения
+## §1. General provisions
 
-1.1. Запись на сдачу ведётся в общей таблице курса. Каждая строка таблицы — один слот по 15 минут.
+1.1. Submissions are booked in a shared course spreadsheet. Each row of the table is one 15-minute slot.
 
-## §2. Запись
+## §2. Booking
 
-2.1. Студент вписывает фамилию и задание в свободную строку.
+2.1. A student writes their surname and assignment into a free row.
 
-2.2. Записаться можно не позднее чем за 24 часа до начала слота.
+2.2. Booking is possible no later than 24 hours before the slot starts.
 
-## §3. Отмена
+## §3. Cancellation
 
-3.1. Студент может удалить свою запись не позднее чем за 24 часа до начала слота.
+3.1. A student may delete their booking no later than 24 hours before the slot starts.
 
-3.2. Если до начала осталось меньше 24 часов, студент пишет преподавателю.
+3.2. If less than 24 hours remain before the start, the student writes to the teacher.
 
-## §4. Приём
+## §4. Hosting
 
-4.1. Принимает преподаватель курса.
+4.1. The course teacher hosts the submissions.

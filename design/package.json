@@ -2,7 +2,7 @@
   "name": "sdacha-queue-design",
   "private": true,
   "type": "module",
-  "description": "Скриншоты и аудит прототипов дизайна «Очереди на сдачу»",
+  "description": "Screenshots and audit of the Sdacha Queue design mockups",
   "scripts": {
     "shoot": "node shoot.mjs",
     "contrast": "python3 check_contrast.py"

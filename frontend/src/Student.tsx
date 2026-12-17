@@ -11,7 +11,7 @@ interface Props {
   onServerTime: (t: Date | null) => void;
 }
 
-/** Экран студента — design/screens/student.html. Данные — только из API. */
+/** The student screen — design/screens/student.html. Data comes from the API only. */
 export function Student({ me, users, assignments, onServerTime }: Props) {
   const [windows, setWindows] = useState<Window[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -32,7 +32,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
 
   const reload = useCallback(async () => {
     try {
-      // Сначала мои записи: их ответ несёт X-Server-Time, от него считаем «сегодня» (не от браузера).
+      // My bookings come first: their response carries X-Server-Time, which gives us "today" (not the browser).
       const my = await api.GET("/api/bookings/my");
       const now = serverTimeOf(my.response);
       setServerNow(now);
@@ -56,7 +56,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
   }, [onServerTime]);
 
   useEffect(() => {
-    // Загрузка с сервера — внешняя система; setState вызывается после await, не синхронно.
+    // Loading from the server is an external system; setState runs after await, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void reload();
   }, [reload]);
@@ -104,7 +104,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
       setCardBanner({ id: b.id, view });
     } else {
       setCardBanner(null);
-      // Баннер формы мог относиться к этой записи («сначала отмените запись на 15:30») — после отмены он лжёт.
+      // The form banner could refer to this booking ("cancel the booking at 15:30 first") — after the cancellation it lies.
       setFormBanner(null);
     }
     await reload();
@@ -121,8 +121,8 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
   return (
     <main id="content" className="page">
       <div className="page__head">
-        <h1>Запись на сдачу</h1>
-        <p className="muted">Записаться и отменить запись можно не позже чем за 2 часа до начала слота.</p>
+        <h1>Book a submission</h1>
+        <p className="muted">You can book and cancel no later than 2 hours before the slot starts.</p>
       </div>
 
       {loadState === "error" && (
@@ -135,7 +135,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
               void reload();
             }}
           >
-            Повторить
+            Try again
           </button>
         </Banner>
       )}
@@ -144,7 +144,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
         <div className="stack-lg">
           {loadState === "loading" && <SkeletonGrid />}
           {loadState === "ready" && windows.length === 0 && (
-            <p className="muted">На этой неделе окон нет. Преподаватель публикует окна заранее — загляните позже.</p>
+            <p className="muted">No windows this week. A teacher publishes windows in advance — check back later.</p>
           )}
           {windows.map((w) =>
             w.status === "cancelled" ? (
@@ -152,11 +152,11 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                 <div className="window-header">
                   <h2 id={`${w.id}-title`} className="window-header__date">{fmtDay(w.startsAt)}</h2>
                   <span className="window-header__time">{fmtTime(w.startsAt)}–{fmtTime(w.endsAt)}</span>
-                  <span className="status-tag status-tag--danger">Окно отменено</span>
-                  <span className="window-header__meta">Принимает {hostName(w.hostId)}</span>
+                  <span className="status-tag status-tag--danger">Window cancelled</span>
+                  <span className="window-header__meta">Hosted by {hostName(w.hostId)}</span>
                 </div>
                 <p className="muted" style={{ marginTop: "var(--space-3)" }}>
-                  Записи в этом окне отменены и неявками не считаются.
+                  Bookings in this window are cancelled and do not count as no-shows.
                 </p>
               </section>
             ) : (
@@ -165,15 +165,15 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                   <h2 id={`${w.id}-title`} className="window-header__date">{fmtDay(w.startsAt)}</h2>
                   <span className="window-header__time">{fmtTime(w.startsAt)}–{fmtTime(w.endsAt)}</span>
                   <span className="window-header__meta">
-                    Принимает {hostName(w.hostId)} · слоты по {w.slotMinutes} минут
+                    Hosted by {hostName(w.hostId)} · {w.slotMinutes}-minute slots
                   </span>
                   <span className="window-header__stats">
-                    свободно {w.slots.filter((s) => !s.taken && s.bookable).length} из {w.slots.length}
+                    free {w.slots.filter((s) => !s.taken && s.bookable).length} of {w.slots.length}
                   </span>
                 </div>
                 <fieldset className="slot-grid">
                   <legend className="visually-hidden">
-                    Слоты окна {fmtDay(w.startsAt)}, {fmtTime(w.startsAt)}–{fmtTime(w.endsAt)}
+                    Slots of the {fmtDay(w.startsAt)} window, {fmtTime(w.startsAt)}–{fmtTime(w.endsAt)}
                   </legend>
                   <div className="slot-grid__items">
                     {w.slots.map((s) => {
@@ -207,10 +207,10 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                     })}
                   </div>
                   <div className="slot-legend" aria-hidden="true">
-                    <span><i style={{ background: "var(--slot-free-bg)", boxShadow: "inset 0 0 0 1px var(--slot-free-border)" }} />Свободен</span>
-                    <span><i style={{ background: "var(--slot-taken-bg)", boxShadow: "inset 0 0 0 1px var(--slot-taken-border)" }} />Занят</span>
-                    <span><i style={{ background: "var(--slot-mine-bg)", boxShadow: "inset 0 0 0 2px var(--slot-mine-border)" }} />Ваша запись</span>
-                    <span><i style={{ background: "var(--slot-closed-bg)", boxShadow: "inset 0 0 0 1px var(--border)" }} />Меньше 2 часов до начала</span>
+                    <span><i style={{ background: "var(--slot-free-bg)", boxShadow: "inset 0 0 0 1px var(--slot-free-border)" }} />Free</span>
+                    <span><i style={{ background: "var(--slot-taken-bg)", boxShadow: "inset 0 0 0 1px var(--slot-taken-border)" }} />Taken</span>
+                    <span><i style={{ background: "var(--slot-mine-bg)", boxShadow: "inset 0 0 0 2px var(--slot-mine-border)" }} />Your booking</span>
+                    <span><i style={{ background: "var(--slot-closed-bg)", boxShadow: "inset 0 0 0 1px var(--border)" }} />Less than 2 hours to the start</span>
                   </div>
                 </fieldset>
               </section>
@@ -218,7 +218,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
           )}
         </div>
 
-        <aside className="stack-lg" aria-label="Запись и мои записи">
+        <aside className="stack-lg" aria-label="Booking and my bookings">
           <form
             className="panel panel--raised stack"
             aria-labelledby="form-title"
@@ -227,23 +227,23 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
               void book();
             }}
           >
-            <h2 id="form-title" className="panel__title">Новая запись</h2>
+            <h2 id="form-title" className="panel__title">New booking</h2>
             {formBanner && (
               <Banner view={formBanner.view} id="booking-error">
                 {formBanner.view.retry && (
                   <button type="button" className="btn btn--secondary" onClick={() => void book()}>
-                    Повторить
+                    Try again
                   </button>
                 )}
                 {formBanner.view.then === "goto-booking" && formBanner.gotoId && (
                   <button type="button" className="btn btn--secondary" onClick={() => gotoBooking(formBanner.gotoId!)}>
-                    Перейти к записи на {fmtTime(bookings.find((b) => b.id === formBanner.gotoId)?.startsAt ?? "")}
+                    Go to the booking at {fmtTime(bookings.find((b) => b.id === formBanner.gotoId)?.startsAt ?? "")}
                   </button>
                 )}
               </Banner>
             )}
             <div className="field">
-              <span className="small" style={{ fontWeight: 600 }}>Слот</span>
+              <span className="small" style={{ fontWeight: 600 }}>Slot</span>
               {selectedSlot ? (
                 <p>
                   <span className="num" style={{ fontSize: "var(--text-lg)", fontWeight: 600 }}>
@@ -252,11 +252,11 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                   · {fmtDay(selectedSlot.startsAt).toLowerCase()}
                 </p>
               ) : (
-                <p className="muted">Выберите свободный слот в сетке.</p>
+                <p className="muted">Pick a free slot in the grid.</p>
               )}
             </div>
             <div className="field">
-              <label htmlFor="assignment">Задание</label>
+              <label htmlFor="assignment">Assignment</label>
               <select id="assignment" value={assignmentId} onChange={(e) => setAssignmentId(e.target.value)}>
                 {assignments.map((a) => (
                   <option key={a.id} value={a.id}>{a.title}</option>
@@ -265,13 +265,13 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
             </div>
             <button className={`btn btn--primary btn--block${pending ? " btn--pending" : ""}`} type="submit" disabled={!selectedSlot || pending}>
               {pending && <span className="spinner" aria-hidden="true" />}
-              {selectedSlot ? `Записаться на ${fmtTime(selectedSlot.startsAt)}` : "Записаться"}
+              {selectedSlot ? `Book ${fmtTime(selectedSlot.startsAt)}` : "Book"}
             </button>
           </form>
 
           <section aria-labelledby="my-title" className="stack">
-            <h2 id="my-title">Мои записи</h2>
-            {loadState === "ready" && bookings.length === 0 && <p className="muted">Записей пока нет.</p>}
+            <h2 id="my-title">My bookings</h2>
+            {loadState === "ready" && bookings.length === 0 && <p className="muted">No bookings yet.</p>}
             {bookings.map((b) => {
               const w = windowOf(b);
               const host = hostName(w?.hostId ?? "");
@@ -294,7 +294,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                     <div>
                       <p className="booking__when">{fmtDayShort(b.startsAt)} · {fmtTime(b.startsAt)}</p>
                       <p className="booking__what" id={`${b.id}-what`}>{title(b.assignmentId)}</p>
-                      {v.variant !== "cancelled" && <p className="booking__meta">Принимает {host}</p>}
+                      {v.variant !== "cancelled" && <p className="booking__meta">Hosted by {host}</p>}
                     </div>
                     <span className={`status-tag status-tag--${v.tag.tone}`}>{v.tag.text}</span>
                   </div>
@@ -302,7 +302,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                     <Banner view={cardBanner.view}>
                       {cardBanner.view.retry && (
                         <button type="button" className="btn btn--secondary" onClick={() => void cancel(b)}>
-                          Повторить
+                          Try again
                         </button>
                       )}
                     </Banner>
@@ -316,12 +316,12 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                   {(v.variant === "active" || v.variant === "active-late") &&
                     (confirmId === b.id ? (
                       <div className="booking__confirm">
-                        <span>Отменить запись на {fmtTime(b.startsAt)}?</span>
+                        <span>Cancel the booking at {fmtTime(b.startsAt)}?</span>
                         <button type="button" className="btn btn--danger-quiet" disabled={pending} onClick={() => void cancel(b)}>
-                          Да, отменить
+                          Yes, cancel
                         </button>
                         <button type="button" className="btn btn--secondary" onClick={() => setConfirmId(null)}>
-                          Оставить
+                          Keep
                         </button>
                       </div>
                     ) : (
@@ -333,7 +333,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
                           aria-describedby={v.canCancel ? undefined : why}
                           onClick={() => v.canCancel && setConfirmId(b.id)}
                         >
-                          Отменить запись
+                          Cancel booking
                         </button>
                       </div>
                     ))}
@@ -350,7 +350,7 @@ export function Student({ me, users, assignments, onServerTime }: Props) {
 function SkeletonGrid() {
   return (
     <section className="panel" aria-busy="true" data-testid="windows-skeleton">
-      <span className="visually-hidden">Загружаем окна приёма…</span>
+      <span className="visually-hidden">Loading the windows…</span>
       <div className="slot-grid__items" aria-hidden="true">
         {Array.from({ length: 12 }, (_, i) => (
           <div key={i} className="slot slot--skeleton">
@@ -362,9 +362,8 @@ function SkeletonGrid() {
   );
 }
 
-/** «Лабораторная 2» → «Лаб. 2», «ДЗ-3. Интерполяция» → «ДЗ-3» — подпись в узком слоте, как в прототипе. */
+/** «Lab 2» → «Lab 2», «HW-3. Interpolation» → «HW-3» — the label in a narrow slot, as in the mockup. */
 export function shortTitle(t: string): string {
-  const dz = /^(ДЗ-\d+)/.exec(t);
-  if (dz) return dz[1];
-  return t.replace(/^Лабораторная/, "Лаб.");
+  const hw = /^(HW-\d+)/.exec(t);
+  return hw ? hw[1] : t;
 }

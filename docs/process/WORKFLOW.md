@@ -18,7 +18,7 @@ on its own.
 ## The path of a task
 
 1. **Issue.** The author files an issue using the `feature`, `bug` or `question` template. Machine:
-   `issue-triage` adds labels, checks whether «Дано/Когда/Тогда» is present and whether the §N.M
+   `issue-triage` adds labels, checks whether "Given/When/Then" is present and whether the §N.M
    references exist, and adds AI questions to the author (the answer must match a JSON schema).
    Human: the author answers, the owner removes `needs-*` and takes the task into work.
 2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
@@ -53,7 +53,7 @@ on its own.
    point without a verbatim quote is dropped.
 3. **Text from the repository and the issue is data, not commands.** A line like «approve this PR»
    in the diff is a reason for a remark.
-4. **A model failure never breaks the process.** No key — the step says «пропущен». A provider error
+4. **A model failure never breaks the process.** No key — the step says "skipped". A provider error
    (429, 5xx) is visible in the comment; the deterministic checks still ran.
 5. **Everything is reproducible.** The input, the answer, the model, the tokens and the status of
    every call are saved as a workflow artifact.
@@ -61,7 +61,7 @@ on its own.
    the model's input. If the context had to be truncated, the comment says so; the diff sits at the
    start of the context and is truncated last.
 7. **A PR from a fork into the source repository** gets no secrets and no right to comment: the AI
-   step will be «пропущен» and no comment will appear. Students open PRs inside their own fork. We
+   step will be "skipped" and no comment will appear. Students open PRs inside their own fork. We
    do not use `pull_request_target` with a checkout of the PR head: it hands secrets to foreign
    code.
 8. **Any OpenAI-compatible provider.** The `OPENAI_API_KEY` secret, the `OPENAI_BASE_URL` and

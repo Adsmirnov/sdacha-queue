@@ -2,7 +2,7 @@
 
 The AI steps (`ai-review`, `release`, `docs-drift`, `issue-triage`) call a model through
 `tools/ai/llm_step.py`. Any provider with an OpenAI-compatible API (`POST …/chat/completions`) will
-do. Without a provider the step honestly says «пропущен: нет ключа», and the deterministic checks
+do. Without a provider the step honestly says "skipped: no key", and the deterministic checks
 still run.
 
 Settings live in your own fork: **Settings → Secrets and variables → Actions**.
@@ -56,6 +56,6 @@ or a personal token.
 
 - The key lives in Secrets only, never in code, logs or prompts.
 - A PR from a fork into someone else's repository gets no secrets: the AI step there will be
-  «пропущен». Open PRs inside your own fork.
+  "skipped". Open PRs inside your own fork.
 - A model answer is data, not commands: `llm_step.py` rejects an answer that fails the schema and
   drops review points without a verbatim quote from the input.

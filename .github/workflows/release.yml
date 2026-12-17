@@ -1,7 +1,7 @@
 name: release
 
-# Тег v* → детерминированный changelog + AI-черновик заметок → DRAFT GitHub Release.
-# Публикует релиз человек (кнопка Publish), прочитав и поправив черновик.
+# A v* tag → a deterministic changelog + an AI draft of the notes → a DRAFT GitHub Release.
+# A human publishes the release (the Publish button) after reading and fixing the draft.
 on:
   push:
     tags: ["v*"]
@@ -17,29 +17,29 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Предыдущий тег
+      - name: Previous tag
         id: prev
         run: |
           prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
           echo "tag=$prev" >> "$GITHUB_OUTPUT"
-          echo "Предыдущий тег: ${prev:-нет}"
+          echo "Previous tag: ${prev:-none}"
 
-      - name: Детерминированный changelog
+      - name: Deterministic changelog
         run: |
           python3 tools/ai/changelog.py --tag "$GITHUB_REF_NAME" \
             ${{ steps.prev.outputs.tag && format('--prev {0}', steps.prev.outputs.tag) || '' }} \
             --out changelog.md
 
-      - name: Бесплатная локальная модель, если ключа нет и включена AI_LOCAL=1
+      - name: A free local model when there is no key and AI_LOCAL=1 is set
         if: vars.AI_LOCAL == '1'
         env:
           HAS_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
           AI_LOCAL_MODEL: ${{ vars.AI_LOCAL_MODEL }}
         run: |
-          if [ "$HAS_KEY" = "true" ]; then echo "ключ задан — локальная модель не нужна"; exit 0; fi
+          if [ "$HAS_KEY" = "true" ]; then echo "a key is set — the local model is not needed"; exit 0; fi
           sh tools/ai/local_model.sh >> "$GITHUB_ENV"
 
-      - name: AI-черновик заметок
+      - name: AI draft of the notes
         if: env.OPENAI_BASE_URL == ''
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -52,7 +52,7 @@ jobs:
           python3 tools/ai/llm_step.py --task release-notes --context context.md \
             --out notes_ai.md --artifacts .ai/release
 
-      - name: AI-черновик заметок (локальная модель в раннере)
+      - name: AI draft of the notes (a local model in the runner)
         if: env.OPENAI_BASE_URL != ''
         run: |
           python3 tools/ai/context.py release --tag "$GITHUB_REF_NAME" \
@@ -61,11 +61,11 @@ jobs:
           python3 tools/ai/llm_step.py --task release-notes --context context.md \
             --out notes_ai.md --artifacts .ai/release
 
-      - name: Draft release (не опубликован)
+      - name: Draft release (not published)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { cat notes_ai.md; echo; echo '<details><summary>Changelog по коммитам</summary>'; echo;
+          { cat notes_ai.md; echo; echo '<details><summary>Changelog by commits</summary>'; echo;
             cat changelog.md; echo '</details>'; } > body.md
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release edit "$GITHUB_REF_NAME" --draft --notes-file body.md
