@@ -6,9 +6,10 @@
 
 from __future__ import annotations
 
-import logging
 import os
+import re
 from datetime import date
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -34,7 +35,15 @@ from app.generated.models import (
 )
 from app.service import Service
 
-log = logging.getLogger("sdacha")
+CONTRACT = Path(__file__).resolve().parents[2] / "api" / "openapi.yaml"
+
+
+def contract_version() -> str:
+    """Версия — из api/openapi.yaml, а не из второго места, которое разъедется с контрактом."""
+    m = re.search(r"^  version:\s*(\S+)$", CONTRACT.read_text(encoding="utf-8"), re.M)
+    if m is None:
+        raise RuntimeError(f"в {CONTRACT} нет info.version")
+    return m.group(1)
 
 
 def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: bool = False) -> FastAPI:
@@ -44,8 +53,14 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
         seed_demo(store, clock.now())
     service = Service(store, clock)
 
+    # Своя схема FastAPI отключена: единственный источник формы — api/openapi.yaml,
+    # его же читает schemathesis в tests/test_contract.py. Вторая схема — это второй источник.
     app = FastAPI(
-        title="Очередь на сдачу", version="0.1.0", docs_url="/api/docs", openapi_url="/api/fastapi.json"
+        title="Очередь на сдачу",
+        version=contract_version(),
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
     )
     app.state.service = service
     app.add_middleware(

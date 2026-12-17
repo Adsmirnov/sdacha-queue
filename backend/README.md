@@ -11,6 +11,7 @@ SDACHA_DB=demo.db uv run uvicorn app.main:app_factory --factory --port 8000   # 
 ```
 
 - Учебный вход — заголовок `X-User-Id` (`GET /api/users` даёт список).
+- Своя схема FastAPI и Swagger отключены (`docs_url=None`, `openapi_url=None`): единственный источник формы — `api/openapi.yaml`, его же читает `schemathesis`. Версия приложения берётся из `info.version` контракта.
 - Время — только с сервера. `SDACHA_NOW=2026-12-03T12:00:00Z` фиксирует часы для демонстрации; в тестах часы подменяются (`app.clock.FixedClock`).
 - `SDACHA_DEMO=0` — без демо-данных. `SDACHA_CORS` — разрешённые источники для frontend (по умолчанию Vite на 5173).
 

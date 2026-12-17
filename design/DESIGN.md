@@ -1,7 +1,7 @@
 # Очередь на сдачу — дизайн-система
 
 > Category: Productivity & SaaS
-> Пакет в формате Open Design (`od-design-system-project/v1`): `manifest.json` + `DESIGN.md` + `tokens.css`. Значения живут только в [`tokens.css`](tokens.css); [`tokens.json`](tokens.json) генерируется из него. Компоненты — [`kit.html`](kit.html), экраны — [`screens/`](screens/), связь с API — [`state-map.md`](state-map.md).
+> Пакет в формате Open Design (`od-design-system-project/v1`): `manifest.json` + `DESIGN.md` + `tokens.css`. Значения живут только в [`tokens.css`](tokens.css); [`tokens.json`](tokens.json) — его зеркало в формате Design Tokens, расхождение ловит `python3 design/check_tokens.py`. Компоненты — [`kit.html`](kit.html), экраны — [`screens/`](screens/), связь с API — [`state-map.md`](state-map.md).
 
 Входы: [PRD](../docs/product/PRD.md), [регламент REG-QUEUE-2](../docs/reglament/REG-QUEUE-2.md), [контракт](../api/openapi.yaml). Дизайн не вводит правил: каждое ограничение на экране — пункт регламента, каждый вариант компонента — поле или код ошибки API.
 

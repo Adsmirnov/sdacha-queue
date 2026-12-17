@@ -19,6 +19,7 @@
 ```sh
 cd design
 python3 check_contrast.py                       # WCAG AA для всех пар токенов
+python3 check_tokens.py                         # tokens.json повторяет tokens.css
 npm install && npx playwright install chromium  # один раз
 npm run shoot                                   # скриншоты в png/, переполнение, размер целей, фокус по Tab
 ```

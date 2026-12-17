@@ -13,7 +13,7 @@ from app.errors import ApiError, forbidden, not_found, unknown_user, validation
 
 # Ответы на коды из rules.booking_block / rules.cancel_block: (статус, текст). Тексты — design/state-map.md.
 BOOKING_ERRORS = {
-    "FORBIDDEN": (403, "Записывать студентов может только преподаватель (§3.5)."),
+    "FORBIDDEN": (403, "Записывать студентов может только преподаватель."),
     "NO_SHOW_LIMIT": (403, "У вас две неявки. Записаться можно только через преподавателя."),
     "WINDOW_CANCELLED": (409, "Окно отменено. Выберите другое окно."),
     "SLOT_TAKEN": (409, "Слот уже занят. Выберите другой."),
@@ -283,7 +283,7 @@ class Service:
                     raise validation("Записать можно только студента.")
                 self_service = False
             else:
-                raise forbidden("Записывать студентов может только преподаватель (§3.5).")
+                raise _error(BOOKING_ERRORS, "FORBIDDEN")
 
             slot = c.execute(
                 "SELECT s.*, w.status AS window_status FROM slots s JOIN windows w ON w.id = s.window_id "

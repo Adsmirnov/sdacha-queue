@@ -84,6 +84,17 @@ def test_windows__availability__teacher_after_threshold(api):
     assert (s["bookable"], s["blockReason"]) == (True, None)
 
 
+def test_windows__availability__assistant(api):
+    """Ассистент не записывает: флаг ложный, причина — тот же код, что ответит POST."""
+    w = api.window(*THU)
+    sid = api.slot_at(w, SLOT)
+    api.at("2026-12-03T12:00:00Z")
+    s, _ = _slot(api, ASSIST, sid)
+    assert (s["bookable"], s["blockReason"]) == (False, "FORBIDDEN")
+    r = api.book(ASSIST, sid, "hw-3")
+    assert (r.status_code, r.json()["code"]) == (403, "FORBIDDEN")
+
+
 # ---- booking: Признак возможности отмены -----------------------------------------------------
 
 

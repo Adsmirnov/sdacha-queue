@@ -21,3 +21,6 @@ jobs:
 
       - name: Контраст токенов (WCAG 2.x)
         run: python3 design/check_contrast.py
+
+      - name: Зеркало токенов (tokens.css → tokens.json)
+        run: python3 design/check_tokens.py
