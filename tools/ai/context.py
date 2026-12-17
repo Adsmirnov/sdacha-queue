@@ -19,7 +19,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REG_DIR = ROOT / "docs" / "reglament"
+sys.path.insert(0, str(ROOT))
+from tools.reglament import active_text  # noqa: E402
+
 SECTION_RE = re.compile(r"§\s?(\d+)(?:\.(\d+))?")
 
 
@@ -28,11 +30,8 @@ def sh(*cmd: str) -> str:
 
 
 def active_reglament() -> tuple[str, str]:
-    for f in sorted(REG_DIR.glob("REG-*.md")):
-        text = f.read_text(encoding="utf-8")
-        if re.search(r"^status:\s*active\s*$", text, re.M):
-            return f.stem, text
-    sys.exit("нет действующей редакции регламента")
+    """Действующая редакция — общий поиск в tools/reglament.py."""
+    return active_text()
 
 
 def reg_points(text: str) -> dict[str, str]:

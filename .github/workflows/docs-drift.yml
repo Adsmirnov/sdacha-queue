@@ -7,7 +7,7 @@ on:
     paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**"]
   push:
     branches: [main]
-    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md"]
+    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**"]
   schedule:
     - cron: "0 6 * * 1"   # раз в неделю: документация устаревает и без PR
   workflow_dispatch:

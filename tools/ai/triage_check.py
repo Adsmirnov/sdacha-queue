@@ -16,17 +16,17 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.reglament import active_text, points as reg_points  # noqa: E402
 
 
 def points() -> set[str]:
-    for f in sorted((ROOT / "docs" / "reglament").glob("REG-*.md")):
-        t = f.read_text(encoding="utf-8")
-        if re.search(r"^status:\s*active\s*$", t, re.M):
-            return set(re.findall(r"^(\d+\.\d+)\.\s", t, re.M))
-    return set()
+    """Пункты «N.M» действующей редакции — общий поиск в tools/reglament.py."""
+    return {p for p in reg_points(active_text()[1]) if "." in p}
 
 
 def main() -> None:

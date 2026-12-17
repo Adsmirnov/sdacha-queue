@@ -17,8 +17,6 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    outputs:
-      failed: ${{ steps.pr.outcome == 'failure' || steps.refs.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v4
         with:

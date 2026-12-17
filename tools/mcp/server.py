@@ -23,11 +23,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "support"))
 sys.path.insert(0, str(ROOT / "tools" / "ai"))
+from tools.reglament import active_path  # noqa: E402
 
 PROTOCOL_VERSION = "2025-06-18"
-REG_DIR = ROOT / "docs" / "reglament"
 SPECS_DIR = ROOT / "openspec" / "specs"
 CONTRACT = ROOT / "api" / "openapi.yaml"
 AGENTS = ROOT / "AGENTS.md"
@@ -40,11 +41,13 @@ def contract_version() -> str:
 
 
 def active_reglament() -> Path:
-    """Действующая редакция по метаданным, а не по наибольшему номеру."""
-    for f in sorted(REG_DIR.glob("REG-*.md")):
-        if re.search(r"^status:\s*active\s*$", f.read_text(encoding="utf-8"), re.M):
-            return f
-    raise RuntimeError("нет действующей редакции регламента")
+    """Действующая редакция — общий поиск в tools/reglament.py."""
+    return active_path()
+
+
+def _key_error(e: KeyError) -> str:
+    """Текст KeyError без кавычек: str(KeyError("x")) даёт «'x'»."""
+    return str(e.args[0]) if e.args else "неизвестный ресурс"
 
 
 def resources() -> list[dict]:
@@ -183,6 +186,9 @@ def handle(msg: dict) -> dict | None:
     mid = msg.get("id")
     params = msg.get("params") or {}
 
+    if msg.get("jsonrpc") != "2.0":
+        return fail(mid, -32600, "ожидается JSON-RPC 2.0")
+
     if method == "initialize":
         return ok(mid, {
             "protocolVersion": params.get("protocolVersion") or PROTOCOL_VERSION,
@@ -200,7 +206,7 @@ def handle(msg: dict) -> dict | None:
         try:
             text, mime = read_resource(uri)
         except KeyError as e:
-            return fail(mid, -32602, str(e))
+            return fail(mid, -32602, _key_error(e))
         return ok(mid, {"contents": [{"uri": uri, "mimeType": mime, "text": text}]})
     if method == "tools/list":
         return ok(mid, {"tools": TOOLS})
@@ -208,7 +214,7 @@ def handle(msg: dict) -> dict | None:
         try:
             text = call_tool(params.get("name", ""), params.get("arguments") or {})
         except KeyError as e:
-            return fail(mid, -32602, str(e))
+            return fail(mid, -32602, _key_error(e))
         except Exception as e:  # ошибка инструмента — это ответ инструмента, а не сбой сервера
             return ok(mid, {"content": [{"type": "text", "text": f"Ошибка инструмента: {e}"}],
                             "isError": True})
@@ -232,6 +238,9 @@ def main() -> int:
             msg = json.loads(line)
         except json.JSONDecodeError as e:
             write(fail(None, -32700, f"не JSON: {e}"))
+            continue
+        if not isinstance(msg, dict):
+            write(fail(None, -32600, "ожидается объект JSON-RPC 2.0, а не список или значение"))
             continue
         resp = handle(msg)
         if resp is not None:

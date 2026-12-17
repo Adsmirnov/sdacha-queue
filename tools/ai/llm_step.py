@@ -42,9 +42,22 @@ MARKER = {
 
 
 # ---------------------------------------------------------------- JSON Schema (подмножество)
+SUPPORTED = {
+    "type", "required", "properties", "additionalProperties", "enum", "items",
+    "minItems", "maxItems", "minLength", "maxLength",
+}
+
+
 def validate(value, schema, path="$"):
-    """Минимальная проверка по JSON Schema: type, required, properties,
-    additionalProperties=false, enum, items, minItems/maxItems, minLength/maxLength."""
+    """Проверка по подмножеству JSON Schema: type, required, properties,
+    additionalProperties=false, enum, items, minItems/maxItems, minLength/maxLength.
+
+    Незнакомое ключевое слово — ошибка, а не тишина: молча пропущенное `pattern` или
+    `oneOf` создаёт видимость проверки, которой нет.
+    """
+    unknown = sorted(set(schema) - SUPPORTED)
+    if unknown:
+        raise ValueError(f"{path}: валидатор не знает ключевых слов JSON Schema: {', '.join(unknown)}")
     errors = []
     t = schema.get("type")
     types = t if isinstance(t, list) else [t] if t else []
@@ -179,7 +192,7 @@ def drop_unsupported(d, task, context):
     с контекстом (пробелы нормализуются, ведущие +/- диффа игнорируются)."""
     if task not in ("review", "docs-drift"):
         return d, 0
-    haystack = _norm("\n".join(line[1:] if line[:1] in "+- " else line for line in context.splitlines()))
+    haystack = _norm("\n".join(line[1:] if line[:1] in "+-" else line for line in context.splitlines()))
     haystack_raw = _norm(context)
 
     def supported(f):

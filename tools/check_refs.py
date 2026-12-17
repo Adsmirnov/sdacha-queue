@@ -19,26 +19,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REG_DIR = ROOT / "docs" / "reglament"
+sys.path.insert(0, str(ROOT))
+from tools.reglament import active_text, points  # noqa: E402
+
 SPECS = sorted((ROOT / "openspec" / "specs").glob("*/spec.md"))
 CONTRACT = ROOT / "api" / "openapi.yaml"
 PRD = ROOT / "docs" / "product" / "PRD.md"
 DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
 
-
-def active_reglament() -> tuple[str, set[str]]:
-    active = []
-    for f in sorted(REG_DIR.glob("REG-*.md")):
-        text = f.read_text(encoding="utf-8")
-        meta = dict(re.findall(r"^(\w+):\s*(.+)$", text.split("---")[1], re.M))
-        if meta.get("status") == "active":
-            active.append((meta["id"], text))
-    if len(active) != 1:
-        sys.exit(f"ОШИБКА: действующих редакций {len(active)}, ожидается ровно одна")
-    reg_id, text = active[0]
-    sections = set(re.findall(r"^## §(\d+)\.", text, re.M))
-    points = set(re.findall(r"^(\d+\.\d+)\.\s", text, re.M))
-    return reg_id, sections | points
 
 
 def cited(text: str) -> set[str]:
@@ -55,7 +43,8 @@ def cited(text: str) -> set[str]:
 
 
 def main() -> int:
-    reg_id, valid = active_reglament()
+    reg_id, reg_text = active_text()
+    valid = points(reg_text)
     decisions = set(re.findall(r"\|\s*(D-\d+)\s*\|", DECISIONS.read_text(encoding="utf-8")))
     errors: list[str] = []
 

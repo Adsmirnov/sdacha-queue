@@ -14,17 +14,17 @@ from __future__ import annotations
 
 import argparse
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.reglament import active_text  # noqa: E402
 
 
 def active_reglament() -> str:
-    for f in sorted((ROOT / "docs" / "reglament").glob("REG-*.md")):
-        t = f.read_text(encoding="utf-8")
-        if re.search(r"^status:\s*active\s*$", t, re.M):
-            return t
-    raise SystemExit("нет действующей редакции регламента")
+    """Действующая редакция — общий поиск в tools/reglament.py."""
+    return active_text()[1]
 
 
 def main() -> int:
