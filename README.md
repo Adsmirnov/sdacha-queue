@@ -1,36 +1,85 @@
 # Очередь на сдачу
 
-Учебный продукт курса «AI-driven разработка»: студенты записываются на сдачу домашних заданий и лабораторных к преподавателю и ассистентам. Сервис заменяет общую гугл-таблицу, где записи затирали друг друга, один студент занимал три слота, а неявки никто не учитывал.
+Сервис, где студенты записываются на сдачу домашних заданий к преподавателю и ассистентам: окна,
+слоты, запись, отмена, неявки. Учебный проект курса «AI-driven разработка», но устроен как рабочий:
+правило из регламента курса доходит до кода, теста и экрана, и на каждом шаге остаётся след,
+который проверяет машина.
 
-Репозиторий проходит весь путь от идеи до релиза с AI-агентами. Каждый шаг оставляет артефакт, который проверяется машиной или человеком.
+![Экран студента: окна и слоты](design/png/student-desktop.png)
 
-## Как устроен репозиторий
-
-| Шаг | Артефакт | Чем проверяется |
-|---|---|---|
-| Идея | [`docs/product/idea.md`](docs/product/idea.md) — исходные слова владельца | — |
-| Требования | [`docs/product/owner-decisions.md`](docs/product/owner-decisions.md) (решения D-NN; нумерация — по самому файлу, новое решение получает следующий свободный номер), [`docs/product/PRD.md`](docs/product/PRD.md), [`docs/product/glossary.md`](docs/product/glossary.md) | ревью владельца |
-| Норма | регламент курса [`docs/reglament/`](docs/reglament/README.md): каталог редакций, действующая `REG-QUEUE-2`, архив и черновик | отбор по `status` и `effective_from` |
-| Спецификация | OpenSpec [`openspec/specs/`](openspec/specs/): `windows`, `booking`, `attendance`; изменения к ним — `openspec/changes/` | `openspec validate --strict` |
-| Контракт | [`api/openapi.yaml`](api/openapi.yaml) — 12 операций, единый для backend и frontend | `redocly lint`, `oasdiff breaking` |
-| Трассировка | каждое требование и каждый код ошибки ссылаются на пункт регламента | `tools/check_refs.py` |
-| Дизайн | дизайн-система Open Design [`design/`](design/README.md): `DESIGN.md`, `tokens.css`, `components.css`, `screens/`, карта состояний [`design/state-map.md`](design/state-map.md) | `python3 design/check_contrast.py` (workflow `design`); макеты и аудит — `npm run shoot` в `design/` вручную |
-| Код | [`backend/`](backend/README.md) (FastAPI + SQLite) и [`frontend/`](frontend/README.md) (React + TypeScript); модели и типы клиента генерируются из контракта | `pytest`, `ruff`, `tsc`, `eslint`, `vitest`, `e2e` |
-| Правила для агентов | [`AGENTS.md`](AGENTS.md) и навык проекта [`.skills/rule-change/SKILL.md`](.skills/rule-change/SKILL.md) | `checks` из frontmatter навыка |
-| MCP-сервер | [`tools/mcp/`](tools/mcp/README.md) и [`.mcp.json`](.mcp.json): ресурсы — регламент, спеки, контракт, навык; инструменты — поиск по регламенту, контекст задачи, трассировка | `python3 tools/mcp/selftest.py` |
-| Автоматизация | [`.github/workflows/`](.github/workflows/): `design`, `backend`, `frontend`, `ai-review`, `docs-drift`, `evals`, `issue-triage`, `release`; AI-шаги — [`tools/ai/`](tools/ai/) | без ключа модели AI-шаг пишет «пропущен: нет ключа», детерминированная часть работает всегда |
-| Поддержка | [`tools/support/`](tools/support/) — поиск по регламенту и справке; [`evals/`](evals/README.md) — golden-набор и порог качества | расхождения ищет `docs-drift`, качество поиска сравнивается с порогом `evals/gate.yaml` |
-
-## Проверки
+## Посмотреть за две минуты
 
 ```sh
-python3 tools/check_refs.py
-npx -y @fission-ai/openspec@2.2.0 validate --all --strict
-npx -y @redocly/cli@2.85.0 lint api/openapi.yaml
+# backend: демо-данные и фиксированные часы
+cd backend && uv sync
+SDACHA_DB=demo.db SDACHA_NOW=2026-12-03T10:30:00Z uv run uvicorn app.main:app_factory --factory --port 8000
+
+# frontend — во втором терминале
+cd frontend && npm ci && npm run dev        # http://localhost:5173
 ```
 
-## Вызовы LLM
+Вход учебный, без пароля: на экране список пользователей, выберите Анну — она видит окна и слоты:
+свободные, занятые, свои и закрытые по сроку. Время берётся с сервера (заголовок `X-Server-Time`),
+поэтому `SDACHA_NOW` сдвигает всю картину, а часы браузера на неё не влияют.
 
-`tools/llm.py` — минимальный клиент для любого OpenAI-совместимого провайдера: `OPENAI_API_KEY` и при необходимости `OPENAI_BASE_URL` (OpenRouter, DeepSeek, локальный сервер и т. п.). Каждый вызов пишет полный запрос и ответ в `$LLM_LOG_DIR/raw/`, а строку с токенами и оценкой стоимости — в `$LLM_LOG_DIR/usage.jsonl`.
+## Одно правило через весь репозиторий
 
-Код и идентификаторы — на английском, интерфейс и документация — на русском.
+Регламент `REG-QUEUE-2` §3.4: «Самостоятельная запись возможна, если до начала слота осталось
+не менее 2 часов (ровно за 2 часа — можно)». Вот его следы — по одному на каждый шаг:
+
+| Где | Что там про это правило |
+|---|---|
+| [`docs/reglament/REG-QUEUE-2.md`](docs/reglament/REG-QUEUE-2.md) | норма: пункт §3.4 |
+| [`openspec/specs/booking/spec.md`](openspec/specs/booking/spec.md) | требование «Порог самостоятельной записи» и сценарии «Ровно на границе», «На секунду позже границы» |
+| [`api/openapi.yaml`](api/openapi.yaml) | поля `Slot.bookable` и `blockReason`; код `TOO_LATE` в `ErrorCode` со ссылкой на §3.4 |
+| [`backend/app/rules.py`](backend/app/rules.py) | `lead_time_ok` и `booking_block`: одна функция решает и за ответ на запись, и за флаг в списке слотов |
+| [`backend/tests/test_boundaries.py`](backend/tests/test_boundaries.py) | `LEAD_CASES = [(7201, 201), (7200, 201), (7199, 409)]` — за секунду до порога, ровно на пороге, за секунду после |
+| [`design/state-map.md`](design/state-map.md) | что видит студент при `TOO_LATE` и что ему делать дальше |
+
+Правило меняется в таком порядке: спецификация → контракт → код. `python3 tools/check_refs.py`
+проверяет, что ни одна ссылка не оторвалась: каждое требование и каждый код ошибки указывают на
+существующий пункт действующего регламента.
+
+## Что проверяется машиной
+
+```sh
+python3 tools/check_refs.py                                      # трассировка: 31 пункт, 3 спеки, 15 кодов ошибок
+npx -y @fission-ai/openspec@2.2.0 validate --all --strict        # структура спецификаций: 19 требований, 45 сценариев
+npx -y @redocly/cli@2.85.0 lint api/openapi.yaml                 # контракт: 11 путей, 12 операций
+(cd backend && uv run pytest -q)                                 # 82 теста: сценарии спек, границы, гонка, schemathesis
+(cd frontend && npm run typecheck && npm run lint && npm test)   # типы из контракта, 26 тестов карты состояний
+```
+
+В CI к этому добавлены сквозные тесты в браузере (Playwright), проверка контраста токенов дизайна
+и перегенерация моделей и клиента из контракта — `git diff` после генерации должен быть пуст.
+Всего восемь workflow, они лежат в [`.github/workflows/`](.github/workflows/).
+
+## Что здесь ещё есть
+
+- **Агент работает по правилам, а не по памяти.** [`AGENTS.md`](AGENTS.md) — источники правды и
+  границы правки; [`.skills/rule-change/SKILL.md`](.skills/rule-change/SKILL.md) — навык «как менять
+  правило записи»: вход, что менять, что нельзя, какие проверки запустить.
+- **MCP-сервер проекта** — [`tools/mcp/`](tools/mcp/README.md): агенту отдаются ресурсы (регламент,
+  спеки, контракт, навык) и инструменты (поиск по регламенту, пункты для задачи, трассировка).
+  Проверка: `python3 tools/mcp/selftest.py`.
+- **Дизайн — тоже код**: [`design/`](design/README.md) — токены, компоненты, макеты экранов и карта
+  состояний; frontend импортирует `design/tokens.css` и `design/components.css` без копий.
+- **AI-шаги в CI** — [`tools/ai/`](tools/ai/): ревью pull request, вопросы к issue, расхождения
+  документации, заметки к релизу. Провайдер — любой OpenAI-совместимый
+  ([`docs/process/PROVIDERS.md`](docs/process/PROVIDERS.md)), клиент для вызовов вне CI —
+  [`tools/llm.py`](tools/llm.py). Без ключа модели шаг пишет «пропущен» и ничего не блокирует —
+  детерминированные проверки работают всегда.
+- **Поддержка и её качество** — [`tools/support/`](tools/support/) и [`evals/`](evals/README.md):
+  поиск по регламенту на BM25 с фильтром применимости редакций, golden-набор из 48 вопросов и
+  порог регрессии в `evals/gate.yaml`.
+- **Два предложения без реализации** — `openspec/changes/`: дефекты, найденные по ходу работы и
+  доведённые до proposal. Образцы завершённых изменений — в `openspec/changes/archive/`.
+
+## Куда идти дальше
+
+- агенту — [`AGENTS.md`](AGENTS.md) и [`.mcp.json`](.mcp.json);
+- разработчику — [`docs/process/WORKFLOW.md`](docs/process/WORKFLOW.md) (восемь этапов от issue до
+  релиза), [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md);
+- дизайнеру — [`design/README.md`](design/README.md);
+- тому, кто хочет понять замысел, — [`docs/product/PRD.md`](docs/product/PRD.md) и
+  [`docs/product/owner-decisions.md`](docs/product/owner-decisions.md).
