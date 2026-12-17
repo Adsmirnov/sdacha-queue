@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Оценка retrieval бота поддержки на evals/golden.yaml.
 
-    uv run --with pyyaml evals/run_retrieval.py              # таблица трёх конфигураций → evals/results/
+    uv run --with pyyaml evals/run_retrieval.py              # сводка трёх конфигураций → evals/results/
     uv run --with pyyaml evals/run_retrieval.py --gate       # регрессионный гейт для CI (конфигурация «c»)
 
 Конфигурации (эксперимент «как ломается RAG»):
@@ -19,9 +19,10 @@
   behaviour — доля вопросов, где поведение поиска правильное целиком:
               для answer/escalate — нет отказа и есть попадание в top-k; для refuse — отказ.
 Порог отказа подбирается ТОЛЬКО на dev и для каждой конфигурации отдельно.
-test видели при отладке (первый прогон печатал всю таблицу) — честная оценка обобщения только holdout:
+test видели при отладке (первый прогон печатал сводку по всем частям) — честная оценка только holdout:
 он дописан после первого прогона и до любых правок поиска, на нём ничего не подбирается.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -54,11 +55,26 @@ def evaluate(retr: Retriever, items, threshold: float):
     for it in items:
         res = retr.search(it["q"], k=K, refuse_below=threshold)
         expected = set(it.get("points") or [])
-        rank = next((i + 1 for i, h in enumerate(res.hits)
-                     if h.chunk.status == "active" and h.chunk.points & expected), None)
+        rank = next(
+            (
+                i + 1
+                for i, h in enumerate(res.hits)
+                if h.chunk.status == "active" and h.chunk.points & expected
+            ),
+            None,
+        )
         leak = any(h.chunk.status != "active" for h in res.hits)
-        rows.append(dict(id=it["id"], expect=it["expect"], refused=res.refused, rank=rank, leak=leak,
-                         strength=round(res.strength, 2), top=[h.chunk.cid for h in res.hits]))
+        rows.append(
+            dict(
+                id=it["id"],
+                expect=it["expect"],
+                refused=res.refused,
+                rank=rank,
+                leak=leak,
+                strength=round(res.strength, 2),
+                top=[h.chunk.cid for h in res.hits],
+            )
+        )
     return rows
 
 
@@ -84,6 +100,7 @@ def tune(retr, dev):
     Первая версия при равенстве тянулась к 1.0 «по привычке» и на плато 0.1…0.9 выбрала 0.9 —
     половина ответимых вопросов holdout получила ложный отказ (evals/results/run2-tiebreak-1.0.md).
     """
+
     def key(t):
         m = metrics(evaluate(retr, dev, t))
         return (round(m["behaviour"], 6), round((m["refuse ok"] + 1 - m["false ref"]) / 2, 6), -t)
@@ -91,8 +108,21 @@ def tune(retr, dev):
     return max(THRESHOLDS, key=key)
 
 
+METRICS = ["recall@3", "MRR", "leak@3", "refuse ok", "false ref", "behaviour"]
+
+
 def fmt(m):
-    return " | ".join(f"{m[k]:.2f}" for k in ["recall@3", "MRR", "leak@3", "refuse ok", "false ref", "behaviour"])
+    return ", ".join(f"{k} {m[k]:.2f}" for k in METRICS)
+
+
+def detail_line(r):
+    parts = ["отказ"] if r["refused"] else []
+    parts.append(f"ранг {r['rank'] or '—'}")
+    if r["leak"]:
+        parts.append("утечка")
+    parts.append(f"сила {r['strength']}")
+    top = ", ".join(r["top"]) or "—"
+    return f"- {r['id']} ({r['expect']}): " + "; ".join(parts) + f"; top-3: {top}"
 
 
 def main() -> int:
@@ -106,10 +136,10 @@ def main() -> int:
 
     out = ROOT / "evals" / "results"
     out.mkdir(exist_ok=True)
-    lines = [f"# Retrieval: golden {len(golden)} вопросов (dev {len(dev)}, test {len(test)}, holdout {len(holdout)}),"
-             f" k={K}, дата {DATE}\n",
-             "| конф. | что | порог (dev) | часть | recall@3 | MRR | leak@3 | refuse ok | false ref | behaviour |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+    lines = [
+        f"# Retrieval: golden {len(golden)} вопросов (dev {len(dev)}, test {len(test)}, "
+        f"holdout {len(holdout)}), k={K}, дата {DATE}\n"
+    ]
     detail = []
     results = {}
     for key, cfg in CONFIGS.items():
@@ -119,13 +149,10 @@ def main() -> int:
             rows = evaluate(retr, items, thr)
             m = metrics(rows)
             results[(key, part)] = m
-            lines.append(f"| {key} | {cfg['label']} | {thr:.1f} | {part} | {fmt(m)} |")
+            lines.append(f"{key} · {cfg['label']} · порог {thr:.1f} · {part}: {fmt(m)}")
             if part == "all":
                 detail.append(f"\n## Конфигурация {key}: {cfg['label']}, порог {thr:.1f}\n")
-                detail.append("| id | ожидание | отказ | ранг | утечка | сила | top-3 |\n|---|---|---|---|---|---|---|")
-                for r in rows:
-                    detail.append(f"| {r['id']} | {r['expect']} | {'да' if r['refused'] else ''} | {r['rank'] or '—'} "
-                                  f"| {'ДА' if r['leak'] else ''} | {r['strength']} | {', '.join(r['top'])} |")
+                detail.extend(detail_line(r) for r in rows)
     (out / "retrieval.md").write_text("\n".join(lines) + "\n" + "\n".join(detail) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

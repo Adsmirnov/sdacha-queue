@@ -4,14 +4,11 @@ AI-шаги (`ai-review`, `release`, `docs-drift`, `issue-triage`) вызыва�
 
 Настройки — в своём форке: **Settings → Secrets and variables → Actions**.
 
-| Имя | Где | Что |
-|---|---|---|
-| `OPENAI_API_KEY` | Secrets | ключ провайдера |
-| `OPENAI_BASE_URL` | Variables | адрес API, например `https://openrouter.ai/api/v1` |
-| `AI_MODEL` | Variables | имя модели у этого провайдера |
-| `AI_STRUCTURED` | Variables | `1` — просить у провайдера ответ строго по JSON-схеме (если провайдер это умеет) |
-| `AI_LOCAL` | Variables | `1` — если ключа нет, поднять бесплатную модель прямо в раннере (вариант А) |
-| `AI_LOCAL_MODEL` | Variables | модель для варианта А, по умолчанию `qwen2.5:7b-instruct` |
+В Secrets лежит `OPENAI_API_KEY` — ключ провайдера. В Variables — `OPENAI_BASE_URL` (адрес API,
+например `https://openrouter.ai/api/v1`), `AI_MODEL` (имя модели у этого провайдера),
+`AI_STRUCTURED=1` (просить ответ строго по JSON-схеме, если провайдер это умеет) и `AI_LOCAL=1`
+(если ключа нет — поднять бесплатную модель прямо в раннере, вариант А). Имя модели для варианта А
+задаёт `AI_LOCAL_MODEL`, по умолчанию `qwen2.5:7b-instruct`.
 
 ## Вариант А. Без ключа и без денег: модель в раннере
 
@@ -25,12 +22,11 @@ AI-шаги (`ai-review`, `release`, `docs-drift`, `issue-triage`) вызыва�
 
 Любой провайдер с OpenAI-совместимым API. Примеры значений:
 
-| Провайдер | `OPENAI_BASE_URL` | `AI_MODEL` (пример) |
-|---|---|---|
-| OpenAI | `https://api.openai.com/v1` (можно не задавать) | `gpt-5.4-mini` |
-| OpenRouter (много моделей, есть бесплатные с пометкой `:free`) | `https://openrouter.ai/api/v1` | `qwen/qwen-2.5-72b-instruct:free` |
-| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
-| Свой сервер (Ollama, vLLM, LM Studio) за туннелем | `https://<адрес>/v1` | имя модели на сервере |
+- OpenAI — `https://api.openai.com/v1` (можно не задавать), модель `gpt-5.4-mini`.
+- OpenRouter (много моделей, есть бесплатные с пометкой `:free`) — `https://openrouter.ai/api/v1`,
+  модель `qwen/qwen-2.5-72b-instruct:free`.
+- DeepSeek — `https://api.deepseek.com/v1`, модель `deepseek-chat`.
+- Свой сервер (Ollama, vLLM, LM Studio) за туннелем — `https://<адрес>/v1` и имя модели на сервере.
 
 Имена моделей и бесплатные лимиты провайдеры меняют; проверьте на сайте провайдера перед сдачей. Если провайдер вернёт ошибку (например, `429` — закончились кредиты), CI не упадёт: в комментарии будет причина.
 

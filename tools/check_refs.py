@@ -45,7 +45,10 @@ def cited(text: str) -> set[str]:
 def main() -> int:
     reg_id, reg_text = active_text()
     valid = points(reg_text)
-    decisions = set(re.findall(r"\|\s*(D-\d+)\s*\|", DECISIONS.read_text(encoding="utf-8")))
+    decisions_text = DECISIONS.read_text(encoding="utf-8")
+    decisions = set(re.findall(r"\|\s*(D-\d+)\s*\|", decisions_text)) | set(
+        re.findall(r"^\s*-\s+\*\*(D-\d+)\.", decisions_text, re.M)
+    )
     errors: list[str] = []
 
     contract = CONTRACT.read_text(encoding="utf-8")
