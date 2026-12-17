@@ -3,18 +3,19 @@
 from conftest import ANNA, ASSIST, BORIS, TEACHER
 
 
+def window_body(**over: object) -> dict:
+    """Тело POST /api/windows: окно 12:00–15:00Z слотами по 15 минут, принимающий — ассистент."""
+    body = {
+        "startsAt": "2026-12-03T12:00:00Z",
+        "endsAt": "2026-12-03T15:00:00Z",
+        "slotMinutes": 15,
+        "hostId": ASSIST,
+    }
+    return {**body, **over}
+
+
 def test_windows__create__owner_example(api):
-    r = api.call(
-        "POST",
-        "/api/windows",
-        TEACHER,
-        json={
-            "startsAt": "2026-12-03T12:00:00Z",
-            "endsAt": "2026-12-03T15:00:00Z",
-            "slotMinutes": 15,
-            "hostId": ASSIST,
-        },
-    )
+    r = api.call("POST", "/api/windows", TEACHER, json=window_body())
     assert r.status_code == 201
     w = r.json()
     assert len(w["slots"]) == 12
@@ -22,33 +23,13 @@ def test_windows__create__owner_example(api):
 
 
 def test_windows__create__assistant_cannot_open(api):
-    r = api.call(
-        "POST",
-        "/api/windows",
-        ASSIST,
-        json={
-            "startsAt": "2026-12-03T12:00:00Z",
-            "endsAt": "2026-12-03T15:00:00Z",
-            "slotMinutes": 15,
-            "hostId": ASSIST,
-        },
-    )
+    r = api.call("POST", "/api/windows", ASSIST, json=window_body())
     assert r.status_code == 403
     assert r.json()["code"] == "FORBIDDEN"
 
 
 def test_windows__divisible__50_by_15(api):
-    r = api.call(
-        "POST",
-        "/api/windows",
-        TEACHER,
-        json={
-            "startsAt": "2026-12-03T12:00:00Z",
-            "endsAt": "2026-12-03T12:50:00Z",
-            "slotMinutes": 15,
-            "hostId": ASSIST,
-        },
-    )
+    r = api.call("POST", "/api/windows", TEACHER, json=window_body(endsAt="2026-12-03T12:50:00Z"))
     assert r.status_code == 422
     assert r.json()["code"] == "WINDOW_NOT_DIVISIBLE"
 

@@ -105,11 +105,18 @@ class Service:
         sees_ids = viewer["role"] == "teacher" or viewer["id"] == w["host_id"]  # §6.1–6.3
         self_service = viewer["role"] == "student"
         no_shows = self._no_show_count(c, viewer["id"]) if self_service else 0
+        # Активные записи окна — одним запросом, а не отдельным SELECT на каждый слот.
+        by_slot = {
+            row["slot_id"]: row
+            for row in c.execute(
+                "SELECT slot_id, id, student_id FROM bookings "
+                "WHERE status = 'active' AND slot_id IN (SELECT id FROM slots WHERE window_id = ?)",
+                (w["id"],),
+            )
+        }
         slots = []
         for s in c.execute("SELECT * FROM slots WHERE window_id = ? ORDER BY starts_at", (w["id"],)):
-            b = c.execute(
-                "SELECT id, student_id FROM bookings WHERE slot_id = ? AND status = 'active'", (s["id"],)
-            ).fetchone()
+            b = by_slot.get(s["id"])
             slots.append(
                 {
                     "id": s["id"],
@@ -410,17 +417,21 @@ class Service:
             if me["role"] == "assistant":
                 sql += " AND w.host_id = ?"
                 args.append(me["id"])
+            # Три запроса на весь день, а не на каждый слот: записи, имена, задания.
+            slots = c.execute(sql + " ORDER BY s.starts_at, w.host_id", args).fetchall()
+            by_slot: dict[str, sqlite3.Row] = {}
+            if slots:
+                marks = ",".join("?" * len(slots))
+                for b in c.execute(
+                    self._BOOKING_SQL + f"WHERE b.status = 'active' AND b.slot_id IN ({marks})",
+                    [s["id"] for s in slots],
+                ):
+                    by_slot[b["slot_id"]] = b
+            names = {u["id"]: u["name"] for u in c.execute("SELECT id, name FROM users")}
+            titles = {a["id"]: a["title"] for a in c.execute("SELECT id, title FROM assignments")}
             entries = []
-            for s in c.execute(sql + " ORDER BY s.starts_at, w.host_id", args).fetchall():
-                b = c.execute(
-                    self._BOOKING_SQL + "WHERE b.slot_id = ? AND b.status = 'active'", (s["id"],)
-                ).fetchone()
-                student = assignment = None
-                if b is not None:
-                    student = c.execute("SELECT name FROM users WHERE id = ?", (b["student_id"],)).fetchone()
-                    assignment = c.execute(
-                        "SELECT title FROM assignments WHERE id = ?", (b["assignment_id"],)
-                    ).fetchone()
+            for s in slots:
+                b = by_slot.get(s["id"])
                 entries.append(
                     {
                         "slotId": s["id"],
@@ -429,8 +440,8 @@ class Service:
                         "endsAt": from_db(s["ends_at"]),
                         "hostId": s["host_id"],
                         "booking": self._booking_out(b, me, now) if b is not None else None,
-                        "studentName": student["name"] if student else None,
-                        "assignmentTitle": assignment["title"] if assignment else None,
+                        "studentName": names.get(b["student_id"]) if b is not None else None,
+                        "assignmentTitle": titles.get(b["assignment_id"]) if b is not None else None,
                     }
                 )
             return {"date": day, "entries": entries}

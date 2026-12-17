@@ -7,7 +7,16 @@
 set -eu
 MODEL="${1:-${AI_LOCAL_MODEL:-qwen2.5:7b-instruct}}"
 if ! command -v ollama >/dev/null 2>&1; then
-  curl -fsSL https://ollama.com/install.sh | sh >/dev/null
+  # Ставим из официального архива выпуска, а не исполняем скрипт с сети (curl | sh):
+  # установщик — код, который выполнится до какой-либо проверки; архив распаковывает tar.
+  # Всё диагностическое — в stderr: stdout этого скрипта уходит в $GITHUB_ENV.
+  command -v zstd >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq zstd) >&2
+  curl -fsSL -o /tmp/ollama.tar.zst \
+    "https://github.com/ollama/ollama/releases/latest/download/ollama-linux-amd64.tar.zst"
+  mkdir -p "$HOME/.local/ollama"
+  tar --zstd -xf /tmp/ollama.tar.zst -C "$HOME/.local/ollama"
+  rm -f /tmp/ollama.tar.zst
+  export PATH="$HOME/.local/ollama/bin:$PATH"
 fi
 if ! curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then
   (OLLAMA_CONTEXT_LENGTH="${OLLAMA_CONTEXT_LENGTH:-16384}" nohup ollama serve >/tmp/ollama.log 2>&1 &)
