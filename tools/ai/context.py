@@ -34,8 +34,18 @@ def active_reglament() -> tuple[str, str]:
 
 
 def reg_points(text: str) -> dict[str, str]:
-    """'3.4' -> the text of the clause."""
-    return {m.group(1): m.group(0).strip() for m in re.finditer(r"^(\d+\.\d+)\.\s.+$", text, re.M)}
+    """Return each numbered clause, including its conditions and exceptions."""
+    matches = list(re.finditer(r"^(\d+\.\d+)\.\s.+$", text, re.M))
+    sections = list(re.finditer(r"^##\s+§\d+(?:\.\d+)?\b.*$", text, re.M))
+    return {
+        match.group(1): text[match.start(): min(
+            [candidate.start() for candidate in (
+                [matches[i + 1]] if i + 1 < len(matches) else []
+            ) + [section for section in sections if section.start() > match.start()]
+            ] or [len(text)]
+        )].strip()
+        for i, match in enumerate(matches)
+    }
 
 
 def cited_points(*texts: str) -> list[str]:

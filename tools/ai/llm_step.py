@@ -141,13 +141,18 @@ def render_review(d, meta):
             "needs_human": "A human decision is needed"}[d["verdict"]]
     out = [MARKER["review"], f"### AI review: {icon}", "", _who(meta), "", d["summary"], ""]
     if d["findings"]:
-        out += ["| Severity | Where | What | Basis |", "|---|---|---|---|"]
-        for f in d["findings"]:
+        out.append("#### Findings")
+        for i, f in enumerate(d["findings"], 1):
             where = f"`{f['file']}`" + (f":{f['line']}" if f.get("line") else "")
-            what = f["problem"].replace("|", "\\|") + "<br>Quote: «" + f["evidence"].replace("|", "\\|") + "»"
+            out += [
+                "",
+                f"**{i}. {f['severity']} — {where}**",
+                f"Problem: {f['problem']}",
+                f"Evidence: «{f['evidence']}»",
+                f"Basis: {f['basis']}",
+            ]
             if f.get("suggestion"):
-                what += "<br>Suggestion: " + f["suggestion"].replace("|", "\\|")
-            out.append(f"| {f['severity']} | {where} | {what} | {f['basis']} |")
+                out.append(f"Suggestion: {f['suggestion']}")
         out.append("")
     if d.get("not_checked"):
         out += ["**Not checked:** " + "; ".join(d["not_checked"]), ""]

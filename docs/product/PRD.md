@@ -56,24 +56,24 @@ checks the current user's role on every operation.
 
 ### Windows and slots
 - **FR-01.** A teacher creates a window: start and end date and time, slot length (15 minutes by
-  default), host (a teacher or an assistant). — §2.1–2.3, D-05, D-18
+  default), host (a teacher or an assistant). — §2.1–2.3, D-06, D-07
 - **FR-02.** The window length is a multiple of the slot length; otherwise the window is not created.
   The window is split into slots with no gaps. — §2.2
-- **FR-03.** Booking a window is open right after it is created. — §2.4, D-09
+- **FR-03.** Booking a window is open right after it is created. — §2.4
 - **FR-04.** A teacher cancels a window; the window's active bookings get the status "cancelled" with
-  the reason "window cancelled" and do not count as no-shows. — §2.5, D-08
+  the reason "window cancelled" and do not count as no-shows. — §2.5
 
 ### Booking
-- **FR-05.** A student books a free slot, naming an assignment from the course list. — §3.1, D-02
+- **FR-05.** A student books a free slot, naming an assignment from the course list. — §3.1, D-04
 - **FR-06.** At most one active booking per student per assignment, for slots that have not started —
   both when booking themselves and through a teacher. After a cancellation or once the slot has
-  started, they can book again. — §3.2, D-03, D-19
+  started, they can book again. — §3.2, D-04, D-19
 - **FR-07.** A slot holds at most one active booking; with simultaneous requests exactly one succeeds.
   — §3.3
 - **FR-08.** Self-booking — if at least 2 hours remain before the slot starts, boundary inclusive. The
   time comes from the server. — §3.4, §1.2
 - **FR-09.** A student with two or more no-shows in the course does not book themselves; a teacher
-  books them. — §3.5, D-07
+  books them. — §3.5, D-02
 
 ### Cancellation
 - **FR-10.** A student cancels their own active booking if at least 2 hours remain before the slot
@@ -91,7 +91,7 @@ checks the current user's role on every operation.
 
 ### Viewing
 - **FR-16.** A student sees windows, slot occupancy (free/taken) and their own bookings; they do
-  not see other people's names. — §6.1, D-10
+  not see other people's names. — §6.1, D-09
 - **FR-17.** The day schedule: the day's slots, the student, the assignment, the status, attendance.
   An assistant — for their own windows, a teacher — for all. — §6.2–6.3
 
@@ -116,8 +116,8 @@ header (course sign-in, D-12).
 
 ## 6. Out of MVP
 
-Waiting list (D-11), a separate reschedule operation (D-16), notifications (D-15), grades (D-14), real
-authorisation (D-12), multiple courses (D-13), delayed opening of booking (D-09).
+Waiting list (D-13), a separate reschedule operation, notifications (D-17), grades, real
+authorisation (D-12), multiple courses, delayed opening of booking.
 
 ## 7. Open questions
 

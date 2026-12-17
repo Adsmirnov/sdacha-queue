@@ -99,13 +99,13 @@ class ErrorCode(
         "INTERNAL",
     ] = Field(
         ...,
-        description="Machine-readable error code. Every code rests on a clause of the reglament in force\nREG-QUEUE-2 or on an owner decision (D-NN); technical codes express no course norm.\nThe table is checked by `tools/check_refs.py`.\n\n| Code | Basis |\n|---|---|\n| `UNKNOWN_USER` | technical |\n| `FORBIDDEN` | the role does not allow the operation: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3 |\n| `NOT_FOUND` | technical |\n| `VALIDATION_ERROR` | technical |\n| `WINDOW_NOT_DIVISIBLE` | §2.2 |\n| `REASON_REQUIRED` | §4.3 |\n| `SLOT_TAKEN` | §3.3 |\n| `ASSIGNMENT_ALREADY_BOOKED` | §3.2, D-19 |\n| `TOO_LATE` | §3.4, §4.1–4.2, D-21 |\n| `NO_SHOW_LIMIT` | §3.5 |\n| `WINDOW_CANCELLED` | §2.5, §3.1 |\n| `BOOKING_NOT_ACTIVE` | §4.1, §5.3 |\n| `SLOT_NOT_STARTED` | §5.1 |\n| `ATTENDANCE_ALREADY_SET` | §5.2, D-20 |\n| `INTERNAL` | technical |\n",
+        description="Machine-readable error code. Every code rests on a clause of the reglament in force\nREG-QUEUE-2 or on an owner decision (D-NN); technical codes express no course norm.\nThe mapping from codes to reglament clauses is declared in this description\nand checked by `tools/check_refs.py`.\nCode basis metadata:\n- UNKNOWN_USER: technical\n- FORBIDDEN: the role does not allow the operation: §2.1, §4.3, §5.1–5.2, §5.4, §6.1–6.3\n- NOT_FOUND: technical\n- VALIDATION_ERROR: technical\n- WINDOW_NOT_DIVISIBLE: §2.2\n- REASON_REQUIRED: §4.3\n- SLOT_TAKEN: §3.3\n- ASSIGNMENT_ALREADY_BOOKED: §3.2, D-19\n- TOO_LATE: §3.4, §4.1–4.2, D-21\n- NO_SHOW_LIMIT: §3.5\n- WINDOW_CANCELLED: §2.5, §3.1\n- BOOKING_NOT_ACTIVE: §4.1, §5.3\n- SLOT_NOT_STARTED: §5.1\n- ATTENDANCE_ALREADY_SET: §5.2, D-20\n- INTERNAL: technical\n",
     )
 
 
 class Error(BaseModel):
     code: ErrorCode
-    message: str = Field(..., description="User-facing text, in Russian")
+    message: str = Field(..., description="User-facing explanatory text")
 
 
 class Slot(BaseModel):

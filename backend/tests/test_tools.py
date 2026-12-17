@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.ai import context as ai_context  # noqa: E402
 from tools.ai import llm_step  # noqa: E402
 from tools.support.retrieve import Retriever  # noqa: E402
 
@@ -91,6 +92,44 @@ def test_validate__bool_is_not_a_number():
 def test_validate__unknown_keyword_is_an_error():
     with pytest.raises(ValueError, match="pattern"):
         llm_step.validate("abc", {"type": "string", "pattern": "^a"})
+
+
+def test_context__reg_points_include_conditions_until_next_clause_or_section():
+    text = (
+        "## §1. First section\n"
+        "1.1. First clause.\nCondition and exception.\n\n"
+        "1.2. Last clause.\nFinal condition and exception.\n\n"
+        "## §2. Next section\n"
+        "2.1. Next clause.\n"
+    )
+    points = ai_context.reg_points(text)
+    assert points["1.1"] == "1.1. First clause.\nCondition and exception."
+    assert points["1.2"] == "1.2. Last clause.\nFinal condition and exception."
+    assert "## §2." not in points["1.2"]
+
+
+def test_render_review__findings_are_sequential_blocks_not_a_table():
+    rendered = llm_step.render_review(
+        {
+            "verdict": "changes_requested",
+            "summary": "Needs fixes.",
+            "findings": [
+                {
+                    "severity": "P1",
+                    "file": "x.py",
+                    "line": 4,
+                    "problem": "Broken rule",
+                    "evidence": "quoted text",
+                    "basis": "§1.1",
+                }
+            ],
+        },
+        {"task": "review", "model": "test"},
+    )
+    assert "| Severity |" not in rendered
+    assert "#### Findings" in rendered
+    assert "**1. P1 — `x.py`:4**" in rendered
+    assert "Evidence: «quoted text»" in rendered
 
 
 def test_drop_unsupported__quote_from_the_context_survives():
