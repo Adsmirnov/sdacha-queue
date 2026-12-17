@@ -4,15 +4,12 @@
 Сделано агентом Veai по правилам Open Design `craft/state-coverage.md`, `craft/accessibility-baseline.md`,
 `craft/anti-ai-slop.md`; вход — `docs/product/PRD.md` и `api/openapi.yaml`.
 
-| Файл | Что это |
-|---|---|
-| `DESIGN.md` | дизайн-система: принципы, цвет, типографика, состояния |
-| `tokens.css`, `tokens.json` | семантические токены (единственный источник цветов и отступов) |
-| `components.css`, `kit.html` | кит компонентов: SlotChip, SlotGrid, BookingCard, WindowHeader, AttendanceRow, Banner |
-| `screens/student.html`, `screens/teacher-day.html` | прототипы экранов студента и принимающего |
-| `state-map.md` | мост к разработке: поля и ошибки API → вариант компонента → текст и действие |
-| `manifest.json` | манифест пакета дизайн-системы Open Design |
-| `png/` | скриншоты 1280 и 390 px, масштаб 1 |
+`DESIGN.md` — сама дизайн-система: принципы, цвет, типографика, состояния. Токены — `tokens.css`
+(единственный источник цветов и отступов) и повторяющий его `tokens.json`. Компоненты и их кит —
+`components.css` и `kit.html`: SlotChip, SlotGrid, BookingCard, WindowHeader, AttendanceRow, Banner.
+Прототипы экранов — `screens/student.html` и `screens/teacher-day.html`. `state-map.md` — мост к
+разработке: поле или ошибка API → вариант компонента → текст и действие. `manifest.json` описывает
+пакет в формате Open Design, `png/` хранит скриншоты для 1280 и 390 px.
 
 ## Проверки
 

@@ -7,21 +7,18 @@
 
 ## Ресурсы — `resources/read`
 
-| URI | Что это |
-|---|---|
-| `reglament://REG-QUEUE-2` | действующая редакция регламента (выбирается по `status: active`, а не по номеру) |
-| `spec://windows`, `spec://booking`, `spec://attendance` | спеки OpenSpec: требования и сценарии «Дано / Когда / Тогда» |
-| `contract://openapi` | `api/openapi.yaml` с версией из `info.version` |
-| `agents://AGENTS.md` | правила репозитория для агентов |
-| `skill://rule-change` | навык проекта: как менять правило записи |
+Действующий регламент — `reglament://REG-QUEUE-2` (редакция выбирается по `status: active`, а не по
+номеру). Спеки OpenSpec — `spec://windows`, `spec://booking`, `spec://attendance`. Контракт —
+`contract://openapi`, с версией из `info.version`. Правила репозитория для агентов —
+`agents://AGENTS.md`, навык проекта «как менять правило записи» — `skill://rule-change`.
 
 ## Инструменты — `tools/call`
 
-| Имя | Что делает | Чем считает |
-|---|---|---|
-| `search_reglament` | ищет пункт регламента или статью справки по вопросу | `tools/support/retrieve.py` — BM25 с фильтром применимости редакций |
-| `task_context` | находит пункты регламента, процитированные в тексте issue | `tools/ai/context.py` — `cited_points` и `reg_excerpt` |
-| `check_refs` | трассировка регламент → спеки → контракт | `tools/check_refs.py` |
+`search_reglament` ищет пункт регламента или статью справки по вопросу; считает
+`tools/support/retrieve.py` — BM25 с фильтром применимости редакций. `task_context` находит пункты
+регламента, процитированные в тексте issue; считает `tools/ai/context.py` (`cited_points` и
+`reg_excerpt`). `check_refs` запускает трассировку регламент → спеки → контракт из
+`tools/check_refs.py`.
 
 Своего сервер не считает ничего: правила не дублируются, он выставляет наружу то, что уже
 есть в репозитории. Поэтому ответ через MCP совпадает с ответом поддержки и с тем, что

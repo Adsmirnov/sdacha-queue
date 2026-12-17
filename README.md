@@ -25,16 +25,19 @@ cd frontend && npm ci && npm run dev        # http://localhost:5173
 ## Одно правило через весь репозиторий
 
 Регламент `REG-QUEUE-2` §3.4: «Самостоятельная запись возможна, если до начала слота осталось
-не менее 2 часов (ровно за 2 часа — можно)». Вот его следы — по одному на каждый шаг:
+не менее 2 часов (ровно за 2 часа — можно)». Норма записана в
+[`docs/reglament/REG-QUEUE-2.md`](docs/reglament/REG-QUEUE-2.md), а из неё в
+[`openspec/specs/booking/spec.md`](openspec/specs/booking/spec.md) выросло требование «Порог
+самостоятельной записи» со сценариями «Ровно на границе» и «На секунду позже границы».
 
-| Где | Что там про это правило |
-|---|---|
-| [`docs/reglament/REG-QUEUE-2.md`](docs/reglament/REG-QUEUE-2.md) | норма: пункт §3.4 |
-| [`openspec/specs/booking/spec.md`](openspec/specs/booking/spec.md) | требование «Порог самостоятельной записи» и сценарии «Ровно на границе», «На секунду позже границы» |
-| [`api/openapi.yaml`](api/openapi.yaml) | поля `Slot.bookable` и `blockReason`; код `TOO_LATE` в `ErrorCode` со ссылкой на §3.4 |
-| [`backend/app/rules.py`](backend/app/rules.py) | `lead_time_ok` и `booking_block`: одна функция решает и за ответ на запись, и за флаг в списке слотов |
-| [`backend/tests/test_boundaries.py`](backend/tests/test_boundaries.py) | `LEAD_CASES = [(7201, 201), (7200, 201), (7199, 409)]` — за секунду до порога, ровно на пороге, за секунду после |
-| [`design/state-map.md`](design/state-map.md) | что видит студент при `TOO_LATE` и что ему делать дальше |
+Дальше правило видно в коде. В [`api/openapi.yaml`](api/openapi.yaml) у слота есть поля `bookable`
+и `blockReason`, а в `ErrorCode` — код `TOO_LATE` со ссылкой на §3.4. В
+[`backend/app/rules.py`](backend/app/rules.py) порог проверяет `lead_time_ok`, её же зовёт
+`booking_block` — поэтому флаг в списке слотов и ответ на запись всегда совпадают. Границы закреплены
+в [`backend/tests/test_boundaries.py`](backend/tests/test_boundaries.py):
+`LEAD_CASES = [(7201, 201), (7200, 201), (7199, 409)]` — за секунду до порога, ровно на пороге, за
+секунду после. Что видит студент, когда сервер ответил `TOO_LATE`, описано в
+[`design/state-map.md`](design/state-map.md).
 
 Правило меняется в таком порядке: спецификация → контракт → код. `python3 tools/check_refs.py`
 проверяет, что ни одна ссылка не оторвалась: каждое требование и каждый код ошибки указывают на

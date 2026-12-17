@@ -22,13 +22,11 @@ backend — `SDACHA_BACKEND=http://127.0.0.1:8001 npm run dev`.
 
 ## Проверки
 
-| Команда | Что проверяет |
-|---|---|
-| `npm run gen && git diff --exit-code src/api` | клиент совпадает с контрактом |
-| `npm run typecheck` | код соответствует сгенерированным типам |
-| `npm run lint` | eslint; ручные типы API (`interface Slot` и т. п.) запрещены правилом |
-| `npm test` | vitest: строки `state-map.md` → вариант компонента |
-| `npx playwright install chromium && npm run e2e` | e2e: свой backend на 8010 с `SDACHA_NOW`, настоящий UI и HTTP |
+`npm run gen && git diff --exit-code src/api` — клиент совпадает с контрактом. `npm run typecheck` —
+код соответствует сгенерированным типам. `npm run lint` — eslint, ручные типы API вроде
+`interface Slot` запрещены правилом. `npm test` — vitest по строкам `state-map.md`: строка карты →
+вариант компонента. `npx playwright install chromium && npm run e2e` — сквозные тесты в браузере
+против своего backend на 8010 с `SDACHA_NOW`.
 
 ## Правила
 
