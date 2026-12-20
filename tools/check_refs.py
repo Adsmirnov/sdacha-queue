@@ -4,7 +4,9 @@
 Checks:
 1. every §N.M reference in the specs, the PRD and the contract points to an existing clause of
    the reglament edition in force;
-2. every OpenSpec requirement references a reglament clause or an owner decision (D-NN);
+2. every OpenSpec requirement references a reglament clause or an owner decision (D-NN) —
+   in the main specs and in the deltas of active changes (`openspec/changes/<id>/specs/`, the
+   archive excluded): a delta is checked before it is merged, not after the archive;
 3. every error code from ErrorCode in the contract is mapped to a reglament clause or marked as
    technical (the table in the ErrorCode description);
 4. every error code mentioned in the specs exists in the contract, and vice versa — every
@@ -23,6 +25,10 @@ sys.path.insert(0, str(ROOT))
 from tools.reglament import active_text, points  # noqa: E402
 
 SPECS = sorted((ROOT / "openspec" / "specs").glob("*/spec.md"))
+# Deltas of changes in progress: a requirement with no basis (or with a D-NN that is not in
+# owner-decisions.md) must fail here, at the specification stage, not after the archive.
+DELTAS = sorted(p for p in (ROOT / "openspec" / "changes").glob("*/specs/*/spec.md")
+                if "archive" not in p.relative_to(ROOT / "openspec" / "changes").parts)
 CONTRACT = ROOT / "api" / "openapi.yaml"
 PRD = ROOT / "docs" / "product" / "PRD.md"
 DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
@@ -52,12 +58,12 @@ def main() -> int:
     errors: list[str] = []
 
     contract = CONTRACT.read_text(encoding="utf-8")
-    for path in [*SPECS, PRD, CONTRACT]:
+    for path in [*SPECS, *DELTAS, PRD, CONTRACT]:
         for ref in sorted(cited(path.read_text(encoding="utf-8")) - valid):
             errors.append(f"{path.relative_to(ROOT)}: §{ref} is not in {reg_id}")
 
     spec_codes: set[str] = set()
-    for spec in SPECS:
+    for spec in [*SPECS, *DELTAS]:
         text = spec.read_text(encoding="utf-8")
         spec_codes |= set(re.findall(r"`\d{3} ([A-Z_]+)`", text))
         for block in re.split(r"^### Requirement: ", text, flags=re.M)[1:]:
@@ -86,8 +92,8 @@ def main() -> int:
 
     for e in errors:
         print("ERROR:", e)
-    print(f"{reg_id}: clauses {len(valid)}; specs {len(SPECS)}; error codes {len(codes)}; "
-          f"trace errors {len(errors)}")
+    print(f"{reg_id}: clauses {len(valid)}; specs {len(SPECS)}; change deltas {len(DELTAS)}; "
+          f"error codes {len(codes)}; trace errors {len(errors)}")
     return 1 if errors else 0
 
 

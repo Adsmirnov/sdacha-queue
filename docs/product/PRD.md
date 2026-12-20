@@ -130,3 +130,30 @@ authorisation (D-12), multiple courses, delayed opening of booking.
    D-21: the threshold does not apply, but nobody books a slot that has started (`TOO_LATE`).
 5. ~~Does an active booking whose slot has already started block a new booking for the assignment?~~
    Closed by decision D-19: it does not.
+
+### Temporarily closing booking in a window (owner's scenario, not decided)
+
+The owner's scenario: a teacher temporarily closes booking in one window, giving a reason; the window
+is not cancelled. A student sees the window and the reason but cannot book its slots; after the
+window is reopened, booking follows the usual rules. Out of scope: closing many windows at once,
+notifications, approvals, moving bookings. No clause of REG-QUEUE-2 covers this: §2.4 only says that
+booking opens on publication, §2.5 is about cancelling a window. Until the owner answers, no spec
+requirement can reference a basis (`tools/check_refs.py`).
+
+6. Basis: a new clause of the reglament (an amendment to §2) or an owner decision D-NN?
+7. Who may close and reopen: only a teacher (as with cancelling, §2.5, D-11), or also the window
+   host-assistant (§2.3)?
+8. Does a closed window stop a teacher booking a student with `studentId` (§3.5, D-21), or only
+   self-booking?
+9. Existing active bookings in a closed window: do they stay active, and do self-cancellation (§4.1)
+   and cancellation by the host (§4.3) keep working as usual?
+10. Which refusal does a student see when several apply — a closed window, the no-show limit (§3.5),
+    a taken slot (§3.3), less than 2 hours (§3.4)? This sets the order of checks and `blockReason`.
+11. The reason: mandatory? Its maximum length? Is it shown to the student verbatim (§6.1 limits only
+    names), and is it kept after reopening? (Compare the open change
+    `openspec/changes/keep-window-cancel-reason`: the window cancellation reason is not stored yet.)
+12. Can a window that has already started, or a cancelled window, be closed? What does closing an
+    already closed window, or reopening an open one, answer?
+13. Does the host see the closure in the day schedule (§6.2–6.3)?
+14. The term: one word for the glossary, different from «Booking closed», which already means a slot
+    with less than 2 hours to the start.
