@@ -6,6 +6,8 @@
 2. The contract version (info.version) is bumped if the contract changed.
 3. Generated code is not edited without a contract change.
 4. An oasdiff report on breaking changes (a ready file is passed via --breaking).
+5. Owner-owned files (the reglament, owner decisions) changed → a warning for the reviewer: only
+   the product owner changes them (WORKFLOW.md «Roles»); an agent must not invent a basis.
 
 Writes a Markdown report to --out and returns 1 if there are errors (warnings do not fail).
 """
@@ -18,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATED = ("backend/app/generated/", "frontend/src/api/schema.d.ts")
+OWNER_OWNED = ("docs/reglament/", "docs/product/owner-decisions.md")
 
 
 def git(*args: str) -> str:
@@ -58,6 +61,12 @@ def main() -> int:
     if generated and not contract:
         errors.append("Generated code changed without a contract change: " + ", ".join(f"`{g}`" for g in generated)
                       + ". Generated files are never edited by hand (AGENTS.md).")
+
+    owner_owned = [f for f in files if f.startswith(OWNER_OWNED)]
+    if owner_owned:
+        warnings.append("Owner-owned files changed: " + ", ".join(f"`{f}`" for f in owner_owned)
+                        + ". Only the product owner changes the reglament and D-NN decisions: the PR "
+                        "must link the owner's approval (an issue comment or the owner's commit).")
 
     breaking = ""
     if a.breaking and Path(a.breaking).exists():

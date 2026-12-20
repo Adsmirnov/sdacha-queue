@@ -50,6 +50,12 @@ Run the app:
 Changing behaviour: spec change first, then the contract, then the code. If sources disagree, do not
 pick one yourself — stop and describe the discrepancy in the issue or PR.
 
+No basis: if no reglament clause and no D-NN covers a behaviour the task needs, do not borrow a
+neighbouring clause (for example §2.4 or §2.5 for a new window state), do not add a D-NN and do not
+edit `docs/product/owner-decisions.md` or `docs/reglament/` yourself — write the question into
+`docs/product/PRD.md` §7 «Open questions» (or the issue) and stop. `tools/check_refs.py` fails a
+requirement without a basis already in the change delta.
+
 ## Rules
 
 - Do not change API response shapes without updating `api/openapi.yaml` in the same PR.
@@ -57,6 +63,12 @@ pick one yourself — stop and describe the discrepancy in the issue or PR.
   regenerate them.
 - A task that changes a booking, cancellation or attendance rule: read `.skills/rule-change/SKILL.md`
   first.
+- A new observable state of a window, slot or booking (a new status value, flag or `blockReason`):
+  the design stage adds its row to `design/state-map.md` before any code; `frontend/src/view.ts`
+  picks the variant only by that row. A state must not reuse the caption of another state
+  (for example «Booking closed» already means the `closed` slot variant).
+- The order of checks in `booking_block` decides which `blockReason` the user sees when several
+  apply; a new check's place in that order is a product decision, not an implementation detail.
 - Only the server owns time: UTC, no rounding. The UI does not compute bookability or cancellability
   — it reads `Slot.bookable` and `Booking.cancellable` from the response.
 - Everything in the repository is in English: code, identifiers, docs, UI copy, `message`

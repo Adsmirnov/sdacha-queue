@@ -137,3 +137,25 @@ bookings.”; the day schedule — “Could not load the day schedule.”.
 
 Empty states: for a student — “No windows this week. A teacher publishes windows in advance — check
 back later”; in the day schedule — “No windows on this day”.
+
+## 7. Pending: a window with booking temporarily closed (not designed)
+
+> Not designed yet: waits for the owner's answers in [PRD §7](../docs/product/PRD.md), questions
+> 6–14. Recorded so that the design stage does not start from the code.
+
+The scenario needs a window-level state that the student tells apart from four existing ones. What the
+map already says about them, and the constraints for the new row:
+
+- `Window.status = cancelled` — `WindowHeader.cancelled`, no grid. The new state keeps the grid
+  visible (the student sees the slots) and is not `cancelled`.
+- `taken = true` — `taken`, “Taken”. Taken slots of a closed window stay `taken`: occupancy is §6.1.
+- `taken = false`, `bookable = false` — `closed`, “Booking closed”, legend “Less than 2 hours to the
+  start”. **This caption is already used**, and the row covers every `blockReason` at once: with
+  `NO_SHOW_LIMIT` (§3.5) and `FORBIDDEN` the legend about 2 hours is wrong. The new state needs its
+  own variant and caption, and this row needs splitting by `blockReason` (a separate design fix).
+- the no-show limit — today only the `NO_SHOW_LIMIT` banner after a refusal (section 4).
+
+The new row(s) must name: the API field that marks the window (a `Window.status` value or a separate
+field — a contract decision, adding an enum value is a breaking change for clients), the `blockReason`
+of its free slots, the caption and where the reason is shown, the `WindowHeader` variant, and the
+banner for a booking that races the closing (a `409` with the new code).

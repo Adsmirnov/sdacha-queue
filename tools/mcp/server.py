@@ -159,7 +159,9 @@ def call_tool(name: str, args: dict) -> str:
         text = str(args.get("issue_text", ""))
         points = ai_context.cited_points(text)
         if not points:
-            return "The text has no §N.M or D-NN references: name a reglament clause."
+            return ("The text has no §N.M or D-NN references: name a reglament clause. If no clause "
+                    "or decision covers the behaviour, do not borrow a neighbouring one — record an "
+                    "open question for the product owner (AGENTS.md «No basis»).")
         return ai_context.reg_excerpt(points)
 
     if name == "check_refs":
